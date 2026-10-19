@@ -36,14 +36,13 @@ help: ## print this help
 test: ## test
 	go test -v ./...
 
-# The API tests build the real app against a database they wipe, so they are
-# skipped unless HUP_TEST_DATABASE names one. They need the Redis of the
-# development stack too, on database index 15.
-TEST_DATABASE ?= postgres://postgres:postgres@localhost:5432/hyperuplink_test?sslmode=disable
+# The API tests build the real app against a database they create and drop,
+# hyperuplink_test_<time>_<random>, from the URL of a role that may create
+# databases, so they are skipped unless HUP_TEST_DATABASE names one. They need
+# the Redis of the development stack too, on database index 15.
+TEST_DATABASE ?= postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable
 
 test\:db: ## run every test, including the API tests against PostgreSQL and Redis (TEST_DATABASE=...)
-	@psql -h localhost -p 5432 -U postgres -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'hyperuplink_test'" | grep -q 1 \
-		|| createdb -h localhost -p 5432 -U postgres hyperuplink_test
 	HUP_TEST_DATABASE="$(TEST_DATABASE)" go test -count=1 ./...
 
 # The specification lands in docs/, which is already embedded, so the build

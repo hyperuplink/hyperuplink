@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -16,7 +17,6 @@ import (
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 	"xn--gckvb8fzb.com/glides/runtime"
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
@@ -47,6 +47,8 @@ type apiHarness struct {
 	cfg        gh.APIConfig
 	app        *fiber.App
 	dir        string
+	admin      string
+	database   string
 	users      map[string]*user.User
 	keys       map[string]string
 	categories map[string]uuid.UUID
@@ -91,7 +93,7 @@ func apiTest(t *testing.T) *apiHarness {
 
 	dsn := os.Getenv("HUP_TEST_DATABASE")
 	if dsn == "" {
-		t.Skip("set HUP_TEST_DATABASE to a PostgreSQL URL the tests may wipe")
+		t.Skip("set HUP_TEST_DATABASE to the PostgreSQL URL of a role that may create databases")
 	}
 
 	harnessOnce.Do(func() {
@@ -104,9 +106,10 @@ func apiTest(t *testing.T) *apiHarness {
 	return harness
 }
 
-func newAPIHarness(dsn string) (h *apiHarness, err error) {
+func newAPIHarness(admin string) (h *apiHarness, err error) {
 	h = &apiHarness{
 		ctx:        context.Background(),
+		admin:      admin,
 		users:      map[string]*user.User{},
 		keys:       map[string]string{},
 		categories: map[string]uuid.UUID{},
@@ -115,17 +118,22 @@ func newAPIHarness(dsn string) (h *apiHarness, err error) {
 		replies:    map[string]uuid.UUID{},
 	}
 
+	if h.database, err = createTestDatabase(admin); err != nil {
+		return nil, fmt.Errorf("create database: %w", err)
+	}
+
+	connection, err := testDatabaseConnection(admin, h.database)
+	if err != nil {
+		return nil, err
+	}
+
 	if h.dir, err = os.MkdirTemp("", "hyperuplink-api-test-"); err != nil {
 		return nil, err
 	}
 
 	cfgPath := filepath.Join(h.dir, "hyperuplink.toml")
-	if err = os.WriteFile(cfgPath, []byte(h.config(dsn)), 0o600); err != nil {
+	if err = os.WriteFile(cfgPath, []byte(h.config(connection)), 0o600); err != nil {
 		return nil, err
-	}
-
-	if err = resetSchema(dsn); err != nil {
-		return nil, fmt.Errorf("reset schema: %w", err)
 	}
 
 	if h.rt, err = newRuntime("file://" + cfgPath); err != nil {
@@ -195,19 +203,35 @@ Local.PublicURI = "/media"
 `, dsn, filepath.Join(h.dir, "messages"), filepath.Join(h.dir, "media"))
 }
 
-func resetSchema(dsn string) error {
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
+func (h *apiHarness) close() error {
+	var failures []error
 
-	conn, err := pgx.Connect(ctx, dsn)
-	if err != nil {
-		return err
+	if h.rt != nil {
+		failures = append(failures, h.rt.Shutdown())
 	}
-	defer conn.Close(ctx)
+	if h.dir != "" {
+		failures = append(failures, os.RemoveAll(h.dir))
+	}
+	if h.database != "" {
+		failures = append(failures, dropTestDatabase(h.admin, h.database))
+	}
 
-	_, err = conn.Exec(ctx, "DROP SCHEMA public CASCADE; CREATE SCHEMA public")
+	return errors.Join(failures...)
+}
 
-	return err
+func TestMain(m *testing.M) {
+	code := m.Run()
+
+	if harness != nil {
+		if err := harness.close(); err != nil {
+			fmt.Fprintln(os.Stderr, "api harness:", err)
+			if code == 0 {
+				code = 1
+			}
+		}
+	}
+
+	os.Exit(code)
 }
 
 func (h *apiHarness) newApp(cfg gh.APIConfig) (*fiber.App, error) {
