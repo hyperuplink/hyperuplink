@@ -6,7 +6,6 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 	"xn--gckvb8fzb.com/glides/services/database"
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	"xn--gckvb8fzb.com/hyperuplink/errs"
@@ -47,7 +46,7 @@ func (repo *Repository) TallyForTopicUUID(
 	id uuid.UUID,
 	qo common.QueryOptions,
 ) (tally map[int]int, err error) {
-	var rows pgx.Rows
+	var rows database.Cursor
 
 	tally = make(map[int]int)
 

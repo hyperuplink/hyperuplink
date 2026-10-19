@@ -11,6 +11,7 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"xn--gckvb8fzb.com/glides/errs"
 	"xn--gckvb8fzb.com/glides/services/database"
+	"xn--gckvb8fzb.com/glides/services/database/postgres"
 )
 
 func TestNewSetsTheDeadlineOfTheRequestContext(t *testing.T) {
@@ -58,7 +59,7 @@ func TestNewCancelsAStatementAtTheDeadline(t *testing.T) {
 		t.Skip("set HUP_TEST_DATABASE to a PostgreSQL URL")
 	}
 
-	db, err := database.New(nil, connection)
+	db, err := postgres.New(nil, connection, postgres.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}

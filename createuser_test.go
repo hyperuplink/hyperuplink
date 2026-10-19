@@ -3,8 +3,6 @@ package main
 import (
 	"path/filepath"
 	"testing"
-
-	"xn--gckvb8fzb.com/glides/services/database"
 )
 
 func TestCreateUserStoresTheMatchedLocale(t *testing.T) {
@@ -14,9 +12,6 @@ func TestCreateUserStoresTheMatchedLocale(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rt.AddEmbed("migrations", &embedMigrations)
-	database.From(rt).SetMigrations(rt.GetEmbed("migrations"))
-
 	if err = createUser(rt, `{"username":"cliuser","email":"cliuser@example.org","password":"hyperhyper!","language":"de-AT"}`); err != nil {
 		t.Fatalf("createUser: %v", err)
 	}

@@ -18,7 +18,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"xn--gckvb8fzb.com/glides/runtime"
-	"xn--gckvb8fzb.com/glides/services/database"
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/http/api"
@@ -132,9 +131,6 @@ func newAPIHarness(dsn string) (h *apiHarness, err error) {
 	if h.rt, err = newRuntime("file://" + cfgPath); err != nil {
 		return nil, err
 	}
-
-	h.rt.AddEmbed("migrations", &embedMigrations)
-	database.From(h.rt).SetMigrations(h.rt.GetEmbed("migrations"))
 
 	if err = prepare(h.rt); err != nil {
 		return nil, err

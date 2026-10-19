@@ -12,6 +12,7 @@ import (
 	"time"
 	servicescron "xn--gckvb8fzb.com/glides/services/cron"
 	"xn--gckvb8fzb.com/glides/services/database"
+	"xn--gckvb8fzb.com/glides/services/database/postgres"
 	glidesdispatch "xn--gckvb8fzb.com/glides/services/dispatch"
 	"xn--gckvb8fzb.com/glides/services/intnat"
 	"xn--gckvb8fzb.com/glides/services/markdown"
@@ -111,9 +112,6 @@ func main() {
 		os.Exit(0)
 	}
 
-	rt.AddEmbed("migrations", &embedMigrations)
-	database.From(rt).SetMigrations(rt.GetEmbed("migrations"))
-
 	if flagCreateUser != "" {
 		if err = createUser(rt, flagCreateUser); err != nil {
 			fmt.Printf("%s\n", err)
@@ -181,7 +179,7 @@ func newRuntime(cfgstr string) (rt *runtime.Runtime, err error) {
 		return nil, err
 	}
 
-	if _, err = database.Register(rt); err != nil {
+	if _, err = postgres.Register(rt, postgres.Options{Migrations: &embedMigrations}); err != nil {
 		return nil, err
 	}
 	if _, err = storage.Register(rt); err != nil {

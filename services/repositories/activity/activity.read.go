@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"xn--gckvb8fzb.com/glides/services/database"
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
@@ -25,7 +24,7 @@ func (repo *Repository) MarkersForActor(
 		return markers, nil
 	}
 
-	var rows pgx.Rows
+	var rows database.Cursor
 	rows, err = repo.db.Query(ctx, qo.Query(
 		`SELECT
 			 subject_id
