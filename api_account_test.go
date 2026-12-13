@@ -268,8 +268,7 @@ func TestAPIPictureUploadReplacesThePreviousOne(t *testing.T) {
 			t.Error(err)
 			return
 		}
-		vera.ProfilePicture = ""
-		if err = gh.Repositories(h.rt).User.Update(h.ctx, vera); err != nil {
+		if err = gh.Repositories(h.rt).User.SetPicture(h.ctx, vera.ID, ""); err != nil {
 			t.Error(err)
 		}
 		os.RemoveAll(filepath.Join(h.dir, "media", "profile-pictures"))

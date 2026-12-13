@@ -58,7 +58,8 @@ services:
   valkey:
     image: docker.io/valkey/valkey:8-alpine
     restart: unless-stopped
-    command: ["valkey-server", "--save", "60", "1", "--appendonly", "yes"]
+    # Evicts only keys with a TTL, sessions and limiter counters, never the job queues
+    command: ["valkey-server", "--save", "60", "1", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
     volumes:
       - valkeydata:/data
     healthcheck:

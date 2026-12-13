@@ -5,6 +5,7 @@ import (
 	"xn--gckvb8fzb.com/glides/runtime"
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
+	logicotp "xn--gckvb8fzb.com/hyperuplink/logic/helpers/otp"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
 )
 
@@ -31,13 +32,15 @@ func Update(
 		return err
 	}
 
-	if usr.OTPEnabled && !user.ValidateOTP(usr.OTPSecret, in.OTPCode) {
-		return errs.ErrOTPCodeWrong
+	if usr.OTPEnabled {
+		if err = logicotp.Verify(ctx, rt, usr, in.OTPCode); err != nil {
+			return err
+		}
 	}
 
 	if err = usr.SetPassword(in.NewPassword); err != nil {
 		return err
 	}
 
-	return gh.Repositories(rt).User.Update(ctx, usr)
+	return gh.Repositories(rt).User.SetPassword(ctx, usr.ID, usr.Password)
 }

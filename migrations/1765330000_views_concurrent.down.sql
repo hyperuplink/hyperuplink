@@ -1,0 +1,39 @@
+DROP TRIGGER IF EXISTS refresh_vreplies ON users;
+
+CREATE TRIGGER refresh_vreplies
+ AFTER INSERT OR UPDATE ON users
+ FOR EACH STATEMENT EXECUTE PROCEDURE refresh_vreplies();
+
+DROP TRIGGER IF EXISTS refresh_vtopics ON users;
+
+CREATE TRIGGER refresh_vtopics
+ AFTER INSERT OR UPDATE ON users
+ FOR EACH STATEMENT EXECUTE PROCEDURE refresh_vtopics();
+
+CREATE OR REPLACE FUNCTION refresh_vforums() RETURNS TRIGGER
+  AS $$
+  BEGIN
+    REFRESH MATERIALIZED VIEW vforums;
+    RETURN NULL;
+  END;
+$$ LANGUAGE 'plpgsql';
+
+CREATE OR REPLACE FUNCTION refresh_vtopics() RETURNS TRIGGER
+  AS $$
+  BEGIN
+    REFRESH MATERIALIZED VIEW vtopics;
+    RETURN NULL;
+  END;
+$$ LANGUAGE 'plpgsql';
+
+CREATE OR REPLACE FUNCTION refresh_vreplies() RETURNS TRIGGER
+  AS $$
+  BEGIN
+    REFRESH MATERIALIZED VIEW vreplies;
+    RETURN NULL;
+  END;
+$$ LANGUAGE 'plpgsql';
+
+DROP INDEX IF EXISTS idx_vforums_id;
+DROP INDEX IF EXISTS idx_vtopics_id;
+DROP INDEX IF EXISTS idx_vreplies_id;

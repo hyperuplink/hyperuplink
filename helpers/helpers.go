@@ -6,6 +6,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/services/dispatch"
 	"xn--gckvb8fzb.com/hyperuplink/services/magick"
 	"xn--gckvb8fzb.com/hyperuplink/services/repositories"
+	"xn--gckvb8fzb.com/hyperuplink/services/throttle"
 )
 
 type AuthProvider struct {
@@ -27,6 +28,13 @@ func Activity(rt *runtime.Runtime) (service *activity.Activity) {
 func Dispatch(rt *runtime.Runtime) (service *dispatch.Dispatch) {
 	if srv, _ := rt.GetService("dispatch"); srv != nil {
 		return srv.(*dispatch.Dispatch)
+	}
+	return nil
+}
+
+func Throttle(rt *runtime.Runtime) (service *throttle.Throttle) {
+	if srv, _ := rt.GetService("throttle"); srv != nil {
+		return srv.(*throttle.Throttle)
 	}
 	return nil
 }

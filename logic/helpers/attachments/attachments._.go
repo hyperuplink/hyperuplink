@@ -25,6 +25,8 @@ import (
 
 const FormField = "attachments"
 
+const MaxPerPost = 4
+
 func Settings(ctx context.Context, rt *runtime.Runtime) (*setting.Attachments, error) {
 	settingAttachments, err := settingRepo.GetByID[setting.Attachments](ctx,
 		gh.Repositories(rt).Setting,
@@ -54,6 +56,17 @@ func StoreAll(
 
 	if len(files) == 0 {
 		return nil, nil
+	}
+	if len(files) > MaxPerPost {
+		return nil, errs.ErrAttachmentTooMany
+	}
+
+	uploaded, err := gh.Repositories(rt).Attachment.CountForAuthorLastDay(ctx, authorID)
+	if err != nil {
+		return nil, err
+	}
+	if uploaded+len(files) > attachments.GetDailyUploadLimit() {
+		return nil, errs.ErrAttachmentQuotaExceeded
 	}
 
 	ids = make([]uuid.UUID, 0, len(files))

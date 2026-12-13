@@ -4,6 +4,16 @@
 {{ range $menu }}
 {{ if .IsSeparator }}
 <hr>
+{{ else if and .Href .Post }}
+<form method="post" action="{{$site.HrefTo .Href}}" class="menu-post">
+  <input type="hidden" name="_csrf" value="{{$site.GetCSRFToken}}">
+  <button type="submit" class="button" title="{{.Title}}" {{ if .Disabled }}disabled{{ end }}>
+    {{ if .IsCheckbox }}
+    {{.Checked}}
+    {{ end }}
+    {{ safeHTML .Label }}
+  </button>
+</form>
 {{ else if .Href }}
 <a class="button {{ if .Disabled }}disabled{{ end }}"
    {{ if not .Disabled }}

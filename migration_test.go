@@ -10,11 +10,14 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	logicsession "xn--gckvb8fzb.com/hyperuplink/logic/root/session"
 )
 
 const confirmationMigration = "1765300000_confirmation.up.sql"
 
-func TestConfirmationMigrationUpgradesAReleasedBoard(t *testing.T) {
+func migratedTo(t *testing.T, before string) (context.Context, *pgx.Conn, func(string)) {
+	t.Helper()
+
 	admin := os.Getenv("HUP_TEST_DATABASE")
 	if admin == "" {
 		t.Skip("set HUP_TEST_DATABASE to the PostgreSQL URL of a role that may create databases")
@@ -35,12 +38,12 @@ func TestConfirmationMigrationUpgradesAReleasedBoard(t *testing.T) {
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-	defer cancel()
+	t.Cleanup(cancel)
 	conn, err := pgx.Connect(ctx, dsn)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer conn.Close(ctx)
+	t.Cleanup(func() { conn.Close(context.Background()) })
 
 	ups, err := fs.Glob(embedMigrations, "migrations/*.up.sql")
 	if err != nil {
@@ -58,11 +61,18 @@ func TestConfirmationMigrationUpgradesAReleasedBoard(t *testing.T) {
 		}
 	}
 	for _, file := range ups {
-		if strings.HasSuffix(file, confirmationMigration) {
+		if strings.HasSuffix(file, before) {
 			break
 		}
 		exec(file)
 	}
+
+	return ctx, conn, exec
+}
+
+func TestConfirmationMigrationUpgradesAReleasedBoard(t *testing.T) {
+	ctx, conn, exec := migratedTo(t, confirmationMigration)
+	var err error
 
 	for _, row := range []struct {
 		username, email, unconfirmed, role, age string
@@ -131,5 +141,71 @@ func TestConfirmationMigrationUpgradesAReleasedBoard(t *testing.T) {
 		if err = conn.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = $1)`, index).Scan(&exists); err != nil || !exists {
 			t.Errorf("index %s is missing: %v", index, err)
 		}
+	}
+}
+
+func TestUsernameMigrationRenamesWhatTheRulesForbid(t *testing.T) {
+	const usernameMigration = "1765320000_usernames.up.sql"
+	ctx, conn, exec := migratedTo(t, usernameMigration)
+
+	for _, row := range []struct {
+		id, username, age string
+		deleted           bool
+	}{
+		{"", "Sysop", "10 days", false},
+		{"", "sysop", "20 days", true},
+		{"", "a b<c>", "5 days", false},
+		{"", "_lead", "4 days", false},
+		{"", "valid.name", "3 days", false},
+		{"11111111-2222-3333-4444-555555555555", "x y", "2 days", false},
+		{"", "xy-11111111", "1 day", false},
+	} {
+		deletedAt := "NULL"
+		if row.deleted {
+			deletedAt = "now()"
+		}
+		id := "uuid_generate_v4()"
+		if row.id != "" {
+			id = "'" + row.id + "'::uuid"
+		}
+		if _, err := conn.Exec(ctx, `INSERT INTO users (id, username, role, password, email, created_at, deleted_at)
+			VALUES (`+id+`, $1, 'user', 'x', $3, now() - $2::interval, `+deletedAt+`)`,
+			row.username, row.age, strings.ToLower(strings.ReplaceAll(row.username, " ", ""))+"@example.org"); err != nil {
+			t.Fatalf("insert %s: %v", row.username, err)
+		}
+	}
+
+	exec("migrations/" + usernameMigration)
+
+	names := map[string]string{}
+	rows, err := conn.Query(ctx, `SELECT u.username, COALESCE(r.old_username, '')
+		FROM users u LEFT JOIN renamed_usernames r ON r.user_id = u.id`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var current, old string
+		if err = rows.Scan(&current, &old); err != nil {
+			t.Fatal(err)
+		}
+		if old == "" {
+			old = current
+		}
+		names[old] = current
+	}
+	rows.Close()
+
+	if names["Sysop"] != "Sysop" || names["valid.name"] != "valid.name" || names["xy-11111111"] != "xy-11111111" {
+		t.Errorf("a valid live name was renamed: %v", names)
+	}
+	for _, old := range []string{"sysop", "a b<c>", "_lead", "x y"} {
+		renamed := names[old]
+		if renamed == old || !logicsession.ValidUsername(renamed) {
+			t.Errorf("%q became %q, want a valid new name", old, renamed)
+		}
+	}
+
+	if _, err = conn.Exec(ctx, `INSERT INTO users (username, role, password, email) VALUES ('SYSOP', 'user', 'x', 'other@example.org')`); err == nil {
+		t.Error("the index lets a name in another case in")
 	}
 }

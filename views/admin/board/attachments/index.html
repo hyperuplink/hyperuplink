@@ -53,6 +53,11 @@
           <input type="number" id="max_size" name="max_size" class="input"
                  value="{{$settingAttachments.GetMaxSize}}" min="1">
         </div>
+        <div class="field flex-column grow">
+          <label for="daily_upload_limit">{{$._.T "attachment_daily_upload_limit"}}:</label>
+          <input type="number" id="daily_upload_limit" name="daily_upload_limit" class="input"
+                 value="{{$settingAttachments.GetDailyUploadLimit}}" min="1">
+        </div>
         <div class="field flex-column">
           <span class="checkbox-row">
             <input type="checkbox" id="inline_image_display" name="inline_image_display" value="1"

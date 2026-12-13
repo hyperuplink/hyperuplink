@@ -18,7 +18,7 @@ import (
 
 type CreateInput struct {
 	Name        string   `json:"name" form:"name" validate:"required,min=1,max=78"`
-	Text        string   `json:"text" form:"text" validate:"required,min=1"`
+	Text        string   `json:"text" form:"text" validate:"required,min=1,max=65536"`
 	ForumID     string   `json:"forum_id" form:"forum_id" validate:"required,uuid"`
 	Kind        string   `json:"kind" form:"kind" validate:"omitempty,oneof=regular poll"`
 	PollOptions []string `json:"poll_options" form:"poll_options" validate:"omitempty,dive,max=78"`

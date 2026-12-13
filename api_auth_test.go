@@ -9,11 +9,11 @@ import (
 	"github.com/google/uuid"
 	"github.com/pquerna/otp/totp"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
-	"xn--gckvb8fzb.com/hyperuplink/http/helpers/redisstorage"
 	logictwofactor "xn--gckvb8fzb.com/hyperuplink/logic/root/account/twofactor"
 	logicsession "xn--gckvb8fzb.com/hyperuplink/logic/root/session"
 	"xn--gckvb8fzb.com/hyperuplink/models/setting"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
+	"xn--gckvb8fzb.com/hyperuplink/services/redisstorage"
 	settingRepo "xn--gckvb8fzb.com/hyperuplink/services/repositories/setting"
 )
 
@@ -118,7 +118,7 @@ func TestAPISignInAsksForTheSecondFactor(t *testing.T) {
 	credentials["otp_code"] = "000000"
 	expectProblem(t, h.do(t, http.MethodPost, "/api/v1/session", "", credentials), 401, "err_otp_code_wrong")
 
-	credentials["otp_code"], err = totp.GenerateCode(enrollment.Secret, time.Now())
+	credentials["otp_code"], err = totp.GenerateCode(enrollment.Secret, time.Now().Add(30*time.Second))
 	if err != nil {
 		t.Fatal(err)
 	}

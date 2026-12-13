@@ -20,6 +20,9 @@ func Update(
 		if err = StorePicture(ctx, rt, usr, in.ProfilePicture); err != nil {
 			return err
 		}
+		if err = gh.Repositories(rt).User.SetPicture(ctx, usr.ID, usr.ProfilePicture); err != nil {
+			return err
+		}
 	}
 
 	usr.SignatureText = in.SignatureText
@@ -31,7 +34,7 @@ func Update(
 		}
 	}
 
-	if err = gh.Repositories(rt).User.Update(ctx, usr); err != nil {
+	if err = gh.Repositories(rt).User.SetSignature(ctx, usr.ID, usr.SignatureText, usr.SignatureHTML); err != nil {
 		return err
 	}
 

@@ -8,7 +8,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
 )
 
-func (r *Route) SignOutShow(c fiber.Ctx) (err error) {
+func (r *Route) SignOutCreate(c fiber.Ctx) (err error) {
 	myRoute := route.For("SessionSignout")
 	req := request.New(r, c, myRoute,
 		[]string{"base"}, myRoute.AsURL(),
@@ -28,11 +28,11 @@ func (r *Route) SignOutShow(c fiber.Ctx) (err error) {
 
 	if provider == "local" {
 		if err = req.Session.Reset(); err != nil {
-			return err // TODO
+			return err
 		}
 	} else {
 		if err = goth_fiber.Logout(c); err != nil {
-			return c.Status(fiber.StatusInternalServerError).SendString(err.Error()) // TODO
+			return err
 		}
 	}
 

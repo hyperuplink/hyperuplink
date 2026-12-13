@@ -19,7 +19,7 @@ func ValidateAnyAddress(ctx context.Context, rt *runtime.Runtime, address string
 	}
 
 	isEmail := validator.New().Var(address, "email") == nil
-	isJID := isValidJID(address)
+	_, isJID := NormalizeJID(address)
 
 	switch settingAuth.JSONValue.AddressType {
 	case setting.JID:

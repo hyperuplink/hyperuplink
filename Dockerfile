@@ -31,7 +31,7 @@ RUN CGO_ENABLED=0 \
 # ---[ RUNTIME ]-------------------------------------------------------------- #
 FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 
-RUN apk add --no-cache ca-certificates tzdata imagemagick \
+RUN apk add --no-cache ca-certificates tzdata imagemagick imagemagick-jpeg imagemagick-webp \
     && addgroup -g 10001 hyperuplink \
     && adduser -D -H -u 10001 -G hyperuplink hyperuplink \
     && mkdir -p /var/lib/hyperuplink/media \
@@ -39,6 +39,7 @@ RUN apk add --no-cache ca-certificates tzdata imagemagick \
 
 COPY --from=builder /out/hyperuplink /usr/local/bin/hyperuplink
 COPY deploy/hyperuplink.toml /etc/hyperuplink.toml
+COPY deploy/imagemagick/policy.xml /etc/ImageMagick-7/policy.xml
 
 # Run rootless (numeric UID:GID works with Podman and arbitrary-UID remapping)
 USER 10001:10001

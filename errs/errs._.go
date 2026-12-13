@@ -191,6 +191,12 @@ var (
 	ErrInternal error = newPublic(
 		"err_internal",
 	)
+	ErrAttachmentTooMany error = newPublic(
+		"err_attachment_too_many",
+	)
+	ErrAttachmentQuotaExceeded error = newPublic(
+		"err_attachment_quota_exceeded",
+	)
 	ErrAttachmentsDisabled error = newPublic(
 		"err_attachments_disabled",
 	)

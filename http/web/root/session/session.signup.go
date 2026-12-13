@@ -71,6 +71,16 @@ func (r *Route) SignUpCreate(c fiber.Ctx) (err error) {
 	in.Language = req.In.Lang()
 
 	usr, err := logicsession.SignUp(req.Context(), r.Runtime, in, logicsession.SignUpOptions{Activate: false})
+	if errors.Is(err, logicsession.ErrAddressTaken) {
+		if nerr := logicsession.SendSignupAttemptNotice(req.Context(), r.Runtime,
+			usr.EmailUnconfirmed,
+			req.In.Ts("signup_attempt_subject"),
+			route.For("SessionSignin").AsURL(),
+		); nerr != nil {
+			r.Runtime.Error("signup", "the owner of a taken address could not be notified", "error", nerr)
+		}
+		return r.signUpDone(req, usr)
+	}
 	if err != nil {
 		var fe *logicsession.FieldError
 		if errors.As(err, &fe) {
@@ -95,6 +105,10 @@ func (r *Route) SignUpCreate(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
+	return r.signUpDone(req, usr)
+}
+
+func (r *Route) signUpDone(req *request.Request, usr *user.User) error {
 	if usr.EmailIsJID {
 		req.Flash.SetInfo(req.In.Ts("signup_success_xmpp"))
 	} else {

@@ -107,7 +107,7 @@ func (repo *Repository) Startup() (err error) {
 		settingAttachments.ID = "attachments"
 		settingAttachments.JSONValue = setting.Attachments{
 			EnableAttachments: false,
-			UploadFormats:     setting.AttachmentUploadFormatOptions,
+			UploadFormats:     setting.AttachmentDefaultUploadFormats,
 			MaxSize:           setting.DEFAULT_ATTACHMENT_MAX_SIZE,
 			StorageProviderID: "",
 			StoragePath:       "attachments",

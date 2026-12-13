@@ -61,7 +61,7 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		return req.RespondError(err)
 	}
 
-	err = gh.Repositories(r.Runtime).User.Update(req.Context(), usr)
+	err = gh.Repositories(r.Runtime).User.SetPicture(req.Context(), usr.ID, usr.ProfilePicture)
 	if ret, rerr := req.RespondOnError(err); ret {
 		return rerr
 	}

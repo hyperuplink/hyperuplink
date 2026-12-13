@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/chromedp/cdproto/network"
 	"github.com/chromedp/cdproto/page"
 	"github.com/chromedp/chromedp"
 )
@@ -196,8 +197,9 @@ func shoot(chrome string, s set) (int, error) {
 
 func signIn(ctx context.Context, username string) error {
 	if err := chromedp.Run(ctx,
-		chromedp.Navigate(flagBoard+"/session/signout"),
-		chromedp.WaitReady("body", chromedp.ByQuery),
+		chromedp.ActionFunc(func(ctx context.Context) error {
+			return network.ClearBrowserCookies().Do(ctx)
+		}),
 	); err != nil {
 		return err
 	}

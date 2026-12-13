@@ -6,7 +6,7 @@
     {{ $users := .Data.Get "users"}}
     {{ range $users }}
     <div class="raised padding margin post flex-row gap">
-      <div class="flex-row grow gap" style="align-items: center;">
+      <div class="flex-row grow gap align-center">
         <a href="{{$.Site.GetRelRoot}}~{{.Username}}"
            title="{{.Username}}"
            class="{{ if .DeletedAt.Valid }}deleted{{ else if .BannedAt.Valid }}banned{{ else if not .ConfirmedAt.Valid }}unconfirmed{{ end }}">{{.Username}}</a>

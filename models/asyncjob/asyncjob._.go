@@ -24,9 +24,10 @@ const (
 	Signup      JobSubType = "signup"
 	EmailChange JobSubType = "email_change"
 	// Notification
-	Signin  JobSubType = "signin"
-	Reply   JobSubType = "reply"
-	Mention JobSubType = "mention"
+	Signin        JobSubType = "signin"
+	Reply         JobSubType = "reply"
+	SignupAttempt JobSubType = "signup_attempt"
+	Mention       JobSubType = "mention"
 	// Cron
 	Run JobSubType = glidesasyncjob.Run
 )

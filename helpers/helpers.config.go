@@ -5,14 +5,18 @@ import (
 )
 
 const (
-	APIDefaultPort           int = 3001
-	APIDefaultBodyLimit      int = 4 * 1024 * 1024
-	APIDefaultConcurrency    int = 256 * 1024
-	APIDefaultRateLimitGuest int = 120
-	APIDefaultRateLimitUser  int = 600
-	APIDefaultRateLimitAuth  int = 10
-	APIDefaultRequestTimeout int = 30
-	WebDefaultRequestTimeout int = 30
+	APIDefaultPort            int = 3001
+	APIDefaultBodyLimit       int = 4 * 1024 * 1024
+	APIDefaultConcurrency     int = 256 * 1024
+	APIDefaultRateLimitGuest  int = 120
+	APIDefaultRateLimitUser   int = 600
+	APIDefaultRateLimitAuth   int = 10
+	APIDefaultRequestTimeout  int = 30
+	WebDefaultRequestTimeout  int = 30
+	WebDefaultRateLimitAuth   int = 10
+	WebDefaultRateLimitPost   int = 20
+	WebDefaultRateLimitSearch int = 30
+	WebDefaultRateLimitSignup int = 10
 )
 
 type APIConfig struct {
@@ -49,6 +53,10 @@ type ServerConfig struct {
 	ReduceMemoryUsage  bool     `koanf:"ReduceMemoryUsage"`
 	ServerHeader       string   `koanf:"ServerHeader"`
 	RequestTimeout     int      `koanf:"RequestTimeout"`
+	RateLimitAuth      int      `koanf:"RateLimitAuth"`
+	RateLimitPost      int      `koanf:"RateLimitPost"`
+	RateLimitSearch    int      `koanf:"RateLimitSearch"`
+	RateLimitSignup    int      `koanf:"RateLimitSignup"`
 }
 
 func NewAPIConfig() APIConfig {
@@ -73,11 +81,21 @@ func APIConfigFrom(cfg *config.Config) (api APIConfig, err error) {
 	return api, nil
 }
 
+func NewWebConfig() ServerConfig {
+	return ServerConfig{
+		RequestTimeout:  WebDefaultRequestTimeout,
+		RateLimitAuth:   WebDefaultRateLimitAuth,
+		RateLimitPost:   WebDefaultRateLimitPost,
+		RateLimitSearch: WebDefaultRateLimitSearch,
+		RateLimitSignup: WebDefaultRateLimitSignup,
+	}
+}
+
 func WebConfigFrom(cfg *config.Config) (web ServerConfig, err error) {
-	web = ServerConfig{RequestTimeout: WebDefaultRequestTimeout}
+	web = NewWebConfig()
 
 	if err = cfg.Unmarshal("Web", &web); err != nil {
-		return ServerConfig{RequestTimeout: WebDefaultRequestTimeout}, err
+		return NewWebConfig(), err
 	}
 
 	return web, nil

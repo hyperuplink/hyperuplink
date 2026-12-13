@@ -15,7 +15,7 @@ type Route struct {
 
 type TopicCreateBody struct {
 	logicnewpost.CreateInput
-	AttachmentIDs []string `json:"attachment_ids" validate:"omitempty,dive,uuid"`
+	AttachmentIDs []string `json:"attachment_ids" validate:"omitempty,max=4,dive,uuid"`
 }
 
 func New(

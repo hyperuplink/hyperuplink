@@ -17,7 +17,7 @@ import (
 )
 
 type CreateReplyInput struct {
-	Text    string `json:"text" form:"text" validate:"required,min=1"`
+	Text    string `json:"text" form:"text" validate:"required,min=1,max=65536"`
 	TopicID string `json:"topic_id" form:"topic_id" validate:"required,uuid"`
 	ReplyID string `json:"reply_id" form:"reply_id" validate:"omitempty,uuid"`
 }

@@ -126,7 +126,7 @@ in
       default = { };
       example = lib.literalExpression ''
         {
-          Web.ProxyHeader = "X-Forwarded-For";
+          Web.ProxyHeader = "X-Real-IP";
           Logging.Level = "debug";
         }
       '';
@@ -180,7 +180,7 @@ in
         Enable = lib.mkDefault true;
         BindIP = lib.mkDefault "0.0.0.0";
         Port = lib.mkDefault 3000;
-        BodyLimit = lib.mkDefault 67108864;
+        BodyLimit = lib.mkDefault 42991616;
         Concurrency = lib.mkDefault 262144;
         TrustLoopback = lib.mkDefault true;
       };
@@ -189,7 +189,7 @@ in
         Enable = lib.mkDefault true;
         BindIP = lib.mkDefault "0.0.0.0";
         Port = lib.mkDefault 3001;
-        BodyLimit = lib.mkDefault 67108864;
+        BodyLimit = lib.mkDefault 42991616;
         Concurrency = lib.mkDefault 262144;
         TrustLoopback = lib.mkDefault true;
       };
@@ -246,6 +246,10 @@ in
       enable = true;
       bind = "127.0.0.1";
       port = cfg.redis.port;
+      settings = {
+        maxmemory = lib.mkDefault "256mb";
+        maxmemory-policy = lib.mkDefault "volatile-lru";
+      };
     };
 
     networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall (

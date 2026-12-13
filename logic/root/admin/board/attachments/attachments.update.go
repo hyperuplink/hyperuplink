@@ -57,6 +57,7 @@ func Update(
 	settingAttachments.JSONValue.StorageProviderID = in.StorageProviderID
 	settingAttachments.JSONValue.StoragePath = in.StoragePath
 	settingAttachments.JSONValue.InlineImageDisplay = in.InlineImageDisplay
+	settingAttachments.JSONValue.DailyUploadLimit = in.DailyUploadLimit
 
 	if err = settingRepo.Update[setting.Attachments](ctx,
 		gh.Repositories(rt).Setting,

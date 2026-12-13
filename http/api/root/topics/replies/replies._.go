@@ -11,9 +11,9 @@ type Route struct {
 }
 
 type ReplyCreateBody struct {
-	Text          string   `json:"text" validate:"required,min=1"`
+	Text          string   `json:"text" validate:"required,min=1,max=65536"`
 	ParentID      string   `json:"parent_id" validate:"omitempty,uuid"`
-	AttachmentIDs []string `json:"attachment_ids" validate:"omitempty,dive,uuid"`
+	AttachmentIDs []string `json:"attachment_ids" validate:"omitempty,max=4,dive,uuid"`
 }
 
 func New(

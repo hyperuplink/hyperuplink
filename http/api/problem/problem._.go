@@ -85,6 +85,8 @@ var mappings = []mapping{
 	{errs.ErrEmailConfirmationTokenWrong, fiber.StatusUnprocessableEntity},
 	{errs.ErrAccountUnconfirmed, fiber.StatusForbidden},
 	{errs.ErrAttachmentsDisabled, fiber.StatusUnprocessableEntity},
+	{errs.ErrAttachmentTooMany, fiber.StatusUnprocessableEntity},
+	{errs.ErrAttachmentQuotaExceeded, fiber.StatusUnprocessableEntity},
 	{errs.ErrReplyParentInvalid, fiber.StatusUnprocessableEntity},
 	{errs.ErrPicturesDisabled, fiber.StatusUnprocessableEntity},
 }

@@ -16,5 +16,5 @@ func Delete(ctx context.Context, rt *runtime.Runtime, in *UserInput) (err error)
 
 	usr.SetDeletedAt(time.Now())
 
-	return gh.Repositories(rt).User.Update(ctx, usr)
+	return gh.Repositories(rt).User.SetDeleted(ctx, usr.ID, usr.DeletedAt)
 }

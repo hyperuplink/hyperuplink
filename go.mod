@@ -19,10 +19,13 @@ require (
 	github.com/lithammer/shortuuid/v4 v4.3.0
 	github.com/markbates/goth v1.82.0
 	github.com/pquerna/otp v1.5.0
+	github.com/redis/go-redis/v9 v9.23.0
 	github.com/samber/slog-fiber v1.22.2
 	github.com/shareed2k/goth_fiber/v2 v2.1.0
 	github.com/swaggo/swag v1.16.6
 	github.com/zlasd/tzloc v1.16.16
+	golang.org/x/net v0.64.0
+	golang.org/x/text v0.44.0
 	xn--gckvb8fzb.com/glides v0.3.3
 )
 
@@ -81,7 +84,6 @@ require (
 	github.com/molecule-man/go-brrr v1.3.1 // indirect
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect
 	github.com/philhofer/fwd v1.2.1 // indirect
-	github.com/redis/go-redis/v9 v9.23.0 // indirect
 	github.com/rhnvrm/simples3 v0.11.1 // indirect
 	github.com/robfig/cron/v3 v3.0.1 // indirect
 	github.com/russross/blackfriday/v2 v2.0.1 // indirect
@@ -104,11 +106,9 @@ require (
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/mod v0.42.0 // indirect
-	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/oauth2 v0.37.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
 	golang.org/x/tools v0.52.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect

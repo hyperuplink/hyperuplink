@@ -101,7 +101,8 @@ is what makes the deployment reproducible. Everything in
 
 ```nix
 services.hyperuplink.settings = {
-  Web.ProxyHeader = "X-Forwarded-For";   # behind a reverse proxy
+  Web.ProxyHeader = "X-Real-IP";        # behind a reverse proxy
+  Web.EnableIPValidation = true;
   Web.TrustProxy = true;
   Logging.Level = "debug";
 };
@@ -137,6 +138,8 @@ Run it behind a TLS-terminating reverse proxy, and leave `General.Mode` at
 `"production"` so the session cookie stays HTTPS-only:
 
 ```nix
+services.nginx.recommendedProxySettings = true;
+services.nginx.clientMaxBodySize = "41m";
 services.nginx.virtualHosts."board.example.com" = {
   enableACME = true;
   forceSSL = true;

@@ -268,7 +268,20 @@ func TestWebRepliesWithOneTimestampKeepTheirOrderAcrossPages(t *testing.T) {
 func TestWebPagesAreNotServedFromAResponseCache(t *testing.T) {
 	_, app := webTest(t)
 
+	signin, err := app.Test(httptest.NewRequest(http.MethodGet, "/session/signin", nil),
+		fiber.TestConfig{Timeout: testTimeout, FailOnTimeout: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	signin.Body.Close()
 	var cookies []string
+	for _, set := range signin.Header.Values(fiber.HeaderSetCookie) {
+		cookies = append(cookies, strings.SplitN(set, ";", 2)[0])
+	}
+	if len(cookies) == 0 {
+		t.Fatal("the sign-in page set no cookie")
+	}
+
 	for i := range 3 {
 		req := httptest.NewRequest(http.MethodGet, "/_general/announcements", nil)
 		for _, cookie := range cookies {
@@ -289,14 +302,6 @@ func TestWebPagesAreNotServedFromAResponseCache(t *testing.T) {
 		}
 		if cc := res.Header.Get(fiber.HeaderCacheControl); strings.Contains(cc, "public") {
 			t.Errorf("request %d: Cache-Control = %q", i+1, cc)
-		}
-		if i == 0 {
-			for _, set := range res.Header.Values(fiber.HeaderSetCookie) {
-				cookies = append(cookies, strings.SplitN(set, ";", 2)[0])
-			}
-			if len(cookies) == 0 {
-				t.Fatal("the first response set no cookie")
-			}
 		}
 	}
 }

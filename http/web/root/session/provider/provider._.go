@@ -16,6 +16,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/request"
+	logicsession "xn--gckvb8fzb.com/hyperuplink/logic/root/session"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
 )
 
@@ -142,7 +143,7 @@ func (r *Route) createOAuthUser(
 	now := time.Now()
 	usr.SetConfirmedAt(now)
 	usr.SetEmailConfirmedAt(now)
-	if err := gh.Repositories(r.Runtime).User.Update(req.Context(), usr); err != nil {
+	if err := gh.Repositories(r.Runtime).User.SetEmailConfirmation(req.Context(), usr); err != nil {
 		return nil, err
 	}
 
@@ -159,16 +160,15 @@ func (r *Route) uniqueUsername(ctx context.Context, gothUser goth.User) string {
 			base = sanitizeUsername(gothUser.Email[:at])
 		}
 	}
-	if len(base) < 2 {
+	base = strings.TrimLeft(base, "-_.")
+	if len(base) < 2 || logicsession.ReservedUsername(base, "") {
 		base = "user"
 	}
 
 	candidate := base
 	for i := 1; i <= 9999; i++ {
-		if _, err := gh.Repositories(r.Runtime).User.GetByUsername(ctx,
-			candidate,
-			common.QueryOptions{Limit: 1},
-		); err != nil {
+		inUse, err := gh.Repositories(r.Runtime).User.UsernameInUse(ctx, candidate)
+		if err == nil && !inUse && !logicsession.ReservedUsername(candidate, "") {
 			return candidate
 		}
 

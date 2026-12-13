@@ -28,6 +28,7 @@ type User struct {
 	OTPEnabled  bool   `json:"otp_enabled"`
 	OTPSecret   string `json:"otp_secret"`
 	OTPTimestep int    `json:"otp_timestep"`
+	OTPLastStep int64  `json:"otp_last_step"`
 
 	SignInLastAt         pgtype.Timestamp `json:"sign_in_last_at"`
 	SignInFailedAttempts int              `json:"sign_in_failed_attempts"`

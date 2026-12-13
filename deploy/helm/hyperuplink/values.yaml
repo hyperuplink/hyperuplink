@@ -70,13 +70,13 @@ config: |-
   Enable             = true
   BindIP             = "0.0.0.0"
   Port               = 3000
-  BodyLimit          = 67108864
+  BodyLimit          = 42991616 # four attachments of the default 10 MiB plus 1 MiB
   Concurrency        = 262144
-  ProxyHeader        = "X-Forwarded-For" # set behind a reverse proxy / Ingress
-  EnableIPValidation = false
+  ProxyHeader        = "X-Real-IP" # ingress-nginx sets it to the client's address
+  EnableIPValidation = true
   TrustProxy         = true
   TrustLoopback      = true
-  TrustProxies       = []
+  TrustProxies       = [] # the pod CIDR of the Ingress controller, which isn't loopback
   ReduceMemoryUsage  = false
   ServerHeader       = ""
 
@@ -84,13 +84,13 @@ config: |-
   Enable             = true
   BindIP             = "0.0.0.0"
   Port               = 3001
-  BodyLimit          = 67108864
+  BodyLimit          = 42991616 # four attachments of the default 10 MiB plus 1 MiB
   Concurrency        = 262144
-  ProxyHeader        = "X-Forwarded-For" # set behind a reverse proxy / Ingress
-  EnableIPValidation = false
+  ProxyHeader        = "X-Real-IP" # ingress-nginx sets it to the client's address
+  EnableIPValidation = true
   TrustProxy         = true
   TrustLoopback      = true
-  TrustProxies       = []
+  TrustProxies       = [] # the pod CIDR of the Ingress controller, which isn't loopback
   ReduceMemoryUsage  = false
   ServerHeader       = ""
   RateLimitGuest     = 120 # requests per minute and client address without a key, 0 disables

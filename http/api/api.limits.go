@@ -1,6 +1,8 @@
 package api
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"strings"
 	"time"
@@ -8,6 +10,7 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/limiter"
 	"xn--gckvb8fzb.com/hyperuplink/errs"
+	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/http/api/problem"
 	"xn--gckvb8fzb.com/hyperuplink/http/api/request"
 )
@@ -30,7 +33,7 @@ func limitKey(c fiber.Ctx) string {
 		return limitKeyPrefix + "key:" + p.Key.ID.String()
 	}
 
-	return limitKeyPrefix + "ip:" + c.IP()
+	return limitKeyPrefix + "ip:" + gh.AddressKey(c.IP())
 }
 
 func limitReached(c fiber.Ctx) error {
@@ -43,10 +46,11 @@ func authKey(c fiber.Ctx) string {
 	}
 	username := "-"
 	if json.Unmarshal(c.Body(), &body) == nil && body.Username != "" {
-		username = strings.ToLower(strings.TrimSpace(body.Username))
+		sum := sha256.Sum256([]byte(strings.ToLower(strings.TrimSpace(body.Username))))
+		username = hex.EncodeToString(sum[:])
 	}
 
-	return limitKeyPrefix + "auth:" + c.IP() + ":" + username
+	return limitKeyPrefix + "auth:" + gh.AddressKey(c.IP()) + ":" + username
 }
 
 func (srv *API) authLimiter() fiber.Handler {

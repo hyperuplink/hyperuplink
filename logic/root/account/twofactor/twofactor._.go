@@ -2,6 +2,8 @@ package twofactor
 
 import (
 	"context"
+	"time"
+
 	"xn--gckvb8fzb.com/glides/runtime"
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
@@ -19,13 +21,19 @@ func Enable(
 		return nil
 	}
 
-	if !user.ValidateOTP(secret, code) {
+	step, ok := user.MatchOTP(secret, code, time.Now().UTC())
+	if !ok {
 		return errs.ErrOTPCodeWrong
 	}
 
 	usr.EnableOTP(secret)
 
-	return gh.Repositories(rt).User.Update(ctx, usr)
+	if err = gh.Repositories(rt).User.SetOTP(ctx, usr); err != nil {
+		return err
+	}
+
+	_, err = gh.Repositories(rt).User.AcceptOTPStep(ctx, usr.ID, step)
+	return err
 }
 
 func Disable(
@@ -50,5 +58,5 @@ func Disable(
 
 	usr.DisableOTP()
 
-	return gh.Repositories(rt).User.Update(ctx, usr)
+	return gh.Repositories(rt).User.SetOTP(ctx, usr)
 }

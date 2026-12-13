@@ -25,6 +25,7 @@ func (r *Route) Show(c fiber.Ctx) error {
 	}
 
 	c.Set("X-Content-Type-Options", "nosniff")
+	c.Set(fiber.HeaderContentSecurityPolicy, "sandbox; default-src 'none'")
 	if file.Attachment.MimeType != "" {
 		c.Set("Content-Type", file.Attachment.MimeType)
 	}

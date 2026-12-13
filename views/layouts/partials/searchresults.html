@@ -10,8 +10,7 @@
 		<thead>
 			<tr>
 				<th scope="col">{{$_.T "search_col_result"}}</th>
-				<th class="no-mobile" scope="col" style="text-align: right;
-                   width: 80px">{{$_.T "search_col_type"}}</th>
+				<th class="no-mobile align-right col-80" scope="col">{{$_.T "search_col_type"}}</th>
 				<th class="no-mobile date-column" scope="col">{{$_.T "search_col_date"}}</th>
 			</tr>
 		</thead>
@@ -30,7 +29,7 @@
 						</div>
 					</a>
 				</td>
-				<td class="no-mobile" style="text-align: right;">
+				<td class="no-mobile align-right">
 					{{ if $r.IsReply }}{{$_.T "search_kind_reply"}}{{ else }}{{$_.T "search_kind_topic"}}{{ end }}
 				</td>
 				<td class="no-mobile date-column">{{$site.DateTime $r.CreatedAt}}</td>

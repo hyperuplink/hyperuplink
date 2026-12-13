@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"html/template"
 	"io/fs"
@@ -17,7 +18,6 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/extractors"
-	"github.com/gofiber/fiber/v3/middleware/cors"
 	"github.com/gofiber/fiber/v3/middleware/csrf"
 	"github.com/gofiber/fiber/v3/middleware/healthcheck"
 	"github.com/gofiber/fiber/v3/middleware/recover"
@@ -34,13 +34,14 @@ import (
 	"xn--gckvb8fzb.com/glides/runtime"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/http/helpers/deadline"
-	"xn--gckvb8fzb.com/hyperuplink/http/helpers/redisstorage"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root"
 	"xn--gckvb8fzb.com/hyperuplink/models/setting"
+	"xn--gckvb8fzb.com/hyperuplink/services/redisstorage"
 	settingRepo "xn--gckvb8fzb.com/hyperuplink/services/repositories/setting"
 )
 
 type Web struct {
+	storage   fiber.Storage
 	rt        *runtime.Runtime
 	cfg       gh.ServerConfig
 	app       *fiber.App
@@ -82,6 +83,8 @@ func New(
 		AppName:           "hyperuplink",
 		Views:             srv.engine,
 		StructValidator:   validation.NewStructValidator(srv.validator),
+		ErrorHandler:      srv.handleError,
+		RequestMethods:    []string{fiber.MethodGet, fiber.MethodHead, fiber.MethodPost},
 	})
 
 	return srv, nil
@@ -91,7 +94,7 @@ func (srv *Web) App() *fiber.App {
 	return srv.app
 }
 
-func (srv *Web) loadMiddlewares() error {
+func (srv *Web) loadMiddlewares() (err error) {
 	srv.app.Use(slogfiber.NewWithConfig(srv.rt.Logger(), slogfiber.Config{
 		DefaultLevel:       srv.rt.GetLogLevel(),
 		WithRequestID:      true,
@@ -105,8 +108,8 @@ func (srv *Web) loadMiddlewares() error {
 	}))
 	srv.app.Use(recover.New())
 	srv.app.Use(requestid.New())
+	srv.app.Use(srv.securityHeaders())
 	srv.app.Use(deadline.New(time.Duration(srv.cfg.RequestTimeout) * time.Second))
-	srv.app.Use(cors.New())
 
 	srv.app.Get(fmt.Sprintf("/_internal/health%s", healthcheck.LivenessEndpoint),
 		healthcheck.New())
@@ -115,46 +118,104 @@ func (srv *Web) loadMiddlewares() error {
 	srv.app.Get(fmt.Sprintf("/_internal/health%s", healthcheck.StartupEndpoint),
 		healthcheck.New())
 
-	// ---------------------------------------------------------------------------
-
-	storage, err := redisstorage.New(srv.rt.Config())
-	if err != nil {
+	if err = srv.loadStaticRoutes(); err != nil {
 		return err
 	}
 
-	// In development mode cookies are served over plain HTTP, so the "Secure"
-	// (HTTPS-only) flag must be disabled or the session/CSRF cookies would never
-	// be sent back by the browser (or curl)
-	secureCookies := srv.rt.IsDevelopmentMode() == false
-
-	sessConfig := session.Config{
-		Storage:         storage,
-		CookieSecure:    secureCookies,  // HTTPS only (disabled in development)
-		CookieHTTPOnly:  true,           // Prevent XSS
-		CookieSameSite:  "Lax",          // CSRF protection
-		IdleTimeout:     6 * time.Hour,  // Session timeout
-		AbsoluteTimeout: 24 * time.Hour, // Maximum session life
-		Extractor:       extractors.FromCookie("__hyperuplink_session"),
+	if srv.storage, err = redisstorage.New(srv.rt.Config()); err != nil {
+		return err
 	}
 
-	sess, sessStore := session.NewWithStore(sessConfig)
+	secureCookies := !srv.rt.IsDevelopmentMode()
+	guestForm := guestFormPaths()
+	opensGuestSession := srv.opensGuestSession(guestForm)
+
+	srv.app.Use(srv.guestSessionLimiter(opensGuestSession))
+
+	sess, sessStore := session.NewWithStore(session.Config{
+		Next: func(c fiber.Ctx) bool {
+			return !srv.hasSession(c) && !opensGuestSession(c)
+		},
+		Storage:         srv.storage,
+		CookieSecure:    secureCookies,
+		CookieHTTPOnly:  true,
+		CookieSameSite:  "Lax",
+		IdleTimeout:     sessionIdleTimeout,
+		AbsoluteTimeout: 24 * time.Hour,
+		Extractor:       extractors.FromCookie(sessionCookie),
+	})
 
 	srv.app.Use(sess)
 
 	goth_fiber.SessionManager = goth_fiber.NewSessionManager(sessStore)
 
 	srv.app.Use(csrf.New(csrf.Config{
+		Next: func(c fiber.Ctx) bool {
+			return session.FromContext(c) == nil && csrfSafeMethod(c)
+		},
 		CookieName:            "__hyperuplink_csrf",
-		CookieSecure:          secureCookies, // HTTPS only (disabled in development)
-		CookieHTTPOnly:        true,          // Needs to be 'false' to allow JS to access tokens
+		CookieSecure:          secureCookies,
+		CookieHTTPOnly:        true,
 		CookieSameSite:        "Lax",
 		CookieSessionOnly:     true,
+		IdleTimeout:           sessionIdleTimeout,
 		Extractor:             extractors.FromForm("_csrf"),
 		Session:               sessStore,
 		DisableValueRedaction: true,
 	}))
 
+	srv.app.Use(srv.limiters()...)
+
 	return nil
+}
+
+const (
+	sessionCookie      = "__hyperuplink_session"
+	hasSessionLocal    = "hyperuplink.hasSession"
+	sessionIdleTimeout = 6 * time.Hour
+)
+
+func isSafeMethod(c fiber.Ctx) bool {
+	return c.Method() == fiber.MethodGet || c.Method() == fiber.MethodHead
+}
+
+func csrfSafeMethod(c fiber.Ctx) bool {
+	switch c.Method() {
+	case fiber.MethodGet, fiber.MethodHead, fiber.MethodOptions, fiber.MethodTrace, fiber.MethodQuery:
+		return true
+	}
+	return false
+}
+
+func guestFormPaths() func(c fiber.Ctx) bool {
+	sessionPath := strings.ToLower(route.For("Session").AsURL())
+	searchPath := strings.ToLower(route.For("Search").AsURL())
+
+	return func(c fiber.Ctx) bool {
+		p := limitPath(c)
+		return p == searchPath || p == sessionPath || strings.HasPrefix(p, sessionPath+"/")
+	}
+}
+
+func (srv *Web) hasSession(c fiber.Ctx) bool {
+	if has, ok := c.Locals(hasSessionLocal).(bool); ok {
+		return has
+	}
+
+	has := false
+	if id := c.Cookies(sessionCookie); id != "" {
+		raw, err := srv.storage.GetWithContext(c, id)
+		has = err != nil || raw != nil
+	}
+	c.Locals(hasSessionLocal, has)
+
+	return has
+}
+
+func (srv *Web) opensGuestSession(guestForm func(c fiber.Ctx) bool) func(c fiber.Ctx) bool {
+	return func(c fiber.Ctx) bool {
+		return isSafeMethod(c) && guestForm(c) && !srv.hasSession(c)
+	}
 }
 
 func (srv *Web) getViewsEngine() (*html.Engine, error) {
@@ -225,7 +286,7 @@ func (srv *Web) getWatcher(path string, callback func(f string)) (*fsnotify.Watc
 	return watcher, nil
 }
 
-func (srv *Web) loadRoutes() (err error) {
+func (srv *Web) loadStaticRoutes() (err error) {
 	var stic fiber.Handler
 
 	if srv.rt.IsDevelopmentMode() {
@@ -245,15 +306,15 @@ func (srv *Web) loadRoutes() (err error) {
 		stic = static.New("", static.Config{
 			FS:            sub,
 			Browse:        false,
-			CacheDuration: 10 * time.Second, // TODO: Make configurable
+			CacheDuration: 10 * time.Second,
 		})
 	}
 	srv.app.Get("/static*", stic)
 
-	if err = srv.loadStorageRoutes(); err != nil {
-		return err
-	}
+	return srv.loadStorageRoutes()
+}
 
+func (srv *Web) loadRoutes() (err error) {
 	if srv.r, err = root.New(srv.rt, srv.app); err != nil {
 		return err
 	}
@@ -395,4 +456,17 @@ func (srv *Web) Shutdown() (err error) {
 	srv.rt.Info("status", "ok")
 
 	return nil
+}
+
+func (srv *Web) handleError(c fiber.Ctx, err error) error {
+	code := fiber.StatusInternalServerError
+	var fe *fiber.Error
+	if errors.As(err, &fe) {
+		code = fe.Code
+	} else {
+		srv.rt.Error("error", err, "path", c.Path())
+	}
+
+	c.Set(fiber.HeaderContentType, fiber.MIMETextPlainCharsetUTF8)
+	return c.Status(code).SendString(http.StatusText(code))
 }

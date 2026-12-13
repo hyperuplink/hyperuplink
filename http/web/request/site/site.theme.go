@@ -112,20 +112,6 @@ func (s *Site) CustomBackground() (dlurl string) {
 	return dlurl
 }
 
-func (s *Site) CustomBackgroundURL(baseURL string) string {
-	dlurl, abs, ok := s.customBackgroundURL()
-	if !ok {
-		return ""
-	}
-
-	if abs {
-		return dlurl
-	}
-
-	base := strings.TrimRight(baseURL, "/")
-	return base + "/" + strings.TrimPrefix(dlurl, "/")
-}
-
 func (s *Site) BannerImageURL() string {
 	if banner := s.CustomBanner(); banner != "" {
 		return banner

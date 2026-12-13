@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"xn--gckvb8fzb.com/glides/services/database"
-	logicsession "xn--gckvb8fzb.com/hyperuplink/logic/root/session"
 )
 
 func TestWebBreadcrumbsEscapeNamesAndUsernames(t *testing.T) {
@@ -35,12 +34,10 @@ func TestWebBreadcrumbsEscapeNamesAndUsernames(t *testing.T) {
 	}
 
 	const name = "crumb&quot;"
-	if _, err := logicsession.SignUp(h.ctx, h.rt, &logicsession.SignUpInput{
-		Username:       name,
-		Email:          "crumb@example.org",
-		Password:       testPassword,
-		PasswordRepeat: testPassword,
-	}, logicsession.SignUpOptions{Activate: true}); err != nil {
+	if _, err := database.From(h.rt).Exec(h.ctx,
+		`INSERT INTO users (username, role, password, email, email_unconfirmed, confirmed_at) VALUES ($1, 'user', 'x', 'crumb@example.org', '', NOW())`,
+		name,
+	); err != nil {
 		t.Fatal(err)
 	}
 
@@ -50,5 +47,25 @@ func TestWebBreadcrumbsEscapeNamesAndUsernames(t *testing.T) {
 	}
 	if !strings.Contains(body, `>~crumb&amp;quot;</a>`) {
 		t.Error("the profile page doesn't escape the username in its breadcrumb")
+	}
+}
+
+func TestWebErrorsShowNoInternalText(t *testing.T) {
+	h, app := webTest(t)
+
+	if _, err := database.From(h.rt).Exec(h.ctx,
+		`INSERT INTO users (username, role, password, email, confirmed_at) VALUES ('brokenrow', 'user', 'x', 'brokenrow@example.org', NOW())`,
+	); err != nil {
+		t.Fatal(err)
+	}
+
+	status, body := h.webGet(t, app, "/~brokenrow")
+	if status != 500 {
+		t.Fatalf("a profile that fails to load = %d", status)
+	}
+	for _, leak := range []string{"scan", "template", "email_unconfirmed", "NULL"} {
+		if strings.Contains(body, leak) {
+			t.Errorf("the error page shows %q: %.200s", leak, body)
+		}
 	}
 }

@@ -81,3 +81,10 @@ func (repo *Repository) AllByUUIDs(
 		ids,
 	)
 }
+
+func (repo *Repository) CountForAuthorLastDay(ctx context.Context, authorID uuid.UUID) (count int, err error) {
+	return database.Value[int](ctx, repo.db, `SELECT COUNT(*)::int FROM attachments
+		WHERE author_id = $1 AND created_at >= now() - interval '1 day'`,
+		authorID,
+	)
+}

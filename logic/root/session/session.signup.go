@@ -2,6 +2,9 @@ package session
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
 	"fmt"
 	"net/url"
 	"strings"
@@ -14,6 +17,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/confirmation/signupconfirmation"
+	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/notification/signupattempt"
 	"xn--gckvb8fzb.com/hyperuplink/models/setting"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
 	repoSetting "xn--gckvb8fzb.com/hyperuplink/services/repositories/setting"
@@ -45,20 +49,6 @@ func (e *FieldError) Error() string {
 
 func (e *FieldError) Unwrap() error {
 	return e.Err
-}
-
-func isValidJID(jid string) bool {
-	at := strings.IndexByte(jid, '@')
-	if at <= 0 || at == len(jid)-1 {
-		return false
-	}
-	if strings.Count(jid, "@") != 1 {
-		return false
-	}
-	if strings.ContainsAny(jid, " \t\r\n") {
-		return false
-	}
-	return true
 }
 
 func SignUp(
@@ -97,25 +87,34 @@ func SignUp(
 		isJID = false
 	}
 
-	if err = validateAddress(in.Email, isJID); err != nil {
-		return nil, err
-	}
-
-	inUse, err := gh.Repositories(rt).User.AddressInUse(ctx, in.Email)
+	address, err := validateAddress(in.Email, isJID)
 	if err != nil {
 		return nil, err
 	}
-	if inUse {
+
+	boardName := ""
+	if settingSystem, serr := repoSetting.GetByID[setting.System](ctx, gh.Repositories(rt).Setting, "system"); serr == nil {
+		boardName = settingSystem.JSONValue.Name
+	}
+	if err = validateUsername(in.Username, boardName, !opts.Activate); err != nil {
+		return nil, err
+	}
+
+	taken, err := gh.Repositories(rt).User.UsernameInUse(ctx, in.Username)
+	if err != nil {
+		return nil, err
+	}
+	if taken {
 		return nil, &FieldError{
-			Field: "email",
-			Err:   fmt.Errorf("%w_email_taken", errs.ErrValidation),
+			Field: "username",
+			Err:   fmt.Errorf("%w_username_taken", errs.ErrValidation),
 		}
 	}
 
 	usr := new(user.User)
 	usr.Username = in.Username
 	usr.Role = role
-	usr.SetEmailForConfirmation(in.Email)
+	usr.SetEmailForConfirmation(address)
 	if isJID {
 		usr.SetEmailIsJID()
 	}
@@ -123,6 +122,20 @@ func SignUp(
 
 	if err = usr.SetPassword(in.Password); err != nil {
 		return nil, err
+	}
+
+	inUse, err := gh.Repositories(rt).User.AddressInUse(ctx, address)
+	if err != nil {
+		return nil, err
+	}
+	if inUse {
+		if opts.Activate {
+			return nil, &FieldError{
+				Field: "email",
+				Err:   fmt.Errorf("%w_email_taken", errs.ErrValidation),
+			}
+		}
+		return usr, ErrAddressTaken
 	}
 
 	usr.ID, err = gh.Repositories(rt).User.Create(ctx, usr)
@@ -146,25 +159,26 @@ func SignUp(
 	return activated, nil
 }
 
-func validateAddress(address string, isJID bool) error {
+func validateAddress(address string, isJID bool) (string, error) {
 	if isJID {
-		if !isValidJID(address) {
-			return &FieldError{
+		normalized, ok := NormalizeJID(address)
+		if !ok {
+			return "", &FieldError{
 				Field: "email",
 				Err:   fmt.Errorf("%w_email_jid", errs.ErrValidation),
 			}
 		}
-		return nil
+		return normalized, nil
 	}
 
 	if verr := validator.New().Var(address, "email"); verr != nil {
-		return &FieldError{
+		return "", &FieldError{
 			Field: "email",
 			Err:   fmt.Errorf("%w_email_email", errs.ErrValidation),
 		}
 	}
 
-	return nil
+	return address, nil
 }
 
 func SendSignupConfirmation(
@@ -202,4 +216,35 @@ func SendSignupConfirmation(
 	}
 
 	return gh.Dispatch(rt).SignupConfirmation(sc)
+}
+
+const SignupAttemptNoticeEvery = 24 * time.Hour
+
+func SendSignupAttemptNotice(
+	ctx context.Context,
+	rt *runtime.Runtime,
+	address string,
+	subject string,
+	signinPath string,
+) error {
+	owner, err := gh.Repositories(rt).User.GetByEmail(ctx, address, common.QueryOptions{Limit: 1})
+	if err != nil {
+		if errors.Is(err, errs.ErrNoRows) {
+			return nil
+		}
+		return err
+	}
+
+	sum := sha256.Sum256([]byte(strings.ToLower(address)))
+	first, err := gh.Throttle(rt).Once(ctx, "signup-attempt:"+hex.EncodeToString(sum[:]), SignupAttemptNoticeEvery)
+	if err != nil || !first {
+		return err
+	}
+
+	notice, err := signupattempt.New(owner, subject, signinPath)
+	if err != nil {
+		return err
+	}
+
+	return gh.Dispatch(rt).SignupAttempt(notice)
 }

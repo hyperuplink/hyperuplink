@@ -14,6 +14,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob"
 	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/confirmation/signupconfirmation"
 	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/notification/replynotification"
+	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/notification/signupattempt"
 	"xn--gckvb8fzb.com/hyperuplink/models/reply"
 	"xn--gckvb8fzb.com/hyperuplink/models/setting"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
@@ -87,6 +88,27 @@ func fixtureReply(t *testing.T) *replynotification.ReplyNotification {
 	return entity
 }
 
+func fixtureSignupAttempt(t *testing.T) *signupattempt.SignupAttempt {
+	t.Helper()
+
+	entity, err := signupattempt.New(
+		&user.User{
+			Username: "alice",
+			Email:    "alice@example.org",
+			Language: "en",
+		},
+		"Someone tried to sign up with your address",
+		"session/signin",
+	)
+	if err != nil {
+		t.Fatalf("signup attempt fixture: %v", err)
+	}
+
+	entity.SetSystem(fixtureSystem())
+
+	return entity
+}
+
 type goldenCase struct {
 	spec    tmpl.Spec
 	jobType asyncjob.JobType
@@ -104,12 +126,15 @@ func (c goldenCase) key() string {
 func goldenCases() []goldenCase {
 	signup := func(t *testing.T) any { return fixtureSignup(t) }
 	reply := func(t *testing.T) any { return fixtureReply(t) }
+	attempt := func(t *testing.T) any { return fixtureSignupAttempt(t) }
 
 	return []goldenCase{
 		{tmpl.EmailSpec, asyncjob.Confirmation, asyncjob.Signup, "en", signup},
 		{tmpl.EmailSpec, asyncjob.Notification, asyncjob.Reply, "en", reply},
 		{tmpl.XMPPSpec, asyncjob.Confirmation, asyncjob.Signup, "en", signup},
 		{tmpl.XMPPSpec, asyncjob.Notification, asyncjob.Reply, "en", reply},
+		{tmpl.EmailSpec, asyncjob.Notification, asyncjob.SignupAttempt, "en", attempt},
+		{tmpl.XMPPSpec, asyncjob.Notification, asyncjob.SignupAttempt, "en", attempt},
 	}
 }
 

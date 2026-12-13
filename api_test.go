@@ -21,7 +21,6 @@ import (
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/http/api"
-	"xn--gckvb8fzb.com/hyperuplink/http/helpers/redisstorage"
 	"xn--gckvb8fzb.com/hyperuplink/http/routes"
 	logicperms "xn--gckvb8fzb.com/hyperuplink/logic/helpers/perms"
 	logicapi "xn--gckvb8fzb.com/hyperuplink/logic/root/account/api"
@@ -35,6 +34,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/models/permission"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
 	"xn--gckvb8fzb.com/hyperuplink/models/vtopic"
+	"xn--gckvb8fzb.com/hyperuplink/services/redisstorage"
 )
 
 const (
@@ -188,6 +188,10 @@ Connection = %q
 
 [Web]
 Enable = false
+RateLimitAuth = 0
+RateLimitPost = 0
+RateLimitSearch = 0
+RateLimitSignup = 0
 
 [API]
 Enable = true

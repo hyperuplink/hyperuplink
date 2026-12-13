@@ -18,6 +18,7 @@ var Routes route.Table = route.Table{
 	"AccountTwofactor":                {Hierarchy: []string{"root", "account", "twofactor"}},
 	"Admin":                           {Hierarchy: []string{"root", "admin"}},
 	"Attachment":                      {Hierarchy: []string{"root", "attachment", ":attachment"}},
+	"Stylesheet":                      {Hierarchy: []string{"root", "theme.css"}, NoBreadcrumb: true},
 	"API":                             {Hierarchy: []string{"root", "api"}, NoBreadcrumb: true},
 	"APIV1":                           {Hierarchy: []string{"root", "api", "v1"}, NoBreadcrumb: true},
 	"APIV1Session":                    {Hierarchy: []string{"root", "api", "v1", "session"}, NoBreadcrumb: true},

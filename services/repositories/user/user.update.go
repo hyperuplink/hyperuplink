@@ -5,73 +5,59 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 	"xn--gckvb8fzb.com/glides/services/database"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
 )
 
-func (repo *Repository) Update(ctx context.Context, model *user.User) (err error) {
-	_, err = database.Exec(ctx, repo.db, `UPDATE users SET
-		 username =                    $1
-		,role =                        $2
-		,member_of =                   $3
-		,password =                    $4
-		,password_reset_token =        $5
-		,password_reset_sent_at =      $6
-		,email =                       $7
-		,email_unconfirmed =           $8
-		,email_confirmation_token =    $9
-		,email_confirmation_sent_at = $10
-		,email_confirmed_at =         $11
-		,language =                   $12
-		,timezone =                   $13
-		,otp_enabled =                $14
-		,otp_secret =                 $15
-		,otp_timestep =               $16
-		,sign_in_last_at =            $17
-		,sign_in_failed_attempts =    $18
-		,sign_in_locked_at =          $19
-		,sign_in_unlock_token =       $20
-		,profile_picture =            $21
-		,signature_text =             $22
-		,signature_html =             $23
-		,created_at =                 $24
-		,updated_at =                 $25
-		,confirmed_at =               $26
-		,banned_at =                  $27
-		,deleted_at =                 $28
-		WHERE id =                    $29`,
-		model.Username,
-		model.Role,
-		model.MemberOf,
-		model.Password,
-		model.PasswordResetToken,
-		model.PasswordResetSentAt,
-		model.Email,
-		model.EmailUnconfirmed,
-		model.EmailConfirmationToken,
-		model.EmailConfirmationSentAt,
-		model.EmailConfirmedAt,
-		model.Language,
-		model.Timezone,
-		model.OTPEnabled,
-		model.OTPSecret,
-		model.OTPTimestep,
-		model.SignInLastAt,
-		model.SignInFailedAttempts,
-		model.SignInLockedAt,
-		model.SignInUnlockToken,
-		model.ProfilePicture,
-		model.SignatureText,
-		model.SignatureHTML,
-		model.CreatedAt,
-		model.UpdatedAt,
-		model.ConfirmedAt,
-		model.BannedAt,
-		model.DeletedAt,
-		// WHERE id =
-		model.ID,
-	)
+func (repo *Repository) exec(ctx context.Context, sql string, args ...any) (err error) {
+	_, err = database.Exec(ctx, repo.db, sql, args...)
 	return err
+}
+
+func (repo *Repository) SetPassword(ctx context.Context, id uuid.UUID, hash string) error {
+	return repo.exec(ctx, `UPDATE users SET password = $2, updated_at = NOW() WHERE id = $1`,
+		id, hash)
+}
+
+func (repo *Repository) SetGroups(ctx context.Context, id uuid.UUID, memberOf []string) error {
+	return repo.exec(ctx, `UPDATE users SET member_of = $2, updated_at = NOW() WHERE id = $1`,
+		id, memberOf)
+}
+
+func (repo *Repository) SetPicture(ctx context.Context, id uuid.UUID, picture string) error {
+	return repo.exec(ctx, `UPDATE users SET profile_picture = $2, updated_at = NOW() WHERE id = $1`,
+		id, picture)
+}
+
+func (repo *Repository) SetSignature(ctx context.Context, id uuid.UUID, text string, html string) error {
+	return repo.exec(ctx, `UPDATE users SET signature_text = $2, signature_html = $3, updated_at = NOW() WHERE id = $1`,
+		id, text, html)
+}
+
+func (repo *Repository) SetPreferences(ctx context.Context, id uuid.UUID, language string, timezone string) error {
+	return repo.exec(ctx, `UPDATE users SET language = $2, timezone = $3, updated_at = NOW() WHERE id = $1`,
+		id, language, timezone)
+}
+
+func (repo *Repository) SetOTP(ctx context.Context, model *user.User) error {
+	return repo.exec(ctx, `UPDATE users SET
+		 otp_enabled =  $2
+		,otp_secret =   $3
+		,otp_timestep = $4
+		,updated_at =   NOW()
+		WHERE id = $1`,
+		model.ID, model.OTPEnabled, model.OTPSecret, model.OTPTimestep)
+}
+
+func (repo *Repository) SetBanned(ctx context.Context, id uuid.UUID, at pgtype.Timestamp) error {
+	return repo.exec(ctx, `UPDATE users SET banned_at = $2, updated_at = NOW() WHERE id = $1`,
+		id, at)
+}
+
+func (repo *Repository) SetDeleted(ctx context.Context, id uuid.UUID, at pgtype.Timestamp) error {
+	return repo.exec(ctx, `UPDATE users SET deleted_at = $2, updated_at = NOW() WHERE id = $1`,
+		id, at)
 }
 
 func (repo *Repository) SetEmailConfirmation(ctx context.Context, model *user.User) (err error) {
@@ -152,6 +138,19 @@ func (repo *Repository) ConfirmPending(
 		model.EmailConfirmedAt,
 		model.ID,
 		tokenHash,
+	)
+	if err != nil {
+		return false, err
+	}
+
+	return result.RowsAffected() == 1, nil
+}
+
+func (repo *Repository) AcceptOTPStep(ctx context.Context, id uuid.UUID, step int64) (accepted bool, err error) {
+	result, err := database.Exec(ctx, repo.db, `UPDATE users SET otp_last_step = $2
+		WHERE id = $1 AND otp_last_step < $2`,
+		id,
+		step,
 	)
 	if err != nil {
 		return false, err

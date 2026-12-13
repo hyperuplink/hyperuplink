@@ -3,6 +3,9 @@
     <div class="title-bar-text">{{$.Site.Title}}</div>
   </div>
   <div class="window-body {{$.Site.GetRoute.AsID}}">
+    {{ with .Data.Get "created_secret" }}
+    <div class="info raised margin padding">{{$._.Ts "api_key_created"}} <code>{{.}}</code></div>
+    {{ end }}
     {{ $apikeys := .Data.Get "apikeys" }}
     {{ if $apikeys }}
     <div class="list">

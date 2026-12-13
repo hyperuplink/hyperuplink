@@ -12,7 +12,7 @@
             <th scope="col">{{$._.T "logs_col_admin"}}</th>
             <th scope="col">{{$._.T "logs_col_action"}}</th>
             <th scope="col">{{$._.T "logs_col_details"}}</th>
-            <th scope="col" style="text-align: right;">{{$._.T "logs_col_date"}}</th>
+            <th class="align-right" scope="col">{{$._.T "logs_col_date"}}</th>
           </tr>
         </thead>
         <tbody>
@@ -21,7 +21,7 @@
             <td>{{$log.ActorUsername}}</td>
             <td>{{$._.T $log.ActionKey}}</td>
             <td>{{$log.Details}}</td>
-            <td style="text-align: right;">{{$.Site.DateTime $log.CreatedAt}}</td>
+            <td class="align-right">{{$.Site.DateTime $log.CreatedAt}}</td>
           </tr>
           {{ end }}
         </tbody>

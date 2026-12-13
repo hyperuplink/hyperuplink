@@ -24,7 +24,7 @@ func Update(
 	usr.Language = in.Language
 	usr.Timezone = in.Timezone
 
-	return gh.Repositories(rt).User.Update(ctx, usr)
+	return gh.Repositories(rt).User.SetPreferences(ctx, usr.ID, usr.Language, usr.Timezone)
 }
 
 func viewToggle(profile *setting.UserProfile, view string) *bool {

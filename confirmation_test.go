@@ -209,7 +209,7 @@ func TestSignInRejectsUnconfirmedAccounts(t *testing.T) {
 
 	signUpPending(t, h, "unconfirmed", "unconfirmed@example.org")
 
-	if _, err := logicsession.CheckPassword(h.ctx, h.rt, "unconfirmed", testPassword); !errors.Is(err, errs.ErrAccountUnconfirmed) {
+	if _, err := logicsession.CheckPassword(h.ctx, h.rt, "unconfirmed", testPassword, "192.0.2.61"); !errors.Is(err, errs.ErrAccountUnconfirmed) {
 		t.Errorf("CheckPassword = %v, want %v", err, errs.ErrAccountUnconfirmed)
 	}
 
@@ -220,7 +220,7 @@ func TestSignInRejectsUnconfirmedAccounts(t *testing.T) {
 	})
 	expectProblem(t, res, 403, "err_account_unconfirmed")
 
-	if _, err := logicsession.CheckPassword(h.ctx, h.rt, "unconfirmed", "wrong-password"); !errors.Is(err, errs.ErrUsernamePasswordWrong) {
+	if _, err := logicsession.CheckPassword(h.ctx, h.rt, "unconfirmed", "wrong-password", "192.0.2.61"); !errors.Is(err, errs.ErrUsernamePasswordWrong) {
 		t.Errorf("a wrong password for an unconfirmed account = %v, want %v", err, errs.ErrUsernamePasswordWrong)
 	}
 }

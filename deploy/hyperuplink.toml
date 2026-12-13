@@ -14,32 +14,42 @@ Connection = "postgres://hyperuplink:hyperuplink@postgres:5432/hyperuplink?sslmo
 Enable             = true
 BindIP             = "0.0.0.0"
 Port               = 3000
-BodyLimit          = 67108864
+BodyLimit          = 42991616 # four attachments of the default 10 MiB plus 1 MiB, like nginx's client_max_body_size
 Concurrency        = 262144
-ProxyHeader        = "" # set to "X-Forwarded-For" behind a reverse proxy
-EnableIPValidation = false
+ProxyHeader        = "" # set to "X-Real-IP" behind a reverse proxy that sets it to the client's address
+EnableIPValidation = true
 TrustProxy         = false
 TrustLoopback      = true
 TrustProxies       = []
-# If you're running Hyperuplink behind a proxy, you'd want something like this:
+# Behind a reverse proxy, have it send `X-Real-IP: $remote_addr` and
+# `X-Forwarded-Proto: $scheme`, and trust it. X-Forwarded-For doesn't work as a
+# ProxyHeader, since the client chooses its leading values.
+# ProxyHeader        = "X-Real-IP"
 # TrustProxy         = true
 # TrustLoopback      = true
 # TrustProxies       = ["127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7"]
 ReduceMemoryUsage  = false
 ServerHeader       = ""
+RateLimitAuth      = 10 # sign-in, signup and confirmation posts per minute and client address, three times as many first views of those pages, 0 disables both
+RateLimitPost      = 20 # form posts per minute and signed-in account, 0 disables
+RateLimitSearch    = 30 # searches per minute and account or client address, 0 disables
+RateLimitSignup    = 10 # signups and confirmation resends per hour and client address, 0 disables
 
 [API]
 Enable             = true
 BindIP             = "0.0.0.0"
 Port               = 3001
-BodyLimit          = 67108864
+BodyLimit          = 42991616 # four attachments of the default 10 MiB plus 1 MiB, like nginx's client_max_body_size
 Concurrency        = 262144
-ProxyHeader        = "" # set to "X-Forwarded-For" behind a reverse proxy
-EnableIPValidation = false
+ProxyHeader        = "" # set to "X-Real-IP" behind a reverse proxy that sets it to the client's address
+EnableIPValidation = true
 TrustProxy         = false
 TrustLoopback      = true
 TrustProxies       = []
-# If you're running Hyperuplink behind a proxy, you'd want something like this:
+# Behind a reverse proxy, have it send `X-Real-IP: $remote_addr` and
+# `X-Forwarded-Proto: $scheme`, and trust it. X-Forwarded-For doesn't work as a
+# ProxyHeader, since the client chooses its leading values.
+# ProxyHeader        = "X-Real-IP"
 # TrustProxy         = true
 # TrustLoopback      = true
 # TrustProxies       = ["127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7"]

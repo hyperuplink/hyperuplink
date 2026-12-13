@@ -15,7 +15,7 @@
         <input type="hidden" name="_csrf" value="{{$.Site.GetCSRFToken}}">
         <input type="hidden" name="group_id" value="">
         <input type="hidden" name="category_id" value="">
-        <div class="flex-column grow" style="justify-content: center;">
+        <div class="flex-column grow justify-center">
           <strong>{{$._.T "all_categories"}}</strong>
         </div>
         <div class="flex-column grow">
@@ -83,7 +83,7 @@
           <input type="hidden" name="_csrf" value="{{$.Site.GetCSRFToken}}">
           <input type="hidden" name="group_id" value="{{$group.ID}}">
           <input type="hidden" name="category_id" value="{{$row.CategoryID}}">
-          <div class="flex-column grow" style="justify-content: center;">{{$row.CategoryName}}</div>
+          <div class="flex-column grow justify-center">{{$row.CategoryName}}</div>
           <div class="flex-column grow">
             <div class="dropdown">
               <select name="level" size="1">
@@ -166,7 +166,7 @@
           <div class="flex-column grow">{{$.Form.Input "text" "id" "" true}}</div>
           <div class="flex-column">
             <label>&nbsp;</label>
-            <button type="submit" class="affirmative" style="width: 168px;">{{$._.T "add"}}</button>
+            <button type="submit" class="affirmative col-168">{{$._.T "add"}}</button>
           </div>
         </div>
       </form>

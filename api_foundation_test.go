@@ -8,9 +8,9 @@ import (
 
 	"github.com/gofiber/fiber/v3"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
-	"xn--gckvb8fzb.com/hyperuplink/http/helpers/redisstorage"
 	logicapi "xn--gckvb8fzb.com/hyperuplink/logic/root/account/api"
 	"xn--gckvb8fzb.com/hyperuplink/models/setting"
+	"xn--gckvb8fzb.com/hyperuplink/services/redisstorage"
 	settingRepo "xn--gckvb8fzb.com/hyperuplink/services/repositories/setting"
 )
 

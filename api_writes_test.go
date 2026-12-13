@@ -343,6 +343,9 @@ func TestAPIAttachmentsAreUploadedThenReferenced(t *testing.T) {
 	if cd := res.Header.Get(fiber.HeaderContentDisposition); !strings.Contains(cd, `filename="modem.log"`) {
 		t.Errorf("Content-Disposition = %q", cd)
 	}
+	if csp := res.Header.Get(fiber.HeaderContentSecurityPolicy); !strings.HasPrefix(csp, "sandbox") {
+		t.Errorf("Content-Security-Policy of a download = %q, want a sandbox", csp)
+	}
 
 	h.setDefaultPermission(t, permission.LevelNone)
 	expectProblem(t, h.get(t, "/api/v1/attachments/"+attID, ""), 404, "no_rows")

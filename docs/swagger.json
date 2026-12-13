@@ -4073,6 +4073,11 @@
                 "max_size"
             ],
             "properties": {
+                "daily_upload_limit": {
+                    "type": "integer",
+                    "maximum": 100000,
+                    "minimum": 0
+                },
                 "enable_attachments": {
                     "type": "boolean"
                 },
@@ -4526,6 +4531,7 @@
             "properties": {
                 "attachment_ids": {
                     "type": "array",
+                    "maxItems": 4,
                     "items": {
                         "type": "string"
                     }
@@ -4535,6 +4541,7 @@
                 },
                 "text": {
                     "type": "string",
+                    "maxLength": 65536,
                     "minLength": 1
                 }
             }
@@ -4679,6 +4686,7 @@
             "properties": {
                 "attachment_ids": {
                     "type": "array",
+                    "maxItems": 4,
                     "items": {
                         "type": "string"
                     }
@@ -4709,6 +4717,7 @@
                 },
                 "text": {
                     "type": "string",
+                    "maxLength": 65536,
                     "minLength": 1
                 }
             }

@@ -11,9 +11,9 @@
       <a href="{{$.Site.HrefTo $item.Href}}" title="{{$item.Title}}">{{ safeHTML $item.Label }}</a> {{if lt $idx $footerMenuIdxLast}}|{{end}}
       {{ end }}
     </div>
-    <div class="segment lowered padding" style="text-align: right;">
+    <div class="segment lowered padding align-right">
       <a href="" title="">
-        <img style="margin: 2px;" src="{{.Site.StaticFile "images/rss.gif"}}">
+        <img class="rss-badge" src="{{.Site.StaticFile "images/rss.gif"}}">
       </a>
     </div>
   </div>

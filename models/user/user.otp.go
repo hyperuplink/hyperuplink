@@ -2,9 +2,11 @@ package user
 
 import (
 	"bytes"
+	"crypto/subtle"
 	"encoding/base64"
 	"fmt"
 	"image/png"
+	"time"
 
 	"github.com/pquerna/otp"
 	"github.com/pquerna/otp/totp"
@@ -92,8 +94,22 @@ func OTPSecretFromURL(uri string) (string, error) {
 	return key.Secret(), nil
 }
 
-func ValidateOTP(secret, code string) bool {
-	return totp.Validate(code, secret)
+func MatchOTP(secret string, code string, now time.Time) (step int64, ok bool) {
+	opts := totp.ValidateOpts{
+		Period:    OTPPeriod,
+		Digits:    OTPDigits,
+		Algorithm: OTPAlgorithm,
+	}
+
+	for _, skew := range []int64{0, -1, 1} {
+		at := now.Add(time.Duration(skew*OTPPeriod) * time.Second)
+		want, err := totp.GenerateCodeCustom(secret, at, opts)
+		if err == nil && subtle.ConstantTimeCompare([]byte(want), []byte(code)) == 1 {
+			return at.Unix() / OTPPeriod, true
+		}
+	}
+
+	return 0, false
 }
 
 func (m *User) EnableOTP(secret string) {

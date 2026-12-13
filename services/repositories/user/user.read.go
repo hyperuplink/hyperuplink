@@ -58,7 +58,7 @@ func (repo *Repository) GetByUsername(
 	qo common.QueryOptions,
 ) (model *user.User, err error) {
 	return database.Row[user.User](ctx, repo.db, qo.Query(
-		`SELECT * FROM users WHERE username = $1`,
+		`SELECT * FROM users WHERE lower(username) = lower($1)`,
 		common.QueryCapabilities{
 			HasBanned:  true,
 			HasDeleted: true,
@@ -201,5 +201,21 @@ func (repo *Repository) ConfirmedWithoutAddress(ctx context.Context) (usernames 
 	return database.Values[string](ctx, repo.db, `SELECT username FROM users
 		WHERE confirmed_at IS NOT NULL AND email = '' AND deleted_at IS NULL
 		ORDER BY username LIMIT 50`,
+	)
+}
+
+func (repo *Repository) UsernameInUse(ctx context.Context, username string) (inUse bool, err error) {
+	return database.Value[bool](ctx, repo.db, `SELECT EXISTS (
+		SELECT 1 FROM users WHERE lower(username) = lower($1)
+	)`,
+		username,
+	)
+}
+
+func (repo *Repository) RenamedByMigration(ctx context.Context) (renames []string, err error) {
+	return database.Values[string](ctx, repo.db, `SELECT r.old_username || ' -> ' || u.username
+		FROM renamed_usernames r JOIN users u ON u.id = r.user_id
+		WHERE u.deleted_at IS NULL
+		ORDER BY u.username LIMIT 50`,
 	)
 }

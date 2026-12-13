@@ -40,6 +40,13 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
-	req.Flash.SetInfo(req.In.Ts("api_key_created") + " " + secret)
-	return req.RedirectToRoute(myRoute)
+	keys, err := logicapi.List(req.Context(), r.Runtime, userID)
+	if ret, rerr := req.RespondOnError(err); ret {
+		return rerr
+	}
+
+	req.SetData("apikeys", keys)
+	req.SetData("created_secret", secret)
+
+	return req.Respond()
 }

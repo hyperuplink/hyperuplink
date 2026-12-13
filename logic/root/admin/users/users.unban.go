@@ -16,5 +16,5 @@ func Unban(ctx context.Context, rt *runtime.Runtime, in *UserInput) (err error) 
 
 	usr.SetBannedAt(time.Time{})
 
-	return gh.Repositories(rt).User.Update(ctx, usr)
+	return gh.Repositories(rt).User.SetBanned(ctx, usr.ID, usr.BannedAt)
 }

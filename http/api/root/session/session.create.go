@@ -42,7 +42,7 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
-	usr, err := logicsession.SignIn(req.Context(), r.Runtime, &in.SignInInput)
+	usr, err := logicsession.SignIn(req.Context(), r.Runtime, &in.SignInInput, c.IP())
 	if errors.Is(err, errs.ErrOTPCodeWrong) {
 		return req.RespondProblem(problem.WithStatus(fiber.StatusUnauthorized, err))
 	}

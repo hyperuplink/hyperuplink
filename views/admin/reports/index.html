@@ -13,7 +13,7 @@
             <th scope="col">{{$._.T "reports_col_author"}}</th>
             <th scope="col">{{$._.T "reports_col_reason"}}</th>
             <th scope="col">{{$._.T "reports_col_reporter"}}</th>
-            <th scope="col" style="text-align: right;">{{$._.T "reports_col_date"}}</th>
+            <th class="align-right" scope="col">{{$._.T "reports_col_date"}}</th>
           </tr>
         </thead>
         <tbody>
@@ -30,7 +30,7 @@
             <td>{{$report.TargetAuthorUsername}}</td>
             <td>{{$._.T $report.ReportTypeKey}}</td>
             <td>{{$report.AuthorUsername}}</td>
-            <td style="text-align: right;">{{$.Site.Date $report.CreatedAt}}</td>
+            <td class="align-right">{{$.Site.Date $report.CreatedAt}}</td>
           </tr>
           {{ end }}
         </tbody>

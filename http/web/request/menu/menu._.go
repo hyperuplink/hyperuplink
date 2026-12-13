@@ -29,6 +29,7 @@ type MenuItem struct {
 	Label       string
 	Title       string
 	Href        string
+	Post        bool
 	SubItems    []MenuItem
 }
 
@@ -233,6 +234,7 @@ func (m *Menu) AccountMenu(forRole user.Role) []MenuItem {
 				Label: m.T(route.For("SessionSignout").AsTitle()),
 				Title: m.T(route.For("SessionSignout").AsTitle()),
 				Href:  route.For("SessionSignout").AsURL(),
+				Post:  true,
 			},
 		}
 	}
@@ -390,6 +392,7 @@ func (m *Menu) viewToggle(view string, checked bool) MenuItem {
 			route.For("AccountSettingsView").AsURL(),
 			view,
 		),
+		Post: true,
 	}
 }
 

@@ -13,6 +13,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/report"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/search"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/session"
+	"xn--gckvb8fzb.com/hyperuplink/http/web/root/stylesheet"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/user"
 )
 
@@ -69,6 +70,10 @@ func New(
 		userRoute, err := user.New(r.Runtime, base)
 		r.Runtime.NilOrDie(err)
 		r.Routes = append(r.Routes, userRoute)
+
+		stylesheetRoute, err := stylesheet.New(r.Runtime, base)
+		r.Runtime.NilOrDie(err)
+		r.Routes = append(r.Routes, stylesheetRoute)
 
 		attachmentRoute, err := attachment.New(r.Runtime, base)
 		r.Runtime.NilOrDie(err)

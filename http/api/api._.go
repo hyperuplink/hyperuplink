@@ -20,7 +20,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/http/api/problem"
 	"xn--gckvb8fzb.com/hyperuplink/http/api/root"
 	"xn--gckvb8fzb.com/hyperuplink/http/helpers/deadline"
-	"xn--gckvb8fzb.com/hyperuplink/http/helpers/redisstorage"
+	"xn--gckvb8fzb.com/hyperuplink/services/redisstorage"
 )
 
 const healthPrefix = "/_internal/health"

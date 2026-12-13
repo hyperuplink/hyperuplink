@@ -31,12 +31,14 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/http/routes"
 	"xn--gckvb8fzb.com/hyperuplink/http/web"
 	logicactivity "xn--gckvb8fzb.com/hyperuplink/logic/helpers/activity"
+	logicattachments "xn--gckvb8fzb.com/hyperuplink/logic/helpers/attachments"
 	logicsession "xn--gckvb8fzb.com/hyperuplink/logic/root/session"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
 	"xn--gckvb8fzb.com/hyperuplink/services/activity"
 	"xn--gckvb8fzb.com/hyperuplink/services/dispatch"
 	"xn--gckvb8fzb.com/hyperuplink/services/magick"
 	"xn--gckvb8fzb.com/hyperuplink/services/repositories"
+	"xn--gckvb8fzb.com/hyperuplink/services/throttle"
 	"xn--gckvb8fzb.com/hyperuplink/worker/targets"
 )
 
@@ -160,6 +162,12 @@ func main() {
 		rt.Warn("users", "these confirmed accounts have no address, because another account held it in a different case when the confirmation migration ran", "usernames", strings.Join(usernames, ", "))
 	}
 
+	if renames, rerr := gh.Repositories(rt).User.RenamedByMigration(context.Background()); rerr != nil {
+		rt.Error("users", "the renamed accounts could not be listed", "error", rerr)
+	} else if len(renames) > 0 {
+		rt.Warn("users", "the username migration renamed these accounts, because their names had characters a username can't have or differed from another one only in case", "renames", strings.Join(renames, ", "))
+	}
+
 	if hook, herr := gh.Repositories(rt).Setting.DropAttachmentsHook(context.Background()); herr != nil {
 		rt.Error("settings", "the stored upload hook could not be removed", "error", herr)
 	} else if hook != "" {
@@ -269,6 +277,12 @@ func prepare(rt *runtime.Runtime) (err error) {
 	}
 	rt.AddService("magick", srv)
 
+	rt.Debug("new", "throttle")
+	if srv, err = throttle.New(rt.Config()); err != nil {
+		return err
+	}
+	rt.AddService("throttle", srv)
+
 	rt.Debug("new", "dispatch")
 	if srv, err = dispatch.New(
 		glidesdispatch.From(rt), gh.Repositories(rt).Setting,
@@ -281,8 +295,10 @@ func prepare(rt *runtime.Runtime) (err error) {
 		gh.Repositories(rt).Startup,
 		gh.Activity(rt).Startup,
 		gh.Magick(rt).Startup,
+		gh.Throttle(rt).Startup,
 	)
 	rt.OnShutdown(
+		gh.Throttle(rt).Shutdown,
 		gh.Magick(rt).Shutdown,
 		gh.Activity(rt).Shutdown,
 		gh.Repositories(rt).Shutdown,
@@ -300,10 +316,18 @@ func registerCronFunctions(rt *runtime.Runtime) (err error) {
 		return err
 	}
 
-	return servicescron.From(rt).Register(
+	if err = servicescron.From(rt).Register(
 		logicsession.CleanupPendingSignupsID,
 		logicsession.CleanupPendingSignupsSpec,
 		func(ctx context.Context) error { return logicsession.CleanupPendingSignups(ctx, rt) },
+	); err != nil {
+		return err
+	}
+
+	return servicescron.From(rt).Register(
+		logicattachments.CleanupOrphansID,
+		logicattachments.CleanupOrphansSpec,
+		func(ctx context.Context) error { return logicattachments.CleanupOrphans(ctx, rt) },
 	)
 }
 

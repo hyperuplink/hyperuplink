@@ -16,7 +16,15 @@
     {{ if .Disabled }}
     aria-disabled="true"
     {{ end }}>
-  {{ if .Href }}
+  {{ if and .Href .Post }}
+  <form method="post" action="{{$site.HrefTo .Href}}" class="menu-post">
+    <input type="hidden" name="_csrf" value="{{$site.GetCSRFToken}}">
+    <button type="submit"
+            class="menu-post-button"
+            title="{{.Title}}"
+            {{ if .Disabled }}disabled{{ end }}>{{ safeHTML .Label }}</button>
+  </form>
+  {{ else if .Href }}
   <a {{ if not .Disabled }}
      href="{{$site.HrefTo .Href}}"
      {{ end }}

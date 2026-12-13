@@ -6,11 +6,17 @@ const pendingOTPURLKey = "otp_pending_url"
 
 func (s *Session) SetPendingOTPURL(url string) {
 	sess := session.FromContext(s.c)
+	if sess == nil {
+		return
+	}
 	sess.Set(pendingOTPURLKey, url)
 }
 
 func (s *Session) GetPendingOTPURL() (string, bool) {
 	sess := session.FromContext(s.c)
+	if sess == nil {
+		return "", false
+	}
 
 	val := sess.Get(pendingOTPURLKey)
 	if val == nil {
@@ -27,5 +33,8 @@ func (s *Session) GetPendingOTPURL() (string, bool) {
 
 func (s *Session) ClearPendingOTPURL() {
 	sess := session.FromContext(s.c)
+	if sess == nil {
+		return
+	}
 	sess.Delete(pendingOTPURLKey)
 }

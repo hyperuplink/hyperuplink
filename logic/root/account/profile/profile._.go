@@ -89,7 +89,9 @@ func StorePicture(
 	}
 
 	converted, convertedName, err := gh.Magick(rt).ConvertProfilePicture(
+		ctx,
 		pictureFile,
+		mtype.String(),
 		profiles.PictureFormat,
 	)
 	if err != nil {

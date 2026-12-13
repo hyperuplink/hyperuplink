@@ -4,6 +4,7 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/session"
 	"github.com/google/uuid"
+	"xn--gckvb8fzb.com/hyperuplink/errs"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
 )
 
@@ -21,13 +22,19 @@ func New(c fiber.Ctx) *Session {
 
 func (s *Session) GetID() string {
 	sess := session.FromContext(s.c)
+	if sess == nil {
+		return ""
+	}
 	return sess.ID()
 }
 
 func (s *Session) Set(authProvider string, userId string) error {
 	sess := session.FromContext(s.c)
+	if sess == nil {
+		return errs.ErrInternal
+	}
 
-	if err := sess.Regenerate(); err != nil {
+	if err := sess.Reset(); err != nil {
 		return err
 	}
 
@@ -39,6 +46,9 @@ func (s *Session) Set(authProvider string, userId string) error {
 
 func (s *Session) GetProvider() (string, bool) {
 	sess := session.FromContext(s.c)
+	if sess == nil {
+		return "", false
+	}
 
 	authProvider := sess.Get("auth_provider")
 	if authProvider == nil || authProvider.(string) == "" {
@@ -50,6 +60,9 @@ func (s *Session) GetProvider() (string, bool) {
 
 func (s *Session) GetUserID() (string, bool) {
 	sess := session.FromContext(s.c)
+	if sess == nil {
+		return "", false
+	}
 
 	userID := sess.Get("user_id")
 
@@ -77,12 +90,18 @@ func (s *Session) GetUserUUID() (uuID uuid.UUID, ok bool) {
 
 func (s *Session) Reset() error {
 	sess := session.FromContext(s.c)
+	if sess == nil {
+		return nil
+	}
 
 	return sess.Reset()
 }
 
 func (s *Session) Destroy() error {
 	sess := session.FromContext(s.c)
+	if sess == nil {
+		return nil
+	}
 
 	return sess.Destroy()
 }

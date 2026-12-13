@@ -55,8 +55,8 @@ func New(
 		base.Post("/"+route.For("SessionSignup").Pathname(),
 			r.SignUpCreate).Name("signup.create")
 
-		base.Get("/"+route.For("SessionSignout").Pathname(),
-			r.SignOutShow).Name("signout.show")
+		base.Post("/"+route.For("SessionSignout").Pathname(),
+			r.SignOutCreate).Name("signout.create")
 
 		base.Get("/"+route.For("SessionTwofactor").Pathname(),
 			r.TfaShow).Name("twofactor.show")

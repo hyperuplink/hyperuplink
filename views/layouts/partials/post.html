@@ -59,7 +59,7 @@
             <span class="poll-votes">{{$option.Votes}} ({{$option.Percent}}%)</span>
           </div>
           <div class="poll-bar lowered">
-            <div class="poll-bar-fill" style="width:{{$option.Percent}}%"></div>
+            <div class="poll-bar-fill pct-{{$option.Percent}}"></div>
           </div>
         </div>
         {{ end }}

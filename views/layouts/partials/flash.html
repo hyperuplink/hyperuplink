@@ -1,14 +1,14 @@
 <div class="flash">
   {{ range $field, $err := .Flash.Errors }}
-  <div class="error raised margin padding">{{$._.T $err}}</div>
+  <div class="error raised margin padding">{{$._.Ts $err}}</div>
   {{ end }}
   {{ with .Flash.Warn }}
-  <div class="warn raised margin padding">{{$._.T .}}</div>
+  <div class="warn raised margin padding">{{$._.Ts .}}</div>
   {{ end }}
   {{ with .Flash.Info }}
-  <div class="info raised margin padding">{{$._.T .}}</div>
+  <div class="info raised margin padding">{{$._.Ts .}}</div>
   {{ end }}
   {{ with .Flash.Debug }}
-  <div class="debug raised margin padding">{{$._.T .}}</div>
+  <div class="debug raised margin padding">{{$._.Ts .}}</div>
   {{ end }}
 </div>

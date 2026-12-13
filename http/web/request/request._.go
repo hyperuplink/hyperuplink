@@ -405,7 +405,8 @@ func (req *Request) backURL() string {
 	}
 
 	ref, err := url.Parse(referer)
-	if err != nil || !strings.HasPrefix(ref.Path, "/") {
+	if err != nil || !strings.HasPrefix(ref.Path, "/") ||
+		strings.HasPrefix(ref.Path, "//") || strings.HasPrefix(ref.Path, "/\\") {
 		return req.relRoot
 	}
 	if ref.Host != "" && ref.Host != req.c.Host() {

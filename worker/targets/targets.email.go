@@ -5,6 +5,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob"
 	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/confirmation/signupconfirmation"
 	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/notification/replynotification"
+	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/notification/signupattempt"
 )
 
 func registerEmail(t *email.Email) {
@@ -13,5 +14,8 @@ func registerEmail(t *email.Email) {
 	))
 	t.Handle(asyncjob.Notification, asyncjob.Reply, email.HandlerFor(
 		t, asyncjob.Message[*replynotification.ReplyNotification],
+	))
+	t.Handle(asyncjob.Notification, asyncjob.SignupAttempt, email.HandlerFor(
+		t, asyncjob.Message[*signupattempt.SignupAttempt],
 	))
 }

@@ -3,7 +3,7 @@ package report
 import (
 	"errors"
 	"reflect"
-	"strings"
+	"regexp"
 
 	"github.com/gofiber/fiber/v3"
 	"xn--gckvb8fzb.com/glides/http/route"
@@ -60,11 +60,10 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 	return req.RedirectTo(sanitizeReturn(frm.Return))
 }
 
+var topicReturn = regexp.MustCompile(`^_[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]*(#post-[A-Za-z0-9]+)?$`)
+
 func sanitizeReturn(returnTo string) string {
-	if returnTo == "" ||
-		strings.Contains(returnTo, "://") ||
-		strings.HasPrefix(returnTo, "/") ||
-		strings.HasPrefix(returnTo, "\\") {
+	if !topicReturn.MatchString(returnTo) {
 		return ""
 	}
 

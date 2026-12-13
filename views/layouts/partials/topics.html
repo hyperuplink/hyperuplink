@@ -12,16 +12,12 @@
     <thead>
       <tr>
         <th scope="col" role="button">{{$_.T "name_noun"}}</th>
-        <th class="no-mobile"
+        <th class="no-mobile align-right col-60"
             scope="col"
-            role="button"
-            style="text-align: right;
-                   width: 60px">{{$_.T "replies_noun"}}</th>
-        <th class="no-mobile"
+            role="button">{{$_.T "replies_noun"}}</th>
+        <th class="no-mobile align-right col-60"
             scope="col"
-            role="button"
-            style="text-align: right;
-                   width: 60px">{{$_.T "views_noun"}}</th>
+            role="button">{{$_.T "views_noun"}}</th>
         <th class="no-mobile date-column"
             scope="col"
             role="button"
@@ -44,8 +40,8 @@
             </div>
           </a>
         </td>
-        <td class="no-mobile" style="text-align: right;">{{$topic.Replies}}</td>
-        <td class="no-mobile" style="text-align: right;">{{$topic.Views}}</td>
+        <td class="no-mobile align-right">{{$topic.Replies}}</td>
+        <td class="no-mobile align-right">{{$topic.Views}}</td>
         <td class="no-mobile date-column">{{$site.DateTime $topic.LastReplyAt}}</td>
       </tr>
       {{ end }}

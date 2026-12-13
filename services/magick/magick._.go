@@ -1,18 +1,58 @@
 package magick
 
 import (
+	"context"
+	"errors"
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"time"
+
+	"xn--gckvb8fzb.com/hyperuplink/errs"
 )
+
+const (
+	ConvertTimeout = 30 * time.Second
+	ConvertSlots   = 2
+	ConvertWait    = 5 * time.Second
+)
+
+var ErrCoderUnsupported = errors.New("err_magick_coder_unsupported")
+
+var coders = map[string]string{
+	"image/gif":  "gif",
+	"image/jpeg": "jpeg",
+	"image/png":  "png",
+	"image/webp": "webp",
+	"gif":        "gif",
+	"jpg":        "jpeg",
+	"jpeg":       "jpeg",
+	"png":        "png",
+	"webp":       "webp",
+}
+
+var limits = []string{
+	"-limit", "memory", "256MiB",
+	"-limit", "map", "512MiB",
+	"-limit", "area", "64MP",
+	"-limit", "width", "8192",
+	"-limit", "height", "8192",
+	"-limit", "time", "20",
+	"-limit", "disk", "1GiB",
+}
 
 type Magick struct {
 	convertPath string
 	tmpDir      string
+	slots       chan struct{}
+	slotWait    time.Duration
 }
 
 func New() (im *Magick, err error) {
 	im = new(Magick)
+	im.slots = make(chan struct{}, ConvertSlots)
+	im.slotWait = ConvertWait
 
 	if im.convertPath, err = exec.LookPath("convert"); err != nil {
 		return nil, err
@@ -34,7 +74,9 @@ func (im *Magick) Shutdown() (err error) {
 }
 
 func (im *Magick) Convert(
-	src io.ReadSeekCloser,
+	ctx context.Context,
+	src io.Reader,
+	fromType string,
 	toFormatExt string,
 	args ...string,
 ) (
@@ -42,70 +84,101 @@ func (im *Magick) Convert(
 	destName string,
 	err error,
 ) {
-	var tmpSrcFile, tmpDestFile *os.File
-	var tmpSrcName, tmpDestName string
-
-	if tmpSrcFile, err = os.CreateTemp(im.tmpDir, "convert.*.bin"); err != nil {
-		return nil, "", err
+	inCoder, ok := coders[fromType]
+	if !ok {
+		return nil, "", ErrCoderUnsupported
 	}
-	tmpSrcName = tmpSrcFile.Name()
-
-	if _, err = io.Copy(tmpSrcFile, src); err != nil {
-		tmpSrcFile.Close()
-		if tmpSrcName != "" {
-			os.Remove(tmpSrcName)
-		}
-		return nil, "", err
+	outCoder, ok := coders[toFormatExt]
+	if !ok {
+		return nil, "", ErrCoderUnsupported
 	}
 
-	tmpSrcFile.Close()
+	wait := time.NewTimer(im.slotWait)
+	defer wait.Stop()
+	select {
+	case im.slots <- struct{}{}:
+		defer func() { <-im.slots }()
+	case <-wait.C:
+		return nil, "", errs.ErrRateLimited
+	case <-ctx.Done():
+		return nil, "", ctx.Err()
+	}
 
-	if tmpDestFile, err = os.CreateTemp(im.tmpDir, "convert.*."+toFormatExt); err != nil {
-		if tmpSrcName != "" {
-			os.Remove(tmpSrcName)
-		}
+	work, err := os.MkdirTemp(im.tmpDir, "convert-*")
+	if err != nil {
 		return nil, "", err
 	}
-	tmpDestName = tmpDestFile.Name()
+	defer os.RemoveAll(work)
 
-	tmpDestFile.Close()
-
-	var params []string
-
-	params = append(params, tmpSrcName)
-	params = append(params, args...)
-	params = append(params, tmpDestName)
-	cmd := exec.Command(im.convertPath, params...)
-	err = cmd.Run()
-	if tmpSrcName != "" {
-		os.Remove(tmpSrcName)
+	srcName := filepath.Join(work, "source")
+	srcFile, err := os.Create(srcName)
+	if err != nil {
+		return nil, "", err
+	}
+	_, err = io.Copy(srcFile, src)
+	if cerr := srcFile.Close(); err == nil {
+		err = cerr
 	}
 	if err != nil {
-		if tmpDestName != "" {
-			os.Remove(tmpDestName)
-		}
 		return nil, "", err
 	}
 
-	if tmpDestFile, err = os.Open(tmpDestName); err != nil {
-		if tmpDestName != "" {
-			os.Remove(tmpDestName)
-		}
+	outName := filepath.Join(work, "output."+toFormatExt)
+
+	params := append([]string{}, limits...)
+	params = append(params, inCoder+":"+srcName+"[0]", "-strip")
+	params = append(params, args...)
+	params = append(params, outCoder+":"+outName)
+
+	ctx, cancel := context.WithTimeout(ctx, ConvertTimeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, im.convertPath, params...)
+	cmd.Env = []string{
+		"PATH=" + os.Getenv("PATH"),
+		"TMPDIR=" + work,
+		"MAGICK_TEMPORARY_PATH=" + work,
+	}
+	cmd.WaitDelay = time.Second
+	if err = cmd.Run(); err != nil {
 		return nil, "", err
 	}
 
-	return tmpDestFile, tmpDestFile.Name(), nil
+	destFile, err := os.CreateTemp(im.tmpDir, "converted.*."+toFormatExt)
+	if err != nil {
+		return nil, "", err
+	}
+	out, err := os.Open(outName)
+	if err != nil {
+		destFile.Close()
+		os.Remove(destFile.Name())
+		return nil, "", err
+	}
+	_, err = io.Copy(destFile, out)
+	out.Close()
+	if err == nil {
+		_, err = destFile.Seek(0, io.SeekStart)
+	}
+	if err != nil {
+		destFile.Close()
+		os.Remove(destFile.Name())
+		return nil, "", err
+	}
+
+	return destFile, destFile.Name(), nil
 }
 
 func (im *Magick) ConvertProfilePicture(
-	src io.ReadSeekCloser,
+	ctx context.Context,
+	src io.Reader,
+	fromType string,
 	toFormatExt string,
 ) (
 	dest io.ReadSeekCloser,
 	destName string,
 	err error,
 ) {
-	return im.Convert(src, toFormatExt,
+	return im.Convert(ctx, src, fromType, toFormatExt,
 		"-resize", "512x512^",
 		"-gravity", "Center",
 		"-extent", "512x512",

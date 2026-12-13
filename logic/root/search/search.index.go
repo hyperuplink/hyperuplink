@@ -2,7 +2,10 @@ package search
 
 import (
 	"context"
+	"fmt"
 	"strings"
+	"unicode/utf8"
+	"xn--gckvb8fzb.com/hyperuplink/errs"
 
 	"xn--gckvb8fzb.com/glides/runtime"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
@@ -48,6 +51,13 @@ func Query(
 	perms *permission.Resolution,
 	in *Input,
 ) (results *Results, err error) {
+	if utf8.RuneCountInString(in.Query) > 256 {
+		return nil, fmt.Errorf("%w_query_max", errs.ErrValidation)
+	}
+	if utf8.RuneCountInString(in.Author) > 32 {
+		return nil, fmt.Errorf("%w_author_max", errs.ErrValidation)
+	}
+
 	res, total, err := gh.Repositories(rt).Search.Query(ctx,
 		in.Query,
 		searchrepo.Options{

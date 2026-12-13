@@ -45,5 +45,5 @@ func UpdateMembership(
 	}
 	usr.MemberOf = memberOf
 
-	return gh.Repositories(rt).User.Update(ctx, usr)
+	return gh.Repositories(rt).User.SetGroups(ctx, usr.ID, memberOf)
 }

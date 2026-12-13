@@ -1,6 +1,7 @@
 package session
 
 import (
+	"errors"
 	"reflect"
 
 	"github.com/gofiber/fiber/v3"
@@ -9,6 +10,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/request"
+	logicotp "xn--gckvb8fzb.com/hyperuplink/logic/helpers/otp"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
 )
 
@@ -71,14 +73,17 @@ func (r *Route) TfaCreate(c fiber.Ctx) (err error) {
 		return req.RedirectToRoute(route.For("SessionSignin"))
 	}
 
-	if usr.OTPEnabled && !user.ValidateOTP(usr.OTPSecret, frm.OTPCode) {
-		if req.Session.IncrementPending2FAAttempts() >= maxTfaAttempts {
-			req.Session.ClearPending2FA()
-			req.Flash.SetError(errs.ErrOTPTooManyAttempts)
-			return req.RedirectToRoute(route.For("SessionSignin"))
+	if usr.OTPEnabled {
+		if verr := logicotp.Verify(req.Context(), r.Runtime, usr, frm.OTPCode); verr != nil {
+			if !errors.Is(verr, errs.ErrRateLimited) &&
+				req.Session.IncrementPending2FAAttempts() >= maxTfaAttempts {
+				req.Session.ClearPending2FA()
+				req.Flash.SetError(errs.ErrOTPTooManyAttempts)
+				return req.RedirectToRoute(route.For("SessionSignin"))
+			}
+			req.Flash.SetError(verr)
+			return req.RedirectToRoute(myRoute)
 		}
-		req.Flash.SetError(errs.ErrOTPCodeWrong)
-		return req.RedirectToRoute(myRoute)
 	}
 
 	if err := req.Session.Set(provider, usr.ID.String()); err != nil {
