@@ -31,8 +31,6 @@ func (r *Route) Update(c fiber.Ctx) (err error) {
 		return req.RedirectToRoute(myRoute)
 	}
 
-	r.Runtime.Debug("form", in)
-
 	actorID := uuid.NullUUID{}
 	actorID.UUID, actorID.Valid = req.Session.GetUserUUID()
 

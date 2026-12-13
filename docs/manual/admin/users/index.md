@@ -23,8 +23,8 @@ _Administrate_, next to the group checkboxes that decide what that account may
 do. The profile is, however, the better place to work from while you're reading
 someone's posts and deciding what to do about them.
 
-An account becomes an administrator through the `PromoteAdmin` list in the
-board's configuration file at sign-up and **not** through this page, and there
-is no button here that grants the admin role.
+An account becomes an administrator through the `-create-user` and `-promote`
+flags on the board's host and **not** through this page, and there is no button
+here that grants the admin role.
 
 The page itself: [Administration → Users]({{ hrefTo "admin/users" }})

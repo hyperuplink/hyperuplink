@@ -3,8 +3,9 @@ package session
 import (
 	"context"
 	"fmt"
-	"slices"
+	"net/url"
 	"strings"
+	"time"
 
 	"github.com/go-playground/validator/v10"
 
@@ -30,6 +31,7 @@ type SignUpInput struct {
 
 type SignUpOptions struct {
 	Activate bool
+	Role     user.Role
 }
 
 type FieldError struct {
@@ -69,6 +71,17 @@ func SignUp(
 		return nil, err
 	}
 
+	role := user.UserRole
+	if opts.Role != "" {
+		if !opts.Role.Assignable() {
+			return nil, &FieldError{
+				Field: "role",
+				Err:   fmt.Errorf("%w_role_oneof", errs.ErrValidation),
+			}
+		}
+		role = opts.Role
+	}
+
 	settingAuth, err := repoSetting.GetByID[setting.Auth](ctx, gh.Repositories(rt).Setting, "auth")
 	if err != nil {
 		return nil, err
@@ -84,36 +97,29 @@ func SignUp(
 		isJID = false
 	}
 
-	if isJID {
-		if !isValidJID(in.Email) {
-			return nil, &FieldError{
-				Field: "email",
-				Err:   fmt.Errorf("%w_email_jid", errs.ErrValidation),
-			}
-		}
-	} else if verr := validator.New().Var(in.Email, "email"); verr != nil {
+	if err = validateAddress(in.Email, isJID); err != nil {
+		return nil, err
+	}
+
+	inUse, err := gh.Repositories(rt).User.AddressInUse(ctx, in.Email)
+	if err != nil {
+		return nil, err
+	}
+	if inUse {
 		return nil, &FieldError{
 			Field: "email",
-			Err:   fmt.Errorf("%w_email_email", errs.ErrValidation),
+			Err:   fmt.Errorf("%w_email_taken", errs.ErrValidation),
 		}
 	}
 
 	usr := new(user.User)
 	usr.Username = in.Username
-	usr.Role = user.UserRole
-	usr.Email = in.Email
-	if err = usr.SetEmailForConfirmation(in.Email); err != nil {
-		return nil, err
-	}
+	usr.Role = role
+	usr.SetEmailForConfirmation(in.Email)
 	if isJID {
 		usr.SetEmailIsJID()
 	}
 	usr.Language = gh.Locale(rt, in.Language)
-
-	promoteAdmin := rt.Config().Strings("Users.PromoteAdmin")
-	if slices.Index(promoteAdmin, strings.ToLower(usr.Email)) > -1 {
-		usr.Role = user.AdminRole
-	}
 
 	if err = usr.SetPassword(in.Password); err != nil {
 		return nil, err
@@ -132,14 +138,33 @@ func SignUp(
 	if err != nil {
 		return nil, err
 	}
-	if err = activated.ConfirmEmail(activated.EmailConfirmationToken); err != nil {
-		return nil, err
-	}
-	if err = gh.Repositories(rt).User.Update(ctx, activated); err != nil {
+	activated.ConfirmEmail(time.Now().UTC())
+	if err = gh.Repositories(rt).User.SetEmailConfirmation(ctx, activated); err != nil {
 		return nil, err
 	}
 
 	return activated, nil
+}
+
+func validateAddress(address string, isJID bool) error {
+	if isJID {
+		if !isValidJID(address) {
+			return &FieldError{
+				Field: "email",
+				Err:   fmt.Errorf("%w_email_jid", errs.ErrValidation),
+			}
+		}
+		return nil
+	}
+
+	if verr := validator.New().Var(address, "email"); verr != nil {
+		return &FieldError{
+			Field: "email",
+			Err:   fmt.Errorf("%w_email_email", errs.ErrValidation),
+		}
+	}
+
+	return nil
 }
 
 func SendSignupConfirmation(
@@ -147,13 +172,30 @@ func SendSignupConfirmation(
 	rt *runtime.Runtime,
 	usr *user.User,
 	subject string,
-	signupPath string,
+	confirmPath string,
+	minInterval time.Duration,
 ) error {
+	now := time.Now().UTC()
+	token, err := usr.NewEmailConfirmationToken(now)
+	if err != nil {
+		return err
+	}
+
+	issued, err := gh.Repositories(rt).User.IssueConfirmationToken(ctx,
+		usr.ID,
+		usr.EmailConfirmationToken,
+		now,
+		now.Add(-minInterval),
+	)
+	if err != nil || !issued {
+		return err
+	}
+
 	sc, err := signupconfirmation.New(
 		usr,
 		subject,
-		usr.EmailConfirmationToken,
-		signupPath,
+		token,
+		confirmPath+"?token="+url.QueryEscape(token),
 	)
 	if err != nil {
 		return err

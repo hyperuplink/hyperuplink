@@ -28,7 +28,6 @@ pkgs.testers.runNixOSTest {
       services.hyperuplink = {
         enable = true;
         package = hyperuplink;
-        settings.Users.PromoteAdmin = [ "admin@example.com" ];
       };
 
       # The VM default is stingy for a Go server next to PostgreSQL.
@@ -46,9 +45,9 @@ pkgs.testers.runNixOSTest {
           # A real deployment keeps this out of the store, but the point here is
           # only that the placeholder below gets filled in from it.
           environmentFile = pkgs.writeText "hyperuplink.env" ''
-            ADMIN_EMAIL=admin@example.com
+            SERVER_HEADER=hyperuplink-test
           '';
-          settings.Users.PromoteAdmin = [ "$ADMIN_EMAIL" ];
+          settings.Web.ServerHeader = "$SERVER_HEADER";
         };
 
         virtualisation.memorySize = 2048;
@@ -85,8 +84,8 @@ pkgs.testers.runNixOSTest {
         secrets.wait_for_open_port(3000)
 
         config = "/run/hyperuplink/hyperuplink.toml"
-        secrets.succeed(f"grep -F 'admin@example.com' {config}")
-        secrets.fail(f"grep -F 'ADMIN_EMAIL' {config}")
+        secrets.succeed(f"grep -F 'hyperuplink-test' {config}")
+        secrets.fail(f"grep -F 'SERVER_HEADER' {config}")
 
         # The rendered config is private to the service, unlike the store copy.
         secrets.succeed(f"test $(stat -c %a {config}) = 600")

@@ -42,8 +42,6 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		return req.RedirectToRoute(topicRoute)
 	}
 
-	r.Runtime.Debug("form", in)
-
 	authorID, _ := req.Session.GetUserUUID()
 
 	var created *logictopics.CreatedReply

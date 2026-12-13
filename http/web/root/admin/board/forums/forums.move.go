@@ -28,8 +28,6 @@ func (r *Route) MoveUp(c fiber.Ctx) (err error) {
 		return req.RedirectToRoute(myRoute)
 	}
 
-	r.Runtime.Debug("form", in)
-
 	err = logicforums.MoveUp(req.Context(), r.Runtime, in)
 	if ret, rerr := req.RespondOnError(err); ret == true {
 		return rerr
@@ -55,8 +53,6 @@ func (r *Route) MoveDown(c fiber.Ctx) (err error) {
 	if ok := req.ValidateForm(in, reflect.TypeOf(*in)); !ok {
 		return req.RedirectToRoute(myRoute)
 	}
-
-	r.Runtime.Debug("form", in)
 
 	err = logicforums.MoveDown(req.Context(), r.Runtime, in)
 	if ret, rerr := req.RespondOnError(err); ret == true {

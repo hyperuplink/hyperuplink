@@ -50,9 +50,12 @@ RateLimitUser      = 600 # requests per minute and API key, 0 disables
 RateLimitAuth      = 10  # sign-ins per minute and client address, 0 disables
 CORSOrigins        = []  # browser origins that may call the API, e.g. ["https://board.example"]; empty means no CORS headers
 
-[Users]
-# The account registered with this e-mail is promoted to admin on sign-up
-PromoteAdmin = ["admin@example.com"]
+[Attachments]
+# A command run on every upload before the file is stored, with %ATTACHMENT%
+# replaced by the temporary file's path, e.g. "/usr/bin/clamdscan --no-summary
+# %ATTACHMENT%". A non-zero exit rejects the upload. The command gets 30 seconds
+# and no environment besides PATH, and an empty value runs nothing.
+OnUploadHook = ""
 
 # Persistent local file storage (backed by the "mediadata" volume)
 [[Storage]]
@@ -62,15 +65,16 @@ Local.Path = "/var/lib/hyperuplink/media"
 Local.PublicURI = "/media"
 
 # Optional S3 storage served by the "minio" profile. Start it with
-# `--profile minio` and select this provider in the admin UI to use it for
-# avatars/attachments. Ignored (never dialed) while MinIO is not running.
-[[Storage]]
-ID = "remote-storage"
-Type = "S3"
-S3.Endpoint = "http://minio:9000"
-S3.Region = "us-east-1"
-S3.AccessKey = "minioadmin"
-S3.SecretKey = "minioadmin"
-S3.PublicURL = "http://localhost:9000"
-S3.PublicDownload = true
-S3.PresignedDownload = false
+# `--profile minio`, set the same credentials here and in the compose file's
+# MINIO_ROOT_USER and MINIO_ROOT_PASSWORD, uncomment the block and select this
+# provider in the admin UI to use it for avatars/attachments.
+# [[Storage]]
+# ID = "remote-storage"
+# Type = "S3"
+# S3.Endpoint = "http://minio:9000"
+# S3.Region = "us-east-1"
+# S3.AccessKey = "CHANGE-ME"
+# S3.SecretKey = "CHANGE-ME"
+# S3.PublicURL = "http://localhost:9000"
+# S3.PublicDownload = true
+# S3.PresignedDownload = false

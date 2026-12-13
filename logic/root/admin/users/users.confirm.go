@@ -14,7 +14,7 @@ func Confirm(ctx context.Context, rt *runtime.Runtime, in *UserInput) (err error
 		return err
 	}
 
-	usr.SetConfirmedAt(time.Now())
+	usr.ConfirmEmail(time.Now().UTC())
 
-	return gh.Repositories(rt).User.Update(ctx, usr)
+	return gh.Repositories(rt).User.SetEmailConfirmation(ctx, usr)
 }

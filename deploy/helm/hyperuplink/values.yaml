@@ -98,10 +98,6 @@ config: |-
   RateLimitAuth      = 10  # sign-ins per minute and client address, 0 disables
   CORSOrigins        = []  # browser origins that may call the API; empty means no CORS headers
 
-  [Users]
-  # The account registered with this e-mail is promoted to admin on sign-up.
-  PromoteAdmin = ["admin@example.com"]
-
   # Persistent local file storage (backed by the `persistence` volume).
   [[Storage]]
   ID = "local-storage"

@@ -6,7 +6,9 @@ import (
 	"html/template"
 	"io/fs"
 	"net/http"
+	"net/url"
 	"os"
+	"path"
 	"strings"
 	"time"
 
@@ -93,9 +95,9 @@ func (srv *Web) loadMiddlewares() error {
 	srv.app.Use(slogfiber.NewWithConfig(srv.rt.Logger(), slogfiber.Config{
 		DefaultLevel:       srv.rt.GetLogLevel(),
 		WithRequestID:      true,
-		WithRequestBody:    srv.rt.IsDevelopmentMode(),
+		WithRequestBody:    false,
 		WithRequestHeader:  true,
-		WithResponseBody:   false, // srv.rt.IsDevelopmentMode(),
+		WithResponseBody:   false,
 		WithResponseHeader: true,
 		WithSpanID:         true,
 		WithTraceID:        srv.rt.IsDevelopmentMode(),
@@ -232,7 +234,7 @@ func (srv *Web) loadRoutes() (err error) {
 			return err
 		}
 		stic = static.New(cwd+"/static", static.Config{
-			Browse:        true,
+			Browse:        false,
 			CacheDuration: -1,
 		})
 	} else {
@@ -279,46 +281,73 @@ func (srv *Web) loadStorageRoutes() (err error) {
 			)
 		}
 		providerID := storageCfg.ID
-		staticHandler := static.New(
-			storageCfg.Local.Path,
-			static.Config{
-				Browse:        false,
-				CacheDuration: 10 * time.Second, // TODO: Make configurable
-			},
-		)
-		srv.app.Get(storageCfg.Local.PublicURI+"*", func(c fiber.Ctx) error {
-			if srv.isGatedAttachmentPath(c.Context(), providerID, c.Params("*")) {
+		root := os.DirFS(storageCfg.Local.Path)
+		srv.app.Get(strings.TrimRight(storageCfg.Local.PublicURI, "/")+"/*", func(c fiber.Ctx) error {
+			file, ok := srv.publicMediaPath(c.Context(), providerID, c.Params("*"))
+			if !ok {
 				return c.SendStatus(fiber.StatusNotFound)
 			}
-			return staticHandler(c)
+			if err := c.SendFile(file, fiber.SendFile{
+				FS:            root,
+				CacheDuration: 10 * time.Second,
+			}); err != nil {
+				return c.SendStatus(fiber.StatusNotFound)
+			}
+			return nil
 		})
 	}
 
 	return nil
 }
 
-// isGatedAttachmentPath reports whether a direct static request targets an
-// attachment file. Attachment files are only served through the permission
-// checked /attachment/:id route, so direct access to their storage path must be
-// blocked to prevent bypassing the read permission check by guessing URLs.
-func (srv *Web) isGatedAttachmentPath(ctx context.Context, providerID, rel string) bool {
-	settingAttachments, err := settingRepo.GetByID[setting.Attachments](ctx,
-		gh.Repositories(srv.rt).Setting,
-		"attachments",
-	)
+func (srv *Web) publicMediaPath(ctx context.Context, providerID string, raw string) (string, bool) {
+	rel, err := url.PathUnescape(raw)
 	if err != nil {
+		return "", false
+	}
+	file := strings.TrimPrefix(path.Clean("/"+rel), "/")
+	if file == "" || !fs.ValidPath(file) {
+		return "", false
+	}
+
+	repo := gh.Repositories(srv.rt).Setting
+	profiles, err := settingRepo.GetByID[setting.Profiles](ctx, repo, "profiles")
+	if err != nil {
+		return "", false
+	}
+	theme, err := settingRepo.GetByID[setting.Theme](ctx, repo, "theme")
+	if err != nil {
+		return "", false
+	}
+	attachments, err := settingRepo.GetByID[setting.Attachments](ctx, repo, "attachments")
+	if err != nil {
+		return "", false
+	}
+
+	if attachments.JSONValue.StorageProviderID == providerID &&
+		underPrefix(file, attachments.JSONValue.StoragePath) {
+		return "", false
+	}
+
+	if profiles.JSONValue.PictureStorageProviderID == providerID &&
+		underPrefix(file, profiles.JSONValue.PictureStoragePath) {
+		return file, true
+	}
+	if theme.JSONValue.ThemeStorageProviderID == providerID &&
+		underPrefix(file, theme.JSONValue.ThemeStoragePath) {
+		return file, true
+	}
+
+	return "", false
+}
+
+func underPrefix(file string, prefix string) bool {
+	prefix = strings.Trim(path.Clean("/"+prefix), "/")
+	if prefix == "" {
 		return false
 	}
-	att := settingAttachments.JSONValue
 
-	if att.StorageProviderID != providerID || att.StoragePath == "" {
-		return false
-	}
-
-	rel = strings.TrimPrefix(rel, "/")
-	prefix := strings.Trim(att.StoragePath, "/") + "/"
-
-	return strings.HasPrefix(rel, prefix)
+	return strings.HasPrefix(file, prefix+"/")
 }
 
 func (srv *Web) Startup() (err error) {

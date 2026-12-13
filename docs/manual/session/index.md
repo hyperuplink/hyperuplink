@@ -8,15 +8,18 @@ account, and the _Account_ menu is where you get one.
 ![The sign-up form](signup.webp)
 
 Sign-up asks for a username, an address and a password twice, and what counts as
-an address depends on what the administrator allowed in
-[Authentication]({{ manual "admin/auth" }}): an email address, a _JID_ (an XMPP
-address), or either one, in which case the _Address is a JID_ checkbox tells the
-board how to read what you typed.
+an address depends on what the administrator allowed in [Authentication]({{
+manual "admin/auth" }}): an email address, a _JID_ (an XMPP address), or either
+one, in which case the _Address is a JID_ checkbox tells the board how to read
+what you typed.
 
-Once the form is submitted the board sends a confirmation token to the address
-you gave it, and the account remains unconfirmed until you enter that token on
-the confirmation page. If the token never turns up, and email being email it
-sometimes doesn't, _Resend confirmation_ sends another one.
+Once the form is submitted the board sends a confirmation link to the address
+you gave it, and the account can't sign in until you open that link and press
+_Confirm_. The link works once and expires after 24 hours, and the message also
+has the token on its own, for pasting into the confirmation page when the link
+doesn't open. If nothing turns up, and email being email it sometimes doesn't,
+_Resend confirmation_ asks for the address and sends a new link, at most every
+five minutes. An account that stays unconfirmed for a week is removed.
 
 On a board whose administrator has configured neither email nor XMPP delivery
 the token unfortunately goes nowhere at all, and the account then waits until an
@@ -38,16 +41,15 @@ trusting an address that nobody ever checked.
 
 ## Two-factor authentication
 
-If you turned on
-[two-factor authentication]({{ manual "account/twofactor" }}), signing in stops
-after the password and asks for the six-digit code from your authenticator app
-before it finishes. Too many wrong codes in a row abandon the attempt and send
-you back to the start.
+If you turned on [two-factor authentication]({{ manual "account/twofactor" }}),
+signing in stops after the password and asks for the six-digit code from your
+authenticator app before it finishes. Too many wrong codes in a row abandon the
+attempt and send you back to the start.
 
 ## Signing out
 
 _Account_ → _Sign-Out_ ends the session in the browser you clicked it in, and
 where you signed in through an external provider it also closes the board's side
 of that provider's session. Other browsers you're signed in with are left alone,
-and a session you abandoned on a machine you no longer have stays open until
-it expires.
+and a session you abandoned on a machine you no longer have stays open until it
+expires.

@@ -7,6 +7,7 @@ import (
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
+	"xn--gckvb8fzb.com/hyperuplink/models/permission"
 	"xn--gckvb8fzb.com/hyperuplink/models/postevent"
 	"xn--gckvb8fzb.com/hyperuplink/models/reply"
 	"xn--gckvb8fzb.com/hyperuplink/models/topic"
@@ -29,6 +30,7 @@ type CreateInput struct {
 func ResolvePost(
 	ctx context.Context,
 	rt *runtime.Runtime,
+	perms *permission.Resolution,
 	target string,
 	shortID string,
 ) (post *ResolvedPost, err error) {
@@ -43,6 +45,9 @@ func ResolvePost(
 			top, err = gh.Repositories(rt).Topic.GetByShortID(ctx, shortID, common.QueryOptions{Limit: 1})
 		}
 		if err != nil {
+			return nil, err
+		}
+		if err = readableTopic(ctx, rt, perms, top.ID); err != nil {
 			return nil, err
 		}
 		return &ResolvedPost{
@@ -61,6 +66,9 @@ func ResolvePost(
 		if err != nil {
 			return nil, err
 		}
+		if err = readableTopic(ctx, rt, perms, rep.TopicID); err != nil {
+			return nil, err
+		}
 		return &ResolvedPost{
 			Target:   postevent.Reply,
 			Text:     rep.Text,
@@ -70,4 +78,21 @@ func ResolvePost(
 	default:
 		return nil, errs.ErrTargetIDNotFound
 	}
+}
+
+func readableTopic(
+	ctx context.Context,
+	rt *runtime.Runtime,
+	perms *permission.Resolution,
+	topicID uuid.UUID,
+) error {
+	vtop, err := gh.Repositories(rt).Topic.VGetByUUID(ctx, topicID, common.QueryOptions{Limit: 1})
+	if err != nil {
+		return err
+	}
+	if !perms.CanReadSlug(vtop.CategorySlug) {
+		return errs.ErrNoRows
+	}
+
+	return nil
 }

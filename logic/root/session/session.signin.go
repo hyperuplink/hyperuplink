@@ -60,6 +60,10 @@ func CheckPassword(
 		return nil, errs.ErrUsernamePasswordWrong
 	}
 
+	if !usr.IsConfirmed() {
+		return nil, errs.ErrAccountUnconfirmed
+	}
+
 	return usr, nil
 }
 

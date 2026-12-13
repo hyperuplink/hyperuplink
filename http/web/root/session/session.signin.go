@@ -47,8 +47,6 @@ func (r *Route) SignInCreate(c fiber.Ctx) (err error) {
 		return req.Respond()
 	}
 
-	r.Runtime.Debug("form", frm)
-
 	var usr *user.User
 	usr, err = logicsession.CheckPassword(req.Context(), r.Runtime, frm.Username, frm.Password)
 	if ret, rerr := req.RespondOnError(err); ret == true {

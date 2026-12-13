@@ -76,7 +76,6 @@ Add the flake as an input and import the module:
         {
           services.hyperuplink = {
             enable = true;
-            settings.Users.PromoteAdmin = [ "me@example.com" ];
           };
         }
       ];

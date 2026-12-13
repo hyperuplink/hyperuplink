@@ -70,8 +70,6 @@ func (r *Route) SignUpCreate(c fiber.Ctx) (err error) {
 
 	in.Language = req.In.Lang()
 
-	r.Runtime.Debug("form", in)
-
 	usr, err := logicsession.SignUp(req.Context(), r.Runtime, in, logicsession.SignUpOptions{Activate: false})
 	if err != nil {
 		var fe *logicsession.FieldError
@@ -90,15 +88,14 @@ func (r *Route) SignUpCreate(c fiber.Ctx) (err error) {
 		r.Runtime,
 		usr,
 		req.In.Ts("signup_confirmation_subject"),
-		myRoute.AsURL(),
+		route.For("SessionConfirm").AsURL(),
+		0,
 	)
 	if ret, rerr := req.RespondOnError(err); ret == true {
 		return rerr
 	}
 
-	if usr.Role == user.AdminRole {
-		req.Flash.SetInfo(req.In.Ts("signup_success_admin") + " " + usr.EmailConfirmationToken)
-	} else if usr.EmailIsJID {
+	if usr.EmailIsJID {
 		req.Flash.SetInfo(req.In.Ts("signup_success_xmpp"))
 	} else {
 		req.Flash.SetInfo(req.In.Ts("signup_success"))

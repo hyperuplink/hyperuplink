@@ -25,7 +25,7 @@ func New(
 	forUser *user.User,
 	subject string,
 	token string,
-	signupPath string,
+	confirmPath string,
 ) (entity *SignupConfirmation, err error) {
 	entity = new(SignupConfirmation)
 	entity.Recipient = new(common.Recipient)
@@ -34,7 +34,7 @@ func New(
 
 	entity.SetRecipient(forUser)
 	entity.SetSubject(subject)
-	entity.Signup.SetSignup(token, signupPath)
+	entity.Signup.SetSignup(token, confirmPath)
 
 	return entity, nil
 }
@@ -46,6 +46,9 @@ func (entity *SignupConfirmation) SetSystem(sys *setting.System) {
 
 func (entity *SignupConfirmation) SetRecipient(rcpt *user.User) {
 	entity.Recipient.SetRecipient(rcpt)
+	if rcpt.EmailUnconfirmed != "" {
+		entity.Recipient.Address = rcpt.EmailUnconfirmed
+	}
 }
 
 func (entity *SignupConfirmation) SetSubject(subject string) {

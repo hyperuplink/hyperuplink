@@ -80,12 +80,23 @@ sudo dnf install ./hyperuplink-*.x86_64.rpm
 
 ## Configure and start
 
-Edit `/etc/hyperuplink.toml` (database DSN, Redis address, `PromoteAdmin`, …).
-The shipped config points at loopback, so a single-host setup with local
-PostgreSQL and Redis/Valkey works after filling in credentials. Then:
+Edit `/etc/hyperuplink.toml` (database DSN, Redis address, …). The shipped
+config points at loopback, so a single-host setup with local PostgreSQL and
+Redis/Valkey works after filling in credentials. Then:
 
 ```sh
 sudo systemctl enable --now hyperuplink.service
 ```
 
 The service listens on port `3000` and its JSON API on port `3001`.
+
+Signing up never makes anyone an administrator. Create the first one as the
+service's user, which reads the account's JSON from standard input:
+
+```sh
+printf '%s' '{"username":"sysop","email":"you@example.com","password":"…","role":"admin"}' |
+  hyperuplink -c file:///etc/hyperuplink.toml -create-user -
+```
+
+An account that signed up through the web becomes an administrator with
+`hyperuplink -c file:///etc/hyperuplink.toml -promote <username>`.

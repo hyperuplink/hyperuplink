@@ -4,5 +4,6 @@
 dist
 build
 deploy
+!deploy/hyperuplink.toml
 docker-compose.yml
 podman-compose.yml

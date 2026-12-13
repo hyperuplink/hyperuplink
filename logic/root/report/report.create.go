@@ -5,16 +5,18 @@ import (
 	"github.com/google/uuid"
 	"xn--gckvb8fzb.com/glides/runtime"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
+	"xn--gckvb8fzb.com/hyperuplink/models/permission"
 	"xn--gckvb8fzb.com/hyperuplink/models/postevent"
 )
 
 func Create(
 	ctx context.Context,
 	rt *runtime.Runtime,
+	perms *permission.Resolution,
 	authorID uuid.UUID,
 	in *CreateInput,
 ) (err error) {
-	post, err := ResolvePost(ctx, rt, in.Target, in.ID)
+	post, err := ResolvePost(ctx, rt, perms, in.Target, in.ID)
 	if err != nil {
 		return err
 	}

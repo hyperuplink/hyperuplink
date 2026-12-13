@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---[ BUILD ]---------------------------------------------------------------- #
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS builder
 
 ARG TARGETOS
 ARG TARGETARCH
@@ -29,7 +29,7 @@ RUN CGO_ENABLED=0 \
       -o /out/hyperuplink .
 
 # ---[ RUNTIME ]-------------------------------------------------------------- #
-FROM alpine:latest
+FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 
 RUN apk add --no-cache ca-certificates tzdata imagemagick \
     && addgroup -g 10001 hyperuplink \
@@ -38,7 +38,7 @@ RUN apk add --no-cache ca-certificates tzdata imagemagick \
     && chown -R 10001:10001 /var/lib/hyperuplink
 
 COPY --from=builder /out/hyperuplink /usr/local/bin/hyperuplink
-COPY hyperuplink.toml /etc/hyperuplink.toml
+COPY deploy/hyperuplink.toml /etc/hyperuplink.toml
 
 # Run rootless (numeric UID:GID works with Podman and arbitrary-UID remapping)
 USER 10001:10001

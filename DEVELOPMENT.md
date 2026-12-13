@@ -209,7 +209,8 @@ problem or a mistake in the template. This needs to be fixed.
 | `-c <url>`            | Config URL, default `file:///etc/hyperuplink.toml` |
 | `-v`                  | Print version, commit and build date, then exit    |
 | `-reset <HH:MM>`      | **Wipe the entire database** and exit              |
-| `-create-user <json>` | Create an activated user and exit                  |
+| `-create-user <src>`  | Create an activated user and exit                  |
+| `-promote <username>` | Make an existing user an admin and exit            |
 
 #### `-reset`
 
@@ -233,21 +234,30 @@ in `~/.pgpass`.
 #### `-create-user`
 
 This takes the signup form as a JSON object and creates the user **already
-activated**, which skips the e-mail confirmation step and, on a fresh database,
-is the fastest way to an account you can log in with:
+activated**, which skips the confirmation step and, on a fresh database, is the
+fastest way to an account you can log in with. The JSON is read from standard
+input with `-`, or from a file of mode `0600` whose path is given instead, and
+never from the command line itself, where every user of the host would see the
+password in the process list:
 
 ```sh
-./build/hyperuplink -c "file://$PWD/hyperuplink.toml" \
-  --create-user '{"username":"dummy1","email":"dummy1@example.com","password":"mypassword"}'
+printf '%s' '{"username":"dummy1","email":"dummy1@example.com","password":"mypassword","role":"admin"}' |
+  ./build/hyperuplink -c "file://$PWD/hyperuplink.toml" --create-user -
 ```
 
 The fields are those of `logic/root/session.SignUpInput`, namely `username`,
 `email` and `password`, plus the optional `password_repeat`, `email_is_jid` and
-`language`.
+`language`, and `role`, which is `user` unless it says `admin`. This flag and
+`-promote` are the only ways to an admin, since signup never grants the role.
 
-For an admin, use an address that is listed under `[Users] PromoteAdmin` in
-`hyperuplink.toml`, where `dummy1@example.com` is already listed, since signup
-promotes those addresses on its own.
+#### `-promote`
+
+This makes an existing account an admin, for instance one that signed up through
+the web:
+
+```sh
+./build/hyperuplink -c "file://$PWD/hyperuplink.toml" --promote dummy1
+```
 
 ## JSON API
 
@@ -416,14 +426,18 @@ controller package may be called that.
 ### Testing the API
 
 `make test:db` runs the whole suite including the API tests, which build the
-real app against a PostgreSQL database they wipe and migrate on every run,
-`hyperuplink_test` on the development server unless `TEST_DATABASE` names
-another, and the Redis of the development stack on database index 15. Without
-`HUP_TEST_DATABASE` in the environment those tests skip, which is what a plain
-`go test ./...` does. The harness is `api_test.go` in `package main`, next to
-`templates_test.go`, because the migrations embed is declared there, and the
-cases are the `api_*_test.go` files beside it: foundation, reads,
-authentication, writes, account and administration.
+real app against a PostgreSQL database they create, migrate and drop on every
+run, `hyperuplink_test_<time>_<random>` through the URL of a role that may
+create databases, the `postgres` database of the development server unless
+`TEST_DATABASE` names another, and the Redis of the development stack on
+database index 15. The harness never touches a database it didn't create; one
+that is older than an hour and has no connection is dropped at the start of the
+next run. Without `HUP_TEST_DATABASE` in the environment those tests skip, which
+is what a plain `go test ./...` does. The harness is `api_test.go` in
+`package
+main`, next to `templates_test.go`, because the migrations embed is
+declared there, and the cases are the `api_*_test.go` files beside it:
+foundation, reads, authentication, writes, account and administration.
 
 ## Configuration
 
@@ -443,7 +457,6 @@ authentication, writes, account and administration.
 - `[Database] Connection` is the `postgres://` DSN.
 - `[Redis] Addresses` takes one address for a single node or several for a
   cluster, and `MasterName` for sentinel.
-- `[Users] PromoteAdmin` lists the addresses that become admin on signup.
 - `[[Storage]]` covers `local-storage`, which writes to `/tmp/www` and needs
   nothing running, and `remote-storage`, which is an `S3`-compliant storage
   (e.g. _MinIO_).
@@ -521,7 +534,7 @@ That leaves four accounts, all with the password `hyperhyper!`:
 
 | User     | Address                     | Notes                               |
 | -------- | --------------------------- | ----------------------------------- |
-| `sysop`  | `dummy1@example.com`        | admin, through `PromoteAdmin`       |
+| `sysop`  | `dummy1@example.com`        | admin, through its `role`           |
 | `vera`   | `vera@example.org`          |                                     |
 | `juno`   | `juno@example.org`          |                                     |
 | `bitrot` | `bitrot@jabber.example.org` | a _JID_, for the XMPP delivery path |
@@ -559,7 +572,7 @@ seeding. The default base URL is already `http://localhost:3000`, which is what
 the development board needs anyway.
 
 To seed something else by hand, `-create-user` still takes the signup form as
-JSON, as described under [`-create-user`](#-create-user).
+JSON on standard input, as described under [`-create-user`](#-create-user).
 
 TODO: When inserting forums by hand, always set `description`. The column is
 nullable, however `models/forum.Description` is a plain `string`, so a `NULL`
@@ -987,10 +1000,9 @@ that `rt.Serve` starts, runs and stops together. `http/route` holds the routing
 table and binds the generic controller types to the framework runtime.
 
 Board-specific configuration has no getter of its own, because the framework
-only declares the keys it reads itself. `Users.PromoteAdmin` is read with
-`rt.Config().Strings()`; the `[Web]` and `[API]` listeners are read into
-`helpers.ServerConfig` and `helpers.APIConfig`, and the `AuthProvider` blocks
-into the `AuthProviders` type that is in `helpers`, with
+only declares the keys it reads itself. The `[Web]` and `[API]` listeners are
+read into `helpers.ServerConfig` and `helpers.APIConfig`, and the `AuthProvider`
+blocks into the `AuthProviders` type that is in `helpers`, with
 `rt.Config().Unmarshal()`.
 
 ### `logic/root/` mirrors `http/web/root/`

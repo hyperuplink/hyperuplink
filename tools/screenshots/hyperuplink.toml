@@ -33,8 +33,6 @@ Enable             = true
 BindIP             = "127.0.0.1"
 Port               = 3101
 
-[Users]
-PromoteAdmin = ["dummy1@example.com"]
 
 [[Target]]
 ID = "debug-email"

@@ -8,14 +8,14 @@ on boot, restarts on failure, and is managed with `systemctl`.
 
 ## Stack
 
-| File                             | Container / resource                 |
-| -------------------------------- | ------------------------------------ |
+| File                             | Container / resource                        |
+| -------------------------------- | ------------------------------------------- |
 | `hyperuplink.container`          | the app (`ghcr.io/hyperuplink/hyperuplink`) |
-| `hyperuplink-postgres.container` | PostgreSQL 17                        |
-| `hyperuplink-valkey.container`   | Valkey 8 (Redis-compatible)          |
-| `hyperuplink-minio.container`    | MinIO / S3 — **optional**            |
-| `hyperuplink.network`            | shared bridge network                |
-| `hyperuplink-*.volume`           | persistent data volumes              |
+| `hyperuplink-postgres.container` | PostgreSQL 17                               |
+| `hyperuplink-valkey.container`   | Valkey 8 (Redis-compatible)                 |
+| `hyperuplink-minio.container`    | MinIO / S3 — **optional**                   |
+| `hyperuplink.network`            | shared bridge network                       |
+| `hyperuplink-*.volume`           | persistent data volumes                     |
 
 Containers find each other through the `NetworkAlias` in each `.container`
 (`postgres`, `valkey`, `minio`), which is exactly what `deploy/hyperuplink.toml`
@@ -30,8 +30,7 @@ Requires Podman 4.4+ (validated against 5.x).
 Runs under your own user account without the need for root. The app listens on
 `:3000`, its JSON API on `:3001`, and everything runs as a non-root user.
 
-1. Copy the sample config and edit the credentials (Postgres password,
-   `PromoteAdmin` e-mail, etc.):
+1. Copy the sample config and edit the credentials (Postgres password, etc.):
 
    ```sh
    mkdir -p ~/.config/hyperuplink
@@ -153,7 +152,7 @@ systemctl --user stop \
 ## Notes
 
 - The app publishes `3000` and `3001`, MinIO `9000`/`9001`, which are all
-  >1024, so rootless Podman binds them without extra privileges.
+  > 1024, so rootless Podman binds them without extra privileges.
 - Behind a reverse proxy, set `ProxyHeader`/`TrustProxy` in `hyperuplink.toml`.
 - Change the Postgres password (and MinIO keys, if used) in both the
   `.container` file **and** the matching values in `hyperuplink.toml` before

@@ -73,12 +73,61 @@ func (repo *Repository) GetByEmail(
 	qo common.QueryOptions,
 ) (model *user.User, err error) {
 	return database.Row[user.User](ctx, repo.db, qo.Query(
-		`SELECT * FROM users WHERE email = $1`,
+		`SELECT * FROM users WHERE lower(email) = lower($1) AND email <> ''`,
 		common.QueryCapabilities{
 			HasBanned:  true,
 			HasDeleted: true,
 		}),
 		email,
+	)
+}
+
+func (repo *Repository) GetByEmailConfirmationToken(
+	ctx context.Context,
+	tokenHash string,
+	qo common.QueryOptions,
+) (model *user.User, err error) {
+	return database.Row[user.User](ctx, repo.db, qo.Query(
+		`SELECT * FROM users
+		WHERE email_confirmation_token = $1 AND email_confirmation_token <> ''`,
+		common.QueryCapabilities{
+			HasBanned:  true,
+			HasDeleted: true,
+		}),
+		tokenHash,
+	)
+}
+
+func (repo *Repository) GetPendingByAddress(
+	ctx context.Context,
+	address string,
+	qo common.QueryOptions,
+) (model *user.User, err error) {
+	return database.Row[user.User](ctx, repo.db, qo.Query(
+		`SELECT * FROM users
+		WHERE lower(email_unconfirmed) = lower($1) AND email_unconfirmed <> ''
+		AND confirmed_at IS NULL`,
+		common.QueryCapabilities{
+			HasBanned:  true,
+			HasDeleted: true,
+		}),
+		address,
+	)
+}
+
+func (repo *Repository) AddressInUse(
+	ctx context.Context,
+	address string,
+) (inUse bool, err error) {
+	return database.Value[bool](ctx, repo.db, `SELECT EXISTS (
+		SELECT 1 FROM users
+		WHERE deleted_at IS NULL
+		AND (
+			(email <> '' AND lower(email) = lower($1))
+			OR (email_unconfirmed <> '' AND lower(email_unconfirmed) = lower($1))
+		)
+	)`,
+		address,
 	)
 }
 
@@ -100,6 +149,7 @@ func (repo *Repository) AllToNotifyForReply(
 		) p ON p.author_id = u.id
 		LEFT JOIN settings s ON s.id = $7 || u.id::text
 		WHERE u.id <> $3
+		AND u.confirmed_at IS NOT NULL AND u.email <> ''
 		AND COALESCE((s.json_value ->> $8)::boolean, $9)
 		AND (
 			u.role = $4
@@ -144,5 +194,12 @@ func (repo *Repository) CountAll(ctx context.Context, qo common.QueryOptions) (t
 			HasBanned:  true,
 			HasDeleted: true,
 		}),
+	)
+}
+
+func (repo *Repository) ConfirmedWithoutAddress(ctx context.Context) (usernames []string, err error) {
+	return database.Values[string](ctx, repo.db, `SELECT username FROM users
+		WHERE confirmed_at IS NOT NULL AND email = '' AND deleted_at IS NULL
+		ORDER BY username LIMIT 50`,
 	)
 }

@@ -31,8 +31,6 @@ func (r *Route) Update(c fiber.Ctx) (err error) {
 		return req.RedirectToRoute(myRoute)
 	}
 
-	r.Runtime.Debug("form", in)
-
 	var usr *user.User
 	usr, err = req.GetUser()
 	if ret, rerr := req.RespondOnError(err); ret == true {

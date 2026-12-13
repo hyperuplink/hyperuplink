@@ -37,8 +37,26 @@ jobs:
 
           echo "deploy/nix/package.nix is at ${got}, matching ${TAG}."
 
+  # A release must not ship a vulnerability that the board's code reaches.
+  # govulncheck fails only for those and lists the ones in modules that nothing
+  # calls without failing.
+  govulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
   goreleaser:
-    needs: nix-version
+    needs: [nix-version, govulncheck]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

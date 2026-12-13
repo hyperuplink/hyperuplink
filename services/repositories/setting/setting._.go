@@ -111,7 +111,6 @@ func (repo *Repository) Startup() (err error) {
 			MaxSize:           setting.DEFAULT_ATTACHMENT_MAX_SIZE,
 			StorageProviderID: "",
 			StoragePath:       "attachments",
-			OnUploadHook:      "",
 		}
 		if _, err = Create(ctx, repo, settingAttachments); err != nil {
 			return err

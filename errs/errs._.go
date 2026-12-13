@@ -53,6 +53,9 @@ var (
 	ErrEmailConfirmationTokenWrong error = newPublic(
 		"email_confirmation_token_wrong",
 	)
+	ErrAccountUnconfirmed error = newPublic(
+		"err_account_unconfirmed",
+	)
 	ErrPictureTooLarge error = newPublic(
 		"picture_too_large",
 	)

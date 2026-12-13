@@ -116,8 +116,13 @@ func Store(
 		return uuid.Nil, errs.ErrAttachmentFormatNotAllowed
 	}
 
-	output, herr := attachments.RunOnUploadHook(tmpPath)
+	hookCfg, err := gh.AttachmentsConfigFrom(rt.Config())
+	if err != nil {
+		return uuid.Nil, err
+	}
+	output, herr := RunOnUploadHook(ctx, hookCfg.OnUploadHook, tmpPath)
 	if herr != nil {
+		rt.Warn("attachment", "upload hook rejected the file", "error", herr)
 		return uuid.Nil, errs.ErrAttachmentHookFailed
 	}
 

@@ -1,8 +1,7 @@
 <p>Hello alice,</p>
 
-<p>Welcome to Example Board! Your confirmation token is:</p>
+<p>Welcome to Example Board! Open <a href="https://board.example.org/session/confirm?token=z8nQ2vJ0kV7xWm4pR9tL1sB6hD3fG5cY0aE2uI8oK4M" title="Example Board">the confirmation page</a> and press Confirm to activate your account.</p>
 
-<p><code>IcCmCvjW</code></p>
+<p>The link works once and expires after 24 hours. If it doesn't open, enter this token on the confirmation page instead:</p>
 
-<p>Head to <a href="https://board.example.org/session/signup" title="Example Board">the confirmation page</a> and enter it together with your username to activate your account.</p>
-
+<p><code>z8nQ2vJ0kV7xWm4pR9tL1sB6hD3fG5cY0aE2uI8oK4M</code></p>

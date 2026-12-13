@@ -82,3 +82,15 @@ func WebConfigFrom(cfg *config.Config) (web ServerConfig, err error) {
 
 	return web, nil
 }
+
+type AttachmentsConfig struct {
+	OnUploadHook string `koanf:"OnUploadHook"`
+}
+
+func AttachmentsConfigFrom(cfg *config.Config) (attachments AttachmentsConfig, err error) {
+	if err = cfg.Unmarshal("Attachments", &attachments); err != nil {
+		return AttachmentsConfig{}, err
+	}
+
+	return attachments, nil
+}

@@ -126,7 +126,6 @@ in
       default = { };
       example = lib.literalExpression ''
         {
-          Users.PromoteAdmin = [ "me@example.com" ];
           Web.ProxyHeader = "X-Forwarded-For";
           Logging.Level = "debug";
         }
@@ -172,12 +171,6 @@ in
         '';
       }
     ];
-
-    warnings = lib.optional ((cfg.settings.Users.PromoteAdmin or [ ]) == [ ]) ''
-      services.hyperuplink.settings.Users.PromoteAdmin is empty, so no account
-      will be promoted to admin when it signs up, and the board will have nobody
-      to administer it.
-    '';
 
     services.hyperuplink.settings = {
       General.Mode = lib.mkDefault "production";

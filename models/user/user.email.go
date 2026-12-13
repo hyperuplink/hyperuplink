@@ -1,10 +1,24 @@
 package user
 
 import (
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/base64"
+	"encoding/hex"
 	"time"
 
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 )
+
+const (
+	ConfirmationTokenBytes = 32
+	ConfirmationTokenTTL   = 24 * time.Hour
+)
+
+func HashToken(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])
+}
 
 func (m *User) SetEmailConfirmationSentAt(t time.Time) {
 	m.EmailConfirmationSentAt.Time = t
@@ -21,54 +35,57 @@ func (m *User) ClearEmailConfirmedAt() {
 	m.EmailConfirmedAt.Valid = false
 }
 
-func (m *User) ResetEmailConfirmationToken() error {
-	const charset string = "abcdefghijklmnopqrstuvwxyz" +
-		"ABCDEFGHIJKLMNOPQRSTUVWXYZ" +
-		"0123456789"
-	const length uint32 = 8
-
-	b, err := m.generateRandomBytes(length)
-	if err != nil {
-		return err
-	}
-
-	for i := uint32(0); i < length; i++ {
-		b[i] = charset[int(b[i])%len(charset)]
-	}
-
-	m.EmailConfirmationToken = string(b)
-
-	return nil
-}
-
-func (m *User) SetEmailForConfirmation(email string) (err error) {
+func (m *User) SetEmailForConfirmation(email string) {
 	m.EmailUnconfirmed = email
-	if err = m.ResetEmailConfirmationToken(); err != nil {
-		return err
-	}
+	m.EmailConfirmationToken = ""
 	m.ClearEmailConfirmedAt()
-	m.SetEmailConfirmationSentAt(time.Now())
-
-	return nil
 }
 
-func (m *User) ConfirmEmail(token string) error {
-	now := time.Now()
+func (m *User) NewEmailConfirmationToken(now time.Time) (token string, err error) {
+	b, err := m.generateRandomBytes(ConfirmationTokenBytes)
+	if err != nil {
+		return "", err
+	}
 
-	if m.EmailConfirmationToken != token {
+	token = base64.RawURLEncoding.EncodeToString(b)
+	m.EmailConfirmationToken = HashToken(token)
+	m.SetEmailConfirmationSentAt(now)
+
+	return token, nil
+}
+
+func (m *User) ConfirmEmailWithToken(token string, now time.Time) error {
+	if m.EmailConfirmationToken == "" ||
+		m.EmailUnconfirmed == "" ||
+		!m.EmailConfirmationSentAt.Valid ||
+		now.Sub(m.EmailConfirmationSentAt.Time) > ConfirmationTokenTTL ||
+		subtle.ConstantTimeCompare(
+			[]byte(m.EmailConfirmationToken),
+			[]byte(HashToken(token)),
+		) != 1 {
 		return errs.ErrEmailConfirmationTokenWrong
 	}
 
-	m.Email = m.EmailUnconfirmed
-	m.EmailUnconfirmed = ""
+	m.ConfirmEmail(now)
+
+	return nil
+}
+
+func (m *User) ConfirmEmail(now time.Time) {
+	if m.EmailUnconfirmed != "" {
+		m.Email = m.EmailUnconfirmed
+		m.EmailUnconfirmed = ""
+	}
 	m.EmailConfirmationToken = ""
 	m.SetEmailConfirmedAt(now)
 
-	if m.ConfirmedAt.Valid == false || m.ConfirmedAt.Time.IsZero() {
+	if !m.IsConfirmed() {
 		m.SetConfirmedAt(now)
 	}
+}
 
-	return nil
+func (m *User) IsConfirmed() bool {
+	return m.ConfirmedAt.Valid && !m.ConfirmedAt.Time.IsZero()
 }
 
 func (m *User) SetEmailIsJID() {

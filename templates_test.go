@@ -34,13 +34,13 @@ func fixtureSignup(t *testing.T) *signupconfirmation.SignupConfirmation {
 
 	entity, err := signupconfirmation.New(
 		&user.User{
-			Username: "alice",
-			Email:    "alice@example.org",
-			Language: "en",
+			Username:         "alice",
+			EmailUnconfirmed: "alice@example.org",
+			Language:         "en",
 		},
 		"Signup Confirmation",
-		"IcCmCvjW",
-		"session/signup",
+		"z8nQ2vJ0kV7xWm4pR9tL1sB6hD3fG5cY0aE2uI8oK4M",
+		"session/confirm?token=z8nQ2vJ0kV7xWm4pR9tL1sB6hD3fG5cY0aE2uI8oK4M",
 	)
 	if err != nil {
 		t.Fatalf("signup fixture: %v", err)

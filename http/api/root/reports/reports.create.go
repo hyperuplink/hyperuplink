@@ -40,7 +40,7 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
-	err = logicreport.Create(req.Context(), r.Runtime, req.User().ID, &logicreport.CreateInput{
+	err = logicreport.Create(req.Context(), r.Runtime, req.Perms(), req.User().ID, &logicreport.CreateInput{
 		Target:     in.Target,
 		ID:         in.ID,
 		ReportType: int(reasons[in.Reason]),

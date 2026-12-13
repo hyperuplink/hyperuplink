@@ -9,14 +9,10 @@
         <div role="tabpanel" id="tab1" class="padding">
           <div class="margin">
             <div class="fieldrow flex-row flex-wrap gap">
-              <div class="field flex-column grow">{{.Form.Input "text" "username" "" true}}</div>
-              <div class="field flex-column grow">{{.Form.Input "text" "current_email" "" true}}</div>
+              <div class="field flex-column grow">{{.Form.Input "text" "address" "" true}}</div>
             </div>
             <div class="actions flex-row gap justify-end">
-              <button type="submit" class="affirmative">{{._.T "confirm"}}</button>
-              <a class="button"
-                 href="{{.Site.HrefTo "session/confirm/resend"}}"
-                 title="{{._.T "resend_confirmation"}}">{{._.T "resend_confirmation"}}</a>
+              <button type="submit" class="affirmative">{{._.T "resend_confirmation"}}</button>
             </div>
           </div>
         </div>

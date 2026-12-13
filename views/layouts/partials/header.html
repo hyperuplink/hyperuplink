@@ -25,7 +25,7 @@
       {{$breadcrumbs := .Breadcrumbs.Get}}
       {{ range $breadcrumbs }}
       <li class="{{ if .IsActive }}active{{ end }}">
-        <a href="{{.Href}}" title="{{.Title}}">{{ safeHTML .Label }}</a>
+        <a href="{{.Href}}" title="{{.Title}}">{{ .Label }}</a>
       </li>
       {{ end }}
     </ul>

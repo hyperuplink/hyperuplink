@@ -53,13 +53,6 @@
           <input type="number" id="max_size" name="max_size" class="input"
                  value="{{$settingAttachments.GetMaxSize}}" min="1">
         </div>
-        <div class="field flex-column grow">
-          <label for="on_upload_hook">{{$._.T "on_upload_hook"}}:</label>
-          <input type="text" id="on_upload_hook" name="on_upload_hook" class="input"
-                 value="{{$settingAttachments.OnUploadHook}}" maxlength="1024"
-                 placeholder="/usr/bin/clamscan %ATTACHMENT%">
-          <small>{{$._.T "on_upload_hook_hint"}}</small>
-        </div>
         <div class="field flex-column">
           <span class="checkbox-row">
             <input type="checkbox" id="inline_image_display" name="inline_image_display" value="1"

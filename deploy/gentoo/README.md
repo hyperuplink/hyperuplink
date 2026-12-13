@@ -117,9 +117,8 @@ Either way, `emerge` creates the `hyperuplink` user/group, installs the binary
 to `/usr/bin/hyperuplink`, a starter config to `/etc/hyperuplink.toml`, an
 OpenRC service, a systemd unit, and the data directory `/var/lib/hyperuplink`.
 
-Edit `/etc/hyperuplink.toml` (database DSN, Redis address, `PromoteAdmin`, …) as
-root, since it holds the database password and is installed
-`0640
+Edit `/etc/hyperuplink.toml` (database DSN, Redis address, …) as root, since it
+holds the database password and is installed `0640
 root:hyperuplink`, then:
 
 ```sh
@@ -135,6 +134,17 @@ The service listens on port `3000` and its JSON API on port `3001`. Run it
 behind a TLS-terminating reverse proxy that forwards `/api/` (or the `api.`
 subdomain) to port 3001, in `Mode = "production"` so that the session cookie is
 HTTPS-only.
+
+Signing up never makes anyone an administrator. Create the first one as the
+service's user, which reads the account's JSON from standard input:
+
+```sh
+printf '%s' '{"username":"sysop","email":"you@example.com","password":"…","role":"admin"}' |
+  hyperuplink -c file:///etc/hyperuplink.toml -create-user -
+```
+
+An account that signed up through the web becomes an administrator with
+`hyperuplink -c file:///etc/hyperuplink.toml -promote <username>`.
 
 ## Notes
 

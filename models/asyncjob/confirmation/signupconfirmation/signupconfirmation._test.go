@@ -12,7 +12,7 @@ func TestSetSystemCompletesSignupURL(t *testing.T) {
 		&user.User{Username: "alice", Email: "alice@example.org", Language: "en"},
 		"Confirm your signup",
 		"TOKEN-123456",
-		"session/signup",
+		"session/confirm?token=TOKEN-123456",
 	)
 	if err != nil {
 		t.Fatalf("New: %v", err)
@@ -27,7 +27,7 @@ func TestSetSystemCompletesSignupURL(t *testing.T) {
 		BaseURL: "https://example.org",
 	})
 
-	if got, want := entity.Signup.URL, "https://example.org/session/signup"; got != want {
+	if got, want := entity.Signup.URL, "https://example.org/session/confirm?token=TOKEN-123456"; got != want {
 		t.Errorf("URL = %q, want %q", got, want)
 	}
 	if got, want := entity.System.Name, "Example Board"; got != want {
@@ -40,7 +40,7 @@ func TestSetSystemIsIdempotent(t *testing.T) {
 		&user.User{Username: "alice", Email: "alice@example.org", Language: "en"},
 		"Confirm your signup",
 		"TOKEN-123456",
-		"session/signup",
+		"session/confirm?token=TOKEN-123456",
 	)
 	if err != nil {
 		t.Fatalf("New: %v", err)
@@ -70,7 +70,7 @@ func TestSetRecipientCarriesJIDRoutingBit(t *testing.T) {
 		},
 		"Confirm your signup",
 		"TOKEN-123456",
-		"session/signup",
+		"session/confirm?token=TOKEN-123456",
 	)
 	if err != nil {
 		t.Fatalf("New: %v", err)
@@ -78,5 +78,26 @@ func TestSetRecipientCarriesJIDRoutingBit(t *testing.T) {
 
 	if !entity.Recipient.IsJID {
 		t.Error("Recipient.IsJID = false, want true for a JID user")
+	}
+}
+
+func TestSetRecipientUsesThePendingAddress(t *testing.T) {
+	entity, err := New(
+		&user.User{
+			Username:         "carol",
+			Email:            "",
+			EmailUnconfirmed: "carol@example.org",
+			Language:         "en",
+		},
+		"Confirm your signup",
+		"TOKEN-123456",
+		"session/confirm?token=TOKEN-123456",
+	)
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+
+	if got, want := entity.Recipient.Address, "carol@example.org"; got != want {
+		t.Errorf("Recipient.Address = %q, want the pending address %q", got, want)
 	}
 }

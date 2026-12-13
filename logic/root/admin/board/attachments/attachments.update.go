@@ -56,7 +56,6 @@ func Update(
 	settingAttachments.JSONValue.MaxSize = in.MaxSize
 	settingAttachments.JSONValue.StorageProviderID = in.StorageProviderID
 	settingAttachments.JSONValue.StoragePath = in.StoragePath
-	settingAttachments.JSONValue.OnUploadHook = in.OnUploadHook
 	settingAttachments.JSONValue.InlineImageDisplay = in.InlineImageDisplay
 
 	if err = settingRepo.Update[setting.Attachments](ctx,

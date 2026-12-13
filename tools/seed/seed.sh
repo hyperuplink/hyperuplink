@@ -28,13 +28,12 @@ if [ ! -x "$BIN" ]; then
 fi
 
 create_user() {
-  "$BIN" -c "$CFG" -create-user \
-    "{\"username\":\"$1\",\"email\":\"$2\",\"password\":\"$PASSWORD\",\"email_is_jid\":${3:-false}}" \
-    >/dev/null
+  printf '{"username":"%s","email":"%s","password":"%s","email_is_jid":%s,"role":"%s"}' \
+    "$1" "$2" "$PASSWORD" "${3:-false}" "${4:-user}" |
+    "$BIN" -c "$CFG" -create-user - >/dev/null
 }
 
-# An address in PromoteAdmin lands as an admin on its own.
-create_user sysop dummy1@example.com
+create_user sysop dummy1@example.com false admin
 
 "${PSQL[@]}" -d "$DB" -f tools/seed/settings.sql
 

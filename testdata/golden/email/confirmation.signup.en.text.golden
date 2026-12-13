@@ -1,8 +1,11 @@
 Hello alice,
 
-Welcome to Example Board! Your confirmation token is:
+Welcome to Example Board! Open the following link and press Confirm to
+activate your account:
 
-IcCmCvjW
+https://board.example.org/session/confirm?token=z8nQ2vJ0kV7xWm4pR9tL1sB6hD3fG5cY0aE2uI8oK4M
 
-Head to https://board.example.org/session/signup and enter it together with your username to
-activate your account.
+The link works once and expires after 24 hours. If it doesn't open, enter this
+token on the confirmation page instead:
+
+z8nQ2vJ0kV7xWm4pR9tL1sB6hD3fG5cY0aE2uI8oK4M

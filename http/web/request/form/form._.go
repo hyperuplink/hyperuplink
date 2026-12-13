@@ -89,9 +89,10 @@ func (f *Form) Input(
 		}
 
 		if val == "" {
-			kv = fmt.Sprintf(`%s %s`, kv, key)
+			kv = fmt.Sprintf(`%s %s`, kv, template.HTMLEscapeString(key))
 		} else {
-			kv = fmt.Sprintf(`%s %s="%s"`, kv, key, val)
+			kv = fmt.Sprintf(`%s %s="%s"`, kv,
+				template.HTMLEscapeString(key), template.HTMLEscapeString(val))
 		}
 	}
 
@@ -103,7 +104,7 @@ func (f *Form) Input(
 
 	if hasLabel {
 		html = fmt.Sprintf("<label for=\"%s\">%s</label>",
-			id, f.in.T(name))
+			template.HTMLEscapeString(id), f.in.T(name))
 	}
 
 	fvalue := f.StringValueFor(name)
@@ -113,7 +114,13 @@ func (f *Form) Input(
 
 	html = fmt.Sprintf(
 		`%s<input type="%s" id="%s" name="%s" value="%s" class="%s" %s>`,
-		html, inputType, id, name, value, f.fl.ClassFor(name), kv,
+		html,
+		template.HTMLEscapeString(inputType),
+		template.HTMLEscapeString(id),
+		template.HTMLEscapeString(name),
+		template.HTMLEscapeString(value),
+		template.HTMLEscapeString(f.fl.ClassFor(name)),
+		kv,
 	)
 
 	return template.HTML(html)

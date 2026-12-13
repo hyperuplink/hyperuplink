@@ -10,9 +10,10 @@
         <a href="{{$.Site.GetRelRoot}}~{{.Username}}"
            title="{{.Username}}"
            class="{{ if .DeletedAt.Valid }}deleted{{ else if .BannedAt.Valid }}banned{{ else if not .ConfirmedAt.Valid }}unconfirmed{{ end }}">{{.Username}}</a>
-        <a href="mailto:{{.Email}}"
-           title="{{.Email}}"
-           class="{{ if .DeletedAt.Valid }}deleted{{ else if .BannedAt.Valid }}banned{{ else if not .ConfirmedAt.Valid }}unconfirmed{{ end }}">{{.Email}}</a>
+        {{ $address := .Email }}{{ if not $address }}{{ $address = .EmailUnconfirmed }}{{ end }}
+        <a href="mailto:{{$address}}"
+           title="{{$address}}"
+           class="{{ if .DeletedAt.Valid }}deleted{{ else if .BannedAt.Valid }}banned{{ else if not .ConfirmedAt.Valid }}unconfirmed{{ end }}">{{$address}}</a>
       </div>
       {{ template "views/layouts/partials/user-actions" dict "Site" $.Site "_" $._ "Session" $.Session "User" . }}
     </div>

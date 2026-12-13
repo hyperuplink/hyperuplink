@@ -21,6 +21,7 @@ import (
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/http/api"
+	"xn--gckvb8fzb.com/hyperuplink/http/helpers/redisstorage"
 	"xn--gckvb8fzb.com/hyperuplink/http/routes"
 	logicperms "xn--gckvb8fzb.com/hyperuplink/logic/helpers/perms"
 	logicapi "xn--gckvb8fzb.com/hyperuplink/logic/root/account/api"
@@ -140,6 +141,14 @@ func newAPIHarness(admin string) (h *apiHarness, err error) {
 		return nil, err
 	}
 
+	redis, err := redisstorage.New(h.rt.Config())
+	if err != nil {
+		return nil, err
+	}
+	if err = redis.Reset(); err != nil {
+		return nil, fmt.Errorf("clear the test Redis database: %w", err)
+	}
+
 	if err = prepare(h.rt); err != nil {
 		return nil, err
 	}
@@ -185,9 +194,6 @@ Enable = true
 RateLimitGuest = 0
 RateLimitUser = 0
 RateLimitAuth = 0
-
-[Users]
-PromoteAdmin = ["admin@example.org"]
 
 [[Target]]
 ID = "debug-email"
@@ -251,17 +257,20 @@ func (h *apiHarness) perms(usr *user.User) *permission.Resolution {
 }
 
 func (h *apiHarness) seed() (err error) {
-	for _, u := range []struct{ name, email string }{
-		{"admin", "admin@example.org"},
-		{"vera", "vera@example.org"},
-		{"juno", "juno@example.org"},
+	for _, u := range []struct {
+		name, email string
+		role        user.Role
+	}{
+		{"admin", "admin@example.org", user.AdminRole},
+		{"vera", "vera@example.org", user.UserRole},
+		{"juno", "juno@example.org", user.UserRole},
 	} {
 		usr, serr := logicsession.SignUp(h.ctx, h.rt, &logicsession.SignUpInput{
 			Username:       u.name,
 			Email:          u.email,
 			Password:       testPassword,
 			PasswordRepeat: testPassword,
-		}, logicsession.SignUpOptions{Activate: true})
+		}, logicsession.SignUpOptions{Activate: true, Role: u.role})
 		if serr != nil {
 			return fmt.Errorf("user %s: %w", u.name, serr)
 		}

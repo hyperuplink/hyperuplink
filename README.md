@@ -110,10 +110,19 @@ $ ./build/hyperuplink -c "file:///etc/hyperuplink.toml"
 ```
 
 On startup Hyperuplink connects to PostgreSQL, runs any pending migrations,
-starts the web server and the background worker, and starts serving. Open your
-browser at the address you configured (e.g. `http://localhost:3000`), sign up
-with the e-mail you listed under `[Users] PromoteAdmin`, and you'll be set up as
-the board's first administrator.
+starts the web server and the background worker, and starts serving. Signing up
+on the board never makes anyone an administrator, so you create the first one on
+the host, which reads the account's JSON from standard input to keep the
+password out of the process list:
+
+```sh
+$ printf '%s' '{"username":"sysop","email":"you@example.com","password":"…","role":"admin"}' \
+    | ./build/hyperuplink -c "file:///etc/hyperuplink.toml" -create-user -
+```
+
+If you already signed up through the web, `-promote <username>` makes that
+account an administrator instead. Then open your browser at the address you
+configured (e.g. `http://localhost:3000`) and sign in.
 
 ## Developing
 

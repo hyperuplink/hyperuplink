@@ -4083,10 +4083,6 @@
                     "type": "integer",
                     "minimum": 1
                 },
-                "on_upload_hook": {
-                    "type": "string",
-                    "maxLength": 1024
-                },
                 "storage_path": {
                     "type": "string",
                     "maxLength": 255

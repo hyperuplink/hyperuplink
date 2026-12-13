@@ -54,7 +54,7 @@ SLOT="0"
 # (set by go-module.eclass) ignores, so the minimum is set here: 1.27.2 fixes
 # standard library vulnerabilities the board reaches on 1.27.1. Appended,
 # because a plain assignment would drop the eclass's own BDEPEND.
-BDEPEND+=" >=dev-lang/go-1.27.2:="
+BDEPEND+=" >=dev-lang/go-1.27.5:="
 
 DEPEND="
 	acct-group/hyperuplink
@@ -149,8 +149,12 @@ pkg_postinst() {
   elog "not hard dependencies (they may live on another host)."
   elog
   elog "Before first start:"
-  elog "  1. Edit /etc/hyperuplink.toml (DB DSN, Redis, PromoteAdmin, etc.)."
+  elog "  1. Edit /etc/hyperuplink.toml (DB DSN, Redis, etc.)."
   elog "  2. Run the database and Redis/Valkey services."
+  elog "  3. Create the first administrator, reading its JSON from stdin:"
+  elog "     hyperuplink -c file:///etc/hyperuplink.toml -create-user -"
+  elog "     with a \"role\":\"admin\" field, or promote an existing account"
+  elog "     with -promote <username>."
   elog
   elog "OpenRC:"
   elog "  rc-update add ${PN} default"

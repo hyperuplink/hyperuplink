@@ -28,8 +28,6 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		return req.RedirectToRoute(myRoute)
 	}
 
-	r.Runtime.Debug("form", in)
-
 	_, err = logiccategories.Create(req.Context(), r.Runtime, in)
 	if ret, rerr := req.RespondOnError(err); ret == true {
 		return rerr

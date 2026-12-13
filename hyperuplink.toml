@@ -55,8 +55,6 @@ RateLimitUser      = 600 # requests per minute and API key, 0 disables
 RateLimitAuth      = 10  # sign-ins per minute and client address, 0 disables
 CORSOrigins        = []  # browser origins that may call the API, e.g. ["https://board.example"]; empty means no CORS headers
 
-[Users]
-PromoteAdmin = ["dummy1@example.com", "dummy2@example.com"]
 
 # [[AuthProvider]]
 # Type = "github"
