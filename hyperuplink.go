@@ -317,6 +317,14 @@ func registerCronFunctions(rt *runtime.Runtime) (err error) {
 	}
 
 	if err = servicescron.From(rt).Register(
+		logicactivity.CleanupRevisionsID,
+		logicactivity.CleanupRevisionsSpec,
+		func(ctx context.Context) error { return logicactivity.CleanupRevisions(ctx, rt) },
+	); err != nil {
+		return err
+	}
+
+	if err = servicescron.From(rt).Register(
 		logicsession.CleanupPendingSignupsID,
 		logicsession.CleanupPendingSignupsSpec,
 		func(ctx context.Context) error { return logicsession.CleanupPendingSignups(ctx, rt) },

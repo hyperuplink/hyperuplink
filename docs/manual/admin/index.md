@@ -37,7 +37,8 @@ and the delivery targets, and the admin pages then point at those by name.
 
 ## Monitoring
 
-- [Reports]({{ manual "admin/reports" }}) is what your users flagged.
+- [Moderation]({{ manual "moderation" }}) has the reports your users filed and
+  the moderation log.
 - [Logs]({{ manual "admin/logs" }}) is what your administrators did.
 - [Health]({{ manual "admin/health" }}) reports what is wrong with the board's
   configuration.

@@ -125,6 +125,18 @@ var (
 	ErrAPIKeyInvalid error = newPublic(
 		"err_apikey_invalid",
 	)
+	ErrPostEditedMeanwhile error = newPublic(
+		"err_post_edited_meanwhile",
+	)
+	ErrTopicLocked error = newPublic(
+		"err_topic_locked",
+	)
+	ErrParentDeleted error = newPublic(
+		"err_parent_deleted",
+	)
+	ErrTopicHasReplies error = newPublic(
+		"err_topic_has_replies",
+	)
 	ErrForbidden error = newPublic(
 		"err_forbidden",
 	)

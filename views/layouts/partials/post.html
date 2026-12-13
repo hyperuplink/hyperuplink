@@ -8,6 +8,7 @@
 {{ $target := get $dict "target"}}
 {{ $topicURL := get $dict "topicURL"}}
 {{ $poll := get $dict "poll"}}
+{{ $locked := get $dict "locked"}}
 {{ $userProfile := get $dict "UserProfile"}}
 {{ $showProfilePictures := true }}
 {{ if $userProfile }}{{ $showProfilePictures = $userProfile.ShowProfilePictures }}{{ end }}
@@ -92,15 +93,11 @@
           {{ else }}
           <a href="{{$attachment.URL}}" title="{{$attachment.Filename}}">{{$attachment.Filename}}</a>
           {{ end }}
+          {{ if or $canModerate (and (ne $currentUserID "") (eq $currentUserID $attachment.AuthorID) (not $locked)) }}
           <div class="attachment-actions flex-row gap justify-end">
-            {{ if and (ne $currentUserID "") (eq $currentUserID $attachment.AuthorID) }}
-            <a class="button danger" href="" title="{{$_.T "delete"}}">{{$_.T "delete"}}</a>
-            {{ end }}
-            {{ if $canModerate }}
-            <a class="button" href="" title="{{$_.T "moderate_verb"}}">{{$_.T "moderate_verb"}}</a>
-            <a class="button" href="" title="{{$_.T "spam_verb"}}">{{$_.T "spam_verb"}}</a>
-            {{ end }}
+            <a class="button" href="{{$site.GetRelRoot}}post/edit?target={{$target}}&id={{$post.ShortID}}" title="{{$_.T "attachment_remove"}}">{{$_.T "attachment_remove"}}</a>
           </div>
+          {{ end }}
         </div>
       </div>
       {{ end }}
@@ -110,16 +107,29 @@
     <div class="signature markdown">{{ safeHTML $post.AuthorSignatureHTML }}</div>
     {{ end }}
     <div class="actions flex-row space-between gap">
-      <div class="left-side">
+      <div class="left-side flex-row gap">
         <div class="timestamp lowered">{{ $site.DateTime $post.CreatedAt}}</div>
+        {{ if $post.EditedAt.Valid }}
+        <div class="edited lowered" title="{{ $site.DateTime $post.EditedAt}}">{{$_.T "post_edited_marker"}} {{ $site.DateTime $post.EditedAt}}</div>
+        {{ end }}
       </div>
       <div class="right-side flex-row space-between gap">
         {{ if $session.IsLoggedIn }}
+        {{ $isAuthor := eq $session.GetCurrentUserID $post.AuthorID.String }}
+        {{ if $canModerate }}
+        <a class="button" href="{{$site.GetRelRoot}}post/moderate?target={{$target}}&id={{$post.ShortID}}" title="{{$_.T "moderate_verb"}}">{{$_.T "moderate_verb"}}</a>
+        {{ end }}
+        {{ if or $canModerate (and $isAuthor $canWrite (not $locked)) }}
+        <a class="button" href="{{$site.GetRelRoot}}post/edit?target={{$target}}&id={{$post.ShortID}}" title="{{$_.T "edit"}}">{{$_.T "edit"}}</a>
+        {{ end }}
+        {{ if or $canModerate $isAuthor }}
+        <a class="button danger" href="{{$site.GetRelRoot}}post/delete?target={{$target}}&id={{$post.ShortID}}" title="{{$_.T "delete"}}">{{$_.T "delete"}}</a>
+        {{ end }}
         {{ $reportReturn := printf "%s#post-%s" $topicURL $post.ShortID }}
         <a class="button danger"
            href="{{$site.GetRelRoot}}report?target={{$target}}&id={{$post.ShortID}}&return={{urlquery $reportReturn}}"
            title="{{$_.T "report_post"}}">!</a>
-        {{ if $canWrite }}
+        {{ if and $canWrite (or (not $locked) $canModerate) }}
         <a class="button"
            href="{{$site.GetPathname}}?page={{$site.GetPager.ActivePage}}&reply={{$post.ShortID}}#reply"
            title="{{$_.T "reply_to_post"}}">@</a>

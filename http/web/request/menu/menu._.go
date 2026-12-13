@@ -78,6 +78,7 @@ func (m *Menu) generate() {
 
 	m.menuItems = append(m.menuItems, m.FileMenu(m.role)...)
 	m.menuItems = append(m.menuItems, m.AccountMenu(m.role)...)
+	m.menuItems = append(m.menuItems, m.ModerationMenu(m.role)...)
 	m.menuItems = append(m.menuItems, m.AdminMenu(m.role)...)
 	m.menuItems = append(m.menuItems, m.ViewMenu(m.role)...)
 	m.menuItems = append(m.menuItems, m.HelpMenu(m.role)...)
@@ -319,6 +320,30 @@ func (m *Menu) AdminCommsMenu(forRole user.Role) []MenuItem {
 	return []MenuItem{}
 }
 
+func (m *Menu) ModerationMenu(forRole user.Role) []MenuItem {
+	if forRole == user.GuestRole || m.perms == nil || !m.perms.ModeratesAny() {
+		return []MenuItem{}
+	}
+
+	return []MenuItem{
+		{
+			Label: m.T("mo_d_eration"),
+			SubItems: []MenuItem{
+				{
+					Label: m.T(route.For("Moderation").AsTitle()),
+					Title: m.T(route.For("Moderation").AsTitle()),
+					Href:  route.For("Moderation").AsURL(),
+				},
+				{
+					Label: m.T(route.For("ModerationLog").AsTitle()),
+					Title: m.T(route.For("ModerationLog").AsTitle()),
+					Href:  route.For("ModerationLog").AsURL(),
+				},
+			},
+		},
+	}
+}
+
 func (m *Menu) AdminMenu(forRole user.Role) []MenuItem {
 	if forRole == user.AdminRole {
 		return []MenuItem{
@@ -355,11 +380,6 @@ func (m *Menu) AdminMenu(forRole user.Role) []MenuItem {
 					},
 					{
 						IsSeparator: true,
-					},
-					{
-						Label: m.T(route.For("AdminReports").AsTitle()),
-						Title: m.T(route.For("AdminReports").AsTitle()),
-						Href:  route.For("AdminReports").AsURL(),
 					},
 					{
 						Label: m.T(route.For("AdminLogs").AsTitle()),

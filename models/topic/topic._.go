@@ -37,4 +37,6 @@ type Topic struct {
 	SpammedAt   pgtype.Timestamp `json:"spammed_at"`
 	LockedAt    pgtype.Timestamp `json:"locked_at"`
 	DeletedAt   pgtype.Timestamp `json:"deleted_at"`
+	EditedAt    pgtype.Timestamp `json:"edited_at"`
+	Revision    int              `json:"revision"`
 }

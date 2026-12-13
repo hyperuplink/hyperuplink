@@ -23,4 +23,6 @@ type Reply struct {
 	ModeratedAt pgtype.Timestamp `json:"moderated_at"`
 	SpammedAt   pgtype.Timestamp `json:"spammed_at"`
 	DeletedAt   pgtype.Timestamp `json:"deleted_at"`
+	EditedAt    pgtype.Timestamp `json:"edited_at"`
+	Revision    int              `json:"revision"`
 }

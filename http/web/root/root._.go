@@ -9,7 +9,9 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/attachment"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/categories"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/docs"
+	"xn--gckvb8fzb.com/hyperuplink/http/web/root/moderation"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/newpost"
+	"xn--gckvb8fzb.com/hyperuplink/http/web/root/post"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/report"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/search"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/session"
@@ -62,6 +64,14 @@ func New(
 		searchRoute, err := search.New(r.Runtime, base)
 		r.Runtime.NilOrDie(err)
 		r.Routes = append(r.Routes, searchRoute)
+
+		postRoute, err := post.New(r.Runtime, base)
+		r.Runtime.NilOrDie(err)
+		r.Routes = append(r.Routes, postRoute)
+
+		moderationRoute, err := moderation.New(r.Runtime, base)
+		r.Runtime.NilOrDie(err)
+		r.Routes = append(r.Routes, moderationRoute)
 
 		reportRoute, err := report.New(r.Runtime, base)
 		r.Runtime.NilOrDie(err)

@@ -13,6 +13,17 @@ const (
 	TopicView           Kind = "topic_view"
 	AdminVisit          Kind = "admin_visit"
 	AdminSettingsUpdate Kind = "admin_settings_update"
+
+	ModerationEdit    Kind = "moderation_edit"
+	ModerationDelete  Kind = "moderation_delete"
+	ModerationRestore Kind = "moderation_restore"
+	ModerationSpam    Kind = "moderation_spam"
+	ModerationLock    Kind = "moderation_lock"
+	ModerationUnlock  Kind = "moderation_unlock"
+	ModerationPin     Kind = "moderation_pin"
+	ModerationUnpin   Kind = "moderation_unpin"
+	ModerationMove    Kind = "moderation_move"
+	ModerationDismiss Kind = "moderation_dismiss"
 )
 
 type Subject string
@@ -40,11 +51,26 @@ func (k Kind) Policy() Policy {
 	}
 }
 
-func AdminKinds() []string {
+func ModerationKinds() []string {
 	return []string{
+		string(ModerationEdit),
+		string(ModerationDelete),
+		string(ModerationRestore),
+		string(ModerationSpam),
+		string(ModerationLock),
+		string(ModerationUnlock),
+		string(ModerationPin),
+		string(ModerationUnpin),
+		string(ModerationMove),
+		string(ModerationDismiss),
+	}
+}
+
+func AdminKinds() []string {
+	return append([]string{
 		string(AdminVisit),
 		string(AdminSettingsUpdate),
-	}
+	}, ModerationKinds()...)
 }
 
 func (k Kind) Coalesces() bool {
@@ -57,9 +83,13 @@ func (k Kind) Coalesces() bool {
 }
 
 type Context struct {
-	Path    string   `json:"path,omitempty"`
-	Setting string   `json:"setting,omitempty"`
-	Changed []string `json:"changed,omitempty"`
+	Path       string   `json:"path,omitempty"`
+	Setting    string   `json:"setting,omitempty"`
+	Changed    []string `json:"changed,omitempty"`
+	Reason     string   `json:"reason,omitempty"`
+	CategoryID string   `json:"category_id,omitempty"`
+	AuthorID   string   `json:"author_id,omitempty"`
+	ForumID    string   `json:"forum_id,omitempty"`
 }
 
 type Key struct {
@@ -137,5 +167,26 @@ func NewAdminSettingsUpdate(
 		Subject: Setting,
 		Context: ctx,
 		Count:   1,
+	}, nil
+}
+
+func NewModeration(
+	kind Kind,
+	actorID uuid.UUID,
+	subject Subject,
+	subjectID uuid.UUID,
+	context Context,
+) (rec Record, err error) {
+	var ctx []byte
+	if ctx, err = json.Marshal(context); err != nil {
+		return rec, err
+	}
+
+	return Record{
+		Key:       Key{Kind: kind, ActorID: actorID},
+		Subject:   subject,
+		SubjectID: uuid.NullUUID{UUID: subjectID, Valid: true},
+		Context:   ctx,
+		Count:     1,
 	}, nil
 }

@@ -1,0 +1,32 @@
+{{ $post := .Data.Get "post" }}
+{{ $canModerate := .Data.Get "can_moderate" }}
+<div class="margin window active">
+  <div class="title-bar">
+    <div class="title-bar-text">{{$.Site.Title}}</div>
+  </div>
+  <div class="window-body {{$.Site.GetRoute.AsID}}">
+    <form method="post"
+          action="{{$.Site.GetFormAction}}"
+          class="flex-column gap padding">
+      <input type="hidden" name="_csrf" value="{{$.Site.GetCSRFToken}}">
+      <input type="hidden" name="target" value="{{$post.Target}}">
+      <input type="hidden" name="id" value="{{$post.ShortID}}">
+      {{ if $post.IsTopic }}
+      <p>{{$._.T "post_delete_topic_intro"}}</p>
+      {{ else }}
+      <p>{{$._.T "post_delete_reply_intro"}}</p>
+      {{ end }}
+      <blockquote class="lowered padding margin">{{$post.Text}}</blockquote>
+      {{ if $canModerate }}
+      <div class="field flex-column">
+        <label for="reason">{{$._.T "moderation_reason"}}:</label>
+        <input type="text" id="reason" name="reason" class="input" maxlength="256">
+      </div>
+      {{ end }}
+      <div class="actions flex-row justify-end gap">
+        <a class="button" href="{{$.Site.GetRelRoot}}{{$post.Path}}">{{$._.T "cancel"}}</a>
+        <button type="submit" class="button danger">{{$._.T "delete"}}</button>
+      </div>
+    </form>
+  </div>
+</div>

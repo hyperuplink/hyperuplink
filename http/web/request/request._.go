@@ -142,9 +142,7 @@ func New(
 			// database. This could be, because maybe the user got banned or deleted.
 			// In this case, we destroy the session.
 			req.r.GetRuntime().Warn("error", err)
-			if err = req.Session.Destroy(); err != nil {
-				req.r.GetRuntime().Error("error", err)
-			}
+			req.Session.Forget()
 		} else {
 			req.Session.SetCurrentUser(usr)
 			if usr.Language != "" {

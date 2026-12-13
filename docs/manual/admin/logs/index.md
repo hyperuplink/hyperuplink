@@ -6,10 +6,11 @@ the thing that broke.
 
 ![The logs page](logs.webp)
 
-Each row names the administrator, the action, the details and the time. Two
-actions are recorded today: _Updated settings_, which is written whenever an
-admin page saves, and _Visited page_, which is written whenever an admin page is
-opened.
+Each row names the administrator, the action, the details and the time. _Updated
+settings_ is written whenever an admin page saves, _Visited page_ whenever an
+admin page is opened, and every action of a moderator on someone else's post,
+with its reason in the details, the same entries that the [moderation log]({{
+manual "moderation" }}) shows the moderators.
 
 The details column names the fields that were changed rather than the values
 they were changed to. The log tells you that someone edited the SMTP password

@@ -114,3 +114,17 @@ func (repo *Repository) SelectionForTopicUUID(
 
 	return selection, true, nil
 }
+
+func (repo *Repository) OpenReportsFor(
+	ctx context.Context,
+	target postevent.PostEventTarget,
+	postID uuid.UUID,
+) (count int64, err error) {
+	return database.Value[int64](ctx, repo.db, `SELECT COUNT(*) FROM postevents
+		WHERE type = 'report' AND resolved_at IS NULL AND deleted_at IS NULL
+		AND target = $1
+		AND CASE WHEN $1 = 'topic' THEN topic_id = $2 ELSE reply_id = $2 END`,
+		target,
+		postID,
+	)
+}

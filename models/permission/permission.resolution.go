@@ -138,3 +138,15 @@ func (r *Resolution) AllowedReadSlugs() []string {
 	}
 	return slugs
 }
+
+func (r *Resolution) ModeratesAny() bool {
+	if r.IsAdmin || r.Default >= Moderate {
+		return true
+	}
+	for _, lvl := range r.levelByID {
+		if lvl >= Moderate {
+			return true
+		}
+	}
+	return false
+}

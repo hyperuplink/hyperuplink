@@ -97,6 +97,16 @@ func (s *Session) Reset() error {
 	return sess.Reset()
 }
 
+func (s *Session) Forget() {
+	sess := session.FromContext(s.c)
+	if sess == nil {
+		return
+	}
+
+	sess.Delete("user_id")
+	sess.Delete("auth_provider")
+}
+
 func (s *Session) Destroy() error {
 	sess := session.FromContext(s.c)
 	if sess == nil {

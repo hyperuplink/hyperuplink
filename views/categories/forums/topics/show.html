@@ -6,24 +6,28 @@
 {{ $canWrite := $.Perms.CanWriteSlug $topic.CategorySlug }}
 {{ $canModerate := $.Perms.CanModerateSlug $topic.CategorySlug }}
 {{ $topicURL := printf "_%s/%s/%s" $topic.CategorySlug $topic.ForumSlug $topic.Slug }}
+{{ $locked := $topic.LockedAt.Valid }}
 <div class="margin window active">
   <div class="title-bar">
     <div class="title-bar-text">{{$.Site.Title}}</div>
   </div>
   <div class="window-body {{$.Site.GetRoute.AsID}}">
+    {{ if $locked }}
+    <div class="info raised margin padding">{{$._.T "topic_locked_notice"}}</div>
+    {{ end }}
     <!-- POST -->
     {{ if eq $.Site.GetPager.ActivePage 1 }}
-    {{ template "views/layouts/partials/post" dict "Site" $.Site "Session" $.Session "_" $._ "UserProfile" $.UserProfile "post" $topic "canWrite" $canWrite "canModerate" $canModerate "target" "topic" "topicURL" $topicURL "poll" $poll }}
+    {{ template "views/layouts/partials/post" dict "Site" $.Site "Session" $.Session "_" $._ "UserProfile" $.UserProfile "post" $topic "canWrite" $canWrite "canModerate" $canModerate "target" "topic" "topicURL" $topicURL "poll" $poll "locked" $locked }}
     {{ end }}
     {{ range $idx_reply, $reply := $replies }}
     <!-- REPLY -->
-    {{ template "views/layouts/partials/post" dict "Site" $.Site "Session" $.Session "_" $._ "UserProfile" $.UserProfile "post" $reply "canWrite" $canWrite "canModerate" $canModerate "target" "reply" "topicURL" $topicURL }}
+    {{ template "views/layouts/partials/post" dict "Site" $.Site "Session" $.Session "_" $._ "UserProfile" $.UserProfile "post" $reply "canWrite" $canWrite "canModerate" $canModerate "target" "reply" "topicURL" $topicURL "locked" $locked }}
     {{ end }}
     {{ template "views/layouts/partials/pagination" dict "Site" .Site }}
   </div>
 </div>
 <!-- REPLY -->
-{{ if and $.Session.IsLoggedIn $canWrite }}
+{{ if and $.Session.IsLoggedIn $canWrite (or (not $locked) $canModerate) }}
 {{ $reply_to_id := "" }}
 {{ $reply_to_quote := "" }}
 {{ if $reply_to }}

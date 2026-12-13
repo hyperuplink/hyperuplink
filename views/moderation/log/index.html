@@ -1,0 +1,37 @@
+{{ $entries := .Data.Get "entries" }}
+<div class="margin window active">
+  <div class="title-bar">
+    <div class="title-bar-text">{{$.Site.Title}}</div>
+  </div>
+  <div class="window-body {{$.Site.GetRoute.AsID}}">
+    {{ if $entries }}
+    <div class="list">
+      <table class="detailed">
+        <thead>
+          <tr>
+            <th scope="col">{{$._.T "moderation_col_moderator"}}</th>
+            <th scope="col">{{$._.T "logs_col_action"}}</th>
+            <th scope="col">{{$._.T "moderation_col_post"}}</th>
+            <th scope="col">{{$._.T "moderation_reason"}}</th>
+            <th class="align-right" scope="col">{{$._.T "logs_col_date"}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ range $entry := $entries }}
+          <tr>
+            <td>{{$entry.ActorUsername}}</td>
+            <td>{{$._.T $entry.ActionKey}}</td>
+            <td>{{ if $entry.SubjectID.Valid }}<a href="{{$.Site.GetRelRoot}}post/moderate?target={{$entry.Subject}}&id={{$entry.SubjectID.UUID}}">{{$._.T (printf "moderation_subject_%s" $entry.Subject)}}</a>{{ end }}</td>
+            <td>{{$entry.Details}}</td>
+            <td class="align-right">{{$.Site.DateTime $entry.CreatedAt}}</td>
+          </tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
+    {{ template "views/layouts/partials/pagination" dict "Site" .Site }}
+    {{ else }}
+    <div class="margin">{{$._.T "no_rows"}}</div>
+    {{ end }}
+  </div>
+</div>

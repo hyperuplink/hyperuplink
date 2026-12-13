@@ -13,6 +13,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/services/repositories/permission"
 	"xn--gckvb8fzb.com/hyperuplink/services/repositories/postevent"
 	"xn--gckvb8fzb.com/hyperuplink/services/repositories/reply"
+	"xn--gckvb8fzb.com/hyperuplink/services/repositories/revision"
 	"xn--gckvb8fzb.com/hyperuplink/services/repositories/search"
 	"xn--gckvb8fzb.com/hyperuplink/services/repositories/setting"
 	"xn--gckvb8fzb.com/hyperuplink/services/repositories/topic"
@@ -32,6 +33,7 @@ type Repositories struct {
 	APIKey     *apikey.Repository
 	Permission *permission.Repository
 	PostEvent  *postevent.Repository
+	Revision   *revision.Repository
 	Activity   *activity.Repository
 	Search     *search.Repository
 }
@@ -111,6 +113,12 @@ func New(
 	}
 	repos.PostEvent = posteventRepo
 
+	var revisionRepo *revision.Repository
+	if revisionRepo, err = revision.New(repos.db); err != nil {
+		return nil, err
+	}
+	repos.Revision = revisionRepo
+
 	var activityRepo *activity.Repository
 	if activityRepo, err = activity.New(repos.db); err != nil {
 		return nil, err
@@ -167,6 +175,9 @@ func (repos *Repositories) Startup() (err error) {
 		return err
 	}
 
+	if err = repos.Revision.Startup(); err != nil {
+		return err
+	}
 	if err = repos.PostEvent.Startup(); err != nil {
 		return err
 	}
@@ -191,6 +202,9 @@ func (repos *Repositories) Shutdown() (err error) {
 		return err
 	}
 
+	if err = repos.Revision.Shutdown(); err != nil {
+		return err
+	}
 	if err = repos.PostEvent.Shutdown(); err != nil {
 		return err
 	}

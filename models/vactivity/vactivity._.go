@@ -33,12 +33,19 @@ func (m VActivity) ActionKey() string {
 	case activity.AdminSettingsUpdate:
 		return "logs_action_settings_update"
 	default:
+		if strings.HasPrefix(string(m.Kind), "moderation_") {
+			return "logs_action_" + string(m.Kind)
+		}
 		return ""
 	}
 }
 
 func (m VActivity) Details() string {
 	ctx := m.Ctx()
+
+	if strings.HasPrefix(string(m.Kind), "moderation_") {
+		return ctx.Reason
+	}
 
 	if ctx.Setting == "" {
 		return ctx.Path

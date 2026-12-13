@@ -233,9 +233,19 @@ var manualShots = []shot{
 		As:   "sysop",
 	},
 	{
-		File: "admin/reports/reports.webp",
-		URL:  "/admin/reports",
+		File: "moderation/queue.webp",
+		URL:  "/moderation",
 		As:   "sysop",
+	},
+	{
+		File: "moderation/moderate.webp",
+		URL:  "/post/moderate?target=topic&id=attach01",
+		As:   "sysop",
+	},
+	{
+		File: "post/edit.webp",
+		URL:  "/post/edit?target=topic&id=hello001",
+		As:   "vera",
 	},
 	{
 		File: "admin/auth/auth.webp",

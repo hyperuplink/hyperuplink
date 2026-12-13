@@ -1,9 +1,20 @@
+{{ $reports := .Data.Get "reports" }}
+{{ $resolved := .Data.Get "resolved" }}
 <div class="margin window active">
   <div class="title-bar">
     <div class="title-bar-text">{{$.Site.Title}}</div>
   </div>
   <div class="window-body {{$.Site.GetRoute.AsID}}">
-    {{ $reports := .Data.Get "reports" }}
+    <div class="flex-row gap padding">
+      {{ if $resolved }}
+      <a class="button" href="{{$.Site.HrefTo "moderation"}}">{{$._.T "moderation_open"}}</a>
+      <span class="button active">{{$._.T "moderation_resolved"}}</span>
+      {{ else }}
+      <span class="button active">{{$._.T "moderation_open"}}</span>
+      <a class="button" href="{{$.Site.HrefTo "moderation"}}?resolved=1">{{$._.T "moderation_resolved"}}</a>
+      {{ end }}
+      <a class="button" href="{{$.Site.HrefTo "moderation/log"}}">{{$._.T "root_moderation_log_title"}}</a>
+    </div>
     {{ if $reports }}
     <div class="list">
       <table class="detailed">
@@ -14,28 +25,26 @@
             <th scope="col">{{$._.T "reports_col_reason"}}</th>
             <th scope="col">{{$._.T "reports_col_reporter"}}</th>
             <th class="align-right" scope="col">{{$._.T "reports_col_date"}}</th>
+            {{ if $resolved }}<th scope="col">{{$._.T "moderation_col_resolution"}}</th>{{ end }}
           </tr>
         </thead>
         <tbody>
           {{ range $report := $reports }}
-          {{ $targetPath := $report.TargetPath }}
           <tr>
             <td>
-              {{ if $targetPath }}
-              <a href="{{$.Site.GetRelRoot}}{{$targetPath}}">{{$report.TargetSnippet}}</a>
-              {{ else }}
-              {{$report.TargetSnippet}}
-              {{ end }}
+              <a href="{{$.Site.GetRelRoot}}post/moderate?target={{$report.Target}}&id={{$report.TargetShortID}}">{{$report.TargetSnippet}}</a>
             </td>
             <td>{{$report.TargetAuthorUsername}}</td>
             <td>{{$._.T $report.ReportTypeKey}}</td>
             <td>{{$report.AuthorUsername}}</td>
             <td class="align-right">{{$.Site.Date $report.CreatedAt}}</td>
+            {{ if $resolved }}<td>{{$._.T (printf "moderation_resolution_%s" $report.Resolution)}}</td>{{ end }}
           </tr>
           {{ end }}
         </tbody>
       </table>
     </div>
+    {{ template "views/layouts/partials/pagination" dict "Site" .Site }}
     {{ else }}
     <div class="margin">{{$._.T "no_rows"}}</div>
     {{ end }}

@@ -39,7 +39,21 @@ type PostEvent struct {
 	CreatedAt pgtype.Timestamp `json:"created_at"`
 	UpdatedAt pgtype.Timestamp `json:"updated_at"`
 	DeletedAt pgtype.Timestamp `json:"deleted_at"`
+
+	ResolvedAt pgtype.Timestamp `json:"resolved_at"`
+	ResolvedBy uuid.NullUUID    `json:"resolved_by"`
+	Resolution Resolution       `json:"resolution"`
 }
+
+type Resolution string
+
+const (
+	Dismissed Resolution = "dismissed"
+	Spammed   Resolution = "spammed"
+	Deleted   Resolution = "deleted"
+	Restored  Resolution = "restored"
+	Banned    Resolution = "banned"
+)
 
 func (m PostEvent) ReportTypeKey() string {
 	switch ReportType(m.Selection) {

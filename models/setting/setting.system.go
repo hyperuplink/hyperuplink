@@ -14,6 +14,7 @@ type System struct {
 	TopicsPerPage         int    `json:"topics_per_page"`
 	PostsPerPage          int    `json:"posts_per_page"`
 	AdminLogRetentionDays int    `json:"admin_log_retention_days"`
+	RevisionRetentionDays int    `json:"revision_retention_days"`
 	AllowAPIGuests        bool   `json:"allow_api_guests"`
 }
 

@@ -12,6 +12,7 @@ import (
 
 	"github.com/gofiber/fiber/v3"
 	redisstorage "github.com/gofiber/storage/redis/v3"
+	"xn--gckvb8fzb.com/glides/services/database"
 	webredis "xn--gckvb8fzb.com/hyperuplink/services/redisstorage"
 )
 
@@ -186,5 +187,26 @@ func TestWebRequestsOfAnyMethodWithoutACookieStoreNoSession(t *testing.T) {
 	}
 	if after := h.redisKeys(t); after != before {
 		t.Errorf("cookieless requests of other methods stored %d Redis keys", after-before)
+	}
+}
+
+func TestWebAVanishedUsersBrowserCanSignInAgain(t *testing.T) {
+	h, app := webTest(t)
+
+	h.signUp(t, "vanishing")
+	wc := newWebClient(t, app, "en")
+	wc.signIn("vanishing", testPassword)
+	if _, err := database.From(h.rt).Exec(h.ctx,
+		`UPDATE users SET banned_at = NOW() WHERE username = 'vanishing'`); err != nil {
+		t.Fatal(err)
+	}
+
+	res := wc.post("/session/signin", "/session/signin", url.Values{
+		"username": {"vera"},
+		"password": {testPassword},
+	})
+	res.Body.Close()
+	if res.StatusCode != http.StatusSeeOther {
+		t.Errorf("signing in from the browser of a banned account = %d, want the redirect of a sign-in", res.StatusCode)
 	}
 }

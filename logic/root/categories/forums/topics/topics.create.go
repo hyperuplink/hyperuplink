@@ -62,6 +62,9 @@ func CreateReply(
 	if !perms.CanWriteID(fum.CategoryID) {
 		return nil, errs.ErrForbidden
 	}
+	if top.LockedAt.Valid && !perms.CanModerateID(fum.CategoryID) {
+		return nil, errs.ErrTopicLocked
+	}
 
 	if in.ReplyID != "" {
 		var replyUUID uuid.UUID

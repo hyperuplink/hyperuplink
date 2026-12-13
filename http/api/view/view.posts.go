@@ -43,6 +43,8 @@ type Topic struct {
 	Text           string       `json:"text"`
 	HTML           string       `json:"html"`
 	CreatedAt      Time         `json:"created_at"`
+	EditedAt       Time         `json:"edited_at"`
+	Revision       int          `json:"revision"`
 	LastActivityAt Time         `json:"last_activity_at"`
 	Replies        int          `json:"replies"`
 	Views          int64        `json:"views"`
@@ -84,6 +86,8 @@ type Reply struct {
 	Text        string       `json:"text"`
 	HTML        string       `json:"html"`
 	CreatedAt   Time         `json:"created_at"`
+	EditedAt    Time         `json:"edited_at"`
+	Revision    int          `json:"revision"`
 	Author      Author       `json:"author"`
 	Attachments []Attachment `json:"attachments"`
 	URL         string       `json:"url"`
@@ -159,6 +163,8 @@ func (m *Mapper) Topic(top *vtopic.VTopic) Topic {
 		Text:           top.Text,
 		HTML:           top.HTML,
 		CreatedAt:      NewTime(top.CreatedAt),
+		EditedAt:       NewTime(top.EditedAt),
+		Revision:       top.Revision,
 		LastActivityAt: NewTime(top.LastActivityAt),
 		Replies:        top.Replies,
 		Views:          top.Views,
@@ -257,6 +263,8 @@ func (m *Mapper) Reply(
 		Text:      rep.Text,
 		HTML:      rep.HTML,
 		CreatedAt: NewTime(rep.CreatedAt),
+		EditedAt:  NewTime(rep.EditedAt),
+		Revision:  rep.Revision,
 		Author: m.Author(
 			rep.AuthorID,
 			rep.AuthorUsername,

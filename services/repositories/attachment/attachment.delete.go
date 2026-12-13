@@ -8,8 +8,12 @@ import (
 )
 
 const unreferenced = `
-	AND NOT EXISTS (SELECT 1 FROM topics t WHERE a.id = ANY(t.attachment_ids))
-	AND NOT EXISTS (SELECT 1 FROM replies r WHERE a.id = ANY(r.attachment_ids))`
+	AND NOT EXISTS (SELECT 1 FROM topics t WHERE a.id = ANY(t.attachment_ids)
+		AND (t.deleted_at IS NULL OR t.deleted_at > now() - interval '30 days'))
+	AND NOT EXISTS (SELECT 1 FROM replies r WHERE a.id = ANY(r.attachment_ids)
+		AND (r.deleted_at IS NULL OR r.deleted_at > now() - interval '30 days'))
+	AND NOT EXISTS (SELECT 1 FROM post_revisions pr WHERE a.id = ANY(pr.attachment_ids)
+		AND pr.created_at > now() - interval '30 days')`
 
 func (repo *Repository) OrphansOlderThanDay(ctx context.Context, limit int) (ids []uuid.UUID, err error) {
 	return database.Values[uuid.UUID](ctx, repo.db, `SELECT a.id FROM attachments a
