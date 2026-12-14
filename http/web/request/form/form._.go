@@ -107,9 +107,10 @@ func (f *Form) Input(
 			template.HTMLEscapeString(id), f.in.T(name))
 	}
 
-	fvalue := f.StringValueFor(name)
-	if fvalue != "" {
-		value = fvalue
+	if inputType != "password" {
+		if fvalue := f.StringValueFor(name); fvalue != "" {
+			value = fvalue
+		}
 	}
 
 	html = fmt.Sprintf(

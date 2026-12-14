@@ -7,10 +7,9 @@
 {{ else if and .Href .Post }}
 <form method="post" action="{{$site.HrefTo .Href}}" class="menu-post">
   <input type="hidden" name="_csrf" value="{{$site.GetCSRFToken}}">
-  <button type="submit" class="button" title="{{.Title}}" {{ if .Disabled }}disabled{{ end }}>
-    {{ if .IsCheckbox }}
-    {{.Checked}}
-    {{ end }}
+  <button type="submit" class="button" title="{{.Title}}" {{ if .Disabled }}disabled{{ end }}
+          {{ if .IsCheckbox }}role="checkbox" aria-checked="{{.Checked}}"{{ end }}>
+    {{ if and .IsCheckbox .Checked }}✓{{ end }}
     {{ safeHTML .Label }}
   </button>
 </form>
@@ -19,10 +18,9 @@
    {{ if not .Disabled }}
    href="{{$site.HrefTo .Href}}"
    {{ end }}
-   title="{{.Title}}">
-  {{ if .IsCheckbox }}
-  {{.Checked}}
-  {{ end }}
+   title="{{.Title}}"
+   {{ if .IsCheckbox }}role="checkbox" aria-checked="{{.Checked}}"{{ end }}>
+  {{ if and .IsCheckbox .Checked }}✓{{ end }}
   {{ safeHTML .Label }}
 </a>
 {{ end }}

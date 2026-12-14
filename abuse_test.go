@@ -295,3 +295,22 @@ func TestEverySignupWaitsTheMinimumTime(t *testing.T) {
 		t.Error("a second signup on the same mark went through without waiting")
 	}
 }
+
+func TestAFailedSignupDoesNotReturnThePassword(t *testing.T) {
+	_, app := webTest(t)
+
+	wc := newWebClient(t, app, "en")
+	page := readBody(t, wc.post("/session/signup", "/session/signup", url.Values{
+		"username": {"echoed"}, "email": {"echoed@example.org"},
+		"password": {"Password1"}, "password_repeat": {"Password1"},
+	}))
+	if !strings.Contains(page, "list of common passwords") {
+		t.Fatal("the signup wasn't rejected")
+	}
+	if strings.Contains(page, "Password1") {
+		t.Error("the rejected signup page contains the typed password")
+	}
+	if !strings.Contains(page, `value="echoed"`) {
+		t.Error("the rejected signup page lost the username")
+	}
+}
