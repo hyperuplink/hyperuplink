@@ -16,7 +16,7 @@ import (
 // @Tags			board
 // @Produce		json
 // @Param			sort		query		string	false	"active, new or replies"
-// @Param			page		query		integer	false	"The page, counting from one"
+// @Param			page		query		integer	false	"The page, counting from one, at most 1000000"
 // @Param			per_page	query		integer	false	"Topics per page, at most 100"
 // @Success		200			{object}	object{topics=[]view.Topic,pagination=view.Pagination}
 // @Failure		401			{object}	problem.Problem

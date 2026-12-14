@@ -68,6 +68,9 @@ var (
 	ErrPictureTooLarge error = newPublic(
 		"picture_too_large",
 	)
+	ErrPictureUnreadable error = newPublic(
+		"picture_unreadable",
+	)
 	ErrPictureFormatNotAllowed error = newPublic(
 		"picture_format_not_allowed",
 	)

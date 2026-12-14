@@ -2,6 +2,7 @@ package api
 
 import (
 	"fmt"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -113,7 +114,9 @@ func (srv *API) App() *fiber.App {
 
 func (srv *API) loadMiddlewares() (err error) {
 	srv.app.Use(slogfiber.NewWithConfig(srv.rt.Logger(), slogfiber.Config{
-		DefaultLevel:       srv.rt.GetLogLevel(),
+		DefaultLevel:       slog.LevelInfo,
+		ClientErrorLevel:   slog.LevelWarn,
+		ServerErrorLevel:   slog.LevelError,
 		WithRequestID:      true,
 		WithRequestBody:    false,
 		WithRequestHeader:  true,

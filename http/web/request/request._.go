@@ -2,9 +2,11 @@ package request
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/url"
 	"reflect"
+	"strconv"
 	"strings"
 	"time"
 
@@ -297,6 +299,24 @@ func (req *Request) Respond() error {
 	return req.RespondWithView(req.layouts, req.view)
 }
 
+func (req *Request) Page() int {
+	p, err := strconv.Atoi(req.c.Query("page", "1"))
+	if err != nil || p < 1 {
+		return 1
+	}
+	return min(p, gh.MaxPage)
+}
+
+func ErrorStatus(err error) int {
+	switch {
+	case errors.Is(err, errs.ErrUnavailable):
+		return fiber.StatusServiceUnavailable
+	case errs.Public(err) == errs.ErrInternal:
+		return fiber.StatusInternalServerError
+	}
+	return 0
+}
+
 func (req *Request) RespondWithViewOnError(
 	layouts []string,
 	view string,
@@ -307,6 +327,9 @@ func (req *Request) RespondWithViewOnError(
 	}
 
 	req.Flash.SetError(err)
+	if status := ErrorStatus(err); status != 0 {
+		req.c.Status(status)
+	}
 	return true, req.RespondWithView(layouts, view)
 }
 

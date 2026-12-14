@@ -86,6 +86,7 @@ var mappings = []mapping{
 	{errs.ErrFaviconFormatNotAllowed, fiber.StatusUnprocessableEntity},
 	{errs.ErrPictureTooLarge, fiber.StatusUnprocessableEntity},
 	{errs.ErrPictureFormatNotAllowed, fiber.StatusUnprocessableEntity},
+	{errs.ErrPictureUnreadable, fiber.StatusUnprocessableEntity},
 	{errs.ErrAttachmentTooLarge, fiber.StatusUnprocessableEntity},
 	{errs.ErrAttachmentFormatNotAllowed, fiber.StatusUnprocessableEntity},
 	{errs.ErrAttachmentHookFailed, fiber.StatusUnprocessableEntity},

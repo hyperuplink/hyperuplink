@@ -1,8 +1,6 @@
 package logs
 
 import (
-	"strconv"
-
 	"github.com/gofiber/fiber/v3"
 	"xn--gckvb8fzb.com/glides/http/route"
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
@@ -29,10 +27,7 @@ func (r *Route) Index(c fiber.Ctx) (err error) {
 	var activePage int
 	var perPage int = req.System.GetTopicsPerPage()
 
-	activePage, err = strconv.Atoi(c.Query("page", "1"))
-	if ret, rerr := req.RespondOnError(err); ret == true {
-		return rerr
-	}
+	activePage = req.Page()
 
 	var logs []vactivity.VActivity
 	var total int64

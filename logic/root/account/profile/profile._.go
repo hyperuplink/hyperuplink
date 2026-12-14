@@ -2,10 +2,12 @@ package profile
 
 import (
 	"context"
+	"errors"
 	"io"
 	"mime/multipart"
 	"os"
 	"xn--gckvb8fzb.com/glides/services/storage"
+	"xn--gckvb8fzb.com/hyperuplink/services/magick"
 
 	"github.com/gabriel-vasile/mimetype"
 	"github.com/lithammer/shortuuid/v4"
@@ -94,6 +96,10 @@ func StorePicture(
 		mtype.String(),
 		profiles.PictureFormat,
 	)
+	if errors.Is(err, magick.ErrInputRejected) {
+		rt.Warn("magick", "the picture could not be converted", "error", err)
+		return errs.ErrPictureUnreadable
+	}
 	if err != nil {
 		return err
 	}

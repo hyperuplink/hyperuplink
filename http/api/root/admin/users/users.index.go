@@ -12,7 +12,7 @@ import (
 // @Description	Every user including the banned and the deleted ones, newest first.
 // @Tags			admin
 // @Produce		json
-// @Param			page		query		integer	false	"The page, counting from one"
+// @Param			page		query		integer	false	"The page, counting from one, at most 1000000"
 // @Param			per_page	query		integer	false	"Users per page, at most 100"
 // @Success		200			{object}	object{users=[]view.AdminUser,pagination=view.Pagination}
 // @Failure		401			{object}	problem.Problem

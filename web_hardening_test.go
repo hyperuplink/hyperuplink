@@ -90,3 +90,28 @@ func TestViewsGetNoEnvironmentFunctions(t *testing.T) {
 		t.Error("the board's own functions are missing")
 	}
 }
+
+func TestBadPageNumbersFallBackToTheFirstPage(t *testing.T) {
+	h, app := webTest(t)
+	b := h.modBoard(t, "pages")
+
+	wc := newWebClient(t, app, "en")
+	wc.signIn("admin", testPassword)
+	for _, path := range []string{
+		"/search?q=board&page=abc",
+		"/search?q=board&page=99999999999999999999",
+		"/search?q=board&page=9223372036854775807",
+		"/_mod-pages/modforum-pages?page=9223372036854775807",
+		"/_mod-pages/modforum-pages/" + b.topic.Slug + "?page=9223372036854775807",
+		"/admin/logs?page=9223372036854775807",
+		"/moderation?page=9223372036854775807",
+		"/_mod-pages/modforum-pages?page=abc",
+		"/_mod-pages/modforum-pages/" + b.topic.Slug + "?page=abc",
+		"/admin/logs?page=abc",
+		"/moderation?page=abc",
+	} {
+		if status, _ := wc.get(path); status != 200 {
+			t.Errorf("%s = %d, want 200", path, status)
+		}
+	}
+}

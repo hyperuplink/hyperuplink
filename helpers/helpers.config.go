@@ -19,6 +19,7 @@ const (
 	WebDefaultRateLimitSearch  int = 30
 	WebDefaultRateLimitSignup  int = 10
 	WebDefaultSignupMinSeconds int = 3
+	MaxPage                    int = 1_000_000
 )
 
 type APIConfig struct {

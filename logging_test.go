@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bufio"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -9,19 +11,23 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/gofiber/fiber/v3"
+	"xn--gckvb8fzb.com/glides/runtime"
+	"xn--gckvb8fzb.com/glides/services/database"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
+	"xn--gckvb8fzb.com/hyperuplink/http/api"
 	"xn--gckvb8fzb.com/hyperuplink/http/web"
 )
 
-func TestDebugLogsHoldNoPassword(t *testing.T) {
-	h := apiTest(t)
+func loggedRuntime(t *testing.T, h *apiHarness, level string) (*runtime.Runtime, string) {
+	t.Helper()
 
 	raw, err := os.ReadFile(filepath.Join(h.dir, "hyperuplink.toml"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfgPath := filepath.Join(t.TempDir(), "debug.toml")
-	if err = os.WriteFile(cfgPath, []byte(strings.Replace(string(raw), `Level = "error"`, `Level = "debug"`, 1)), 0o600); err != nil {
+	cfgPath := filepath.Join(t.TempDir(), level+".toml")
+	if err = os.WriteFile(cfgPath, []byte(strings.Replace(string(raw), `Level = "error"`, `Level = "`+level+`"`, 1)), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -48,6 +54,13 @@ func TestDebugLogsHoldNoPassword(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	return rt, logPath
+}
+
+func loggedWebApp(t *testing.T, h *apiHarness, level string) (*fiber.App, string) {
+	t.Helper()
+
+	rt, logPath := loggedRuntime(t, h, level)
 	webcfg, err := gh.WebConfigFrom(rt.Config())
 	if err != nil {
 		t.Fatal(err)
@@ -59,7 +72,32 @@ func TestDebugLogsHoldNoPassword(t *testing.T) {
 	if err = srv.Startup(); err != nil {
 		t.Fatal(err)
 	}
-	wc := newWebClient(t, srv.App(), "en")
+	return srv.App(), logPath
+}
+
+func loggedAPIApp(t *testing.T, h *apiHarness, level string) (*fiber.App, string) {
+	t.Helper()
+
+	rt, logPath := loggedRuntime(t, h, level)
+	apicfg, err := gh.APIConfigFrom(rt.Config())
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv, err := api.New(rt, apicfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = srv.Startup(); err != nil {
+		t.Fatal(err)
+	}
+	return srv.App(), logPath
+}
+
+func TestDebugLogsHoldNoPassword(t *testing.T) {
+	h := apiTest(t)
+
+	app, logPath := loggedWebApp(t, h, "debug")
+	wc := newWebClient(t, app, "en")
 
 	const secret = "a-very-distinct-hunter2-passphrase"
 	res := wc.post("/session/signup", "/session/signup", url.Values{
@@ -78,7 +116,8 @@ func TestDebugLogsHoldNoPassword(t *testing.T) {
 		httptest.NewRequest(http.MethodGet, "/", nil),
 	} {
 		req.Header.Set("Referer", "https://board.example/session/confirm?token="+confirmToken)
-		if res, err = srv.App().Test(req); err != nil {
+		res, err := app.Test(req)
+		if err != nil {
 			t.Fatal(err)
 		}
 		res.Body.Close()
@@ -101,5 +140,98 @@ func TestDebugLogsHoldNoPassword(t *testing.T) {
 	}
 	if !strings.Contains(string(logged), "token=[redacted]") {
 		t.Errorf("the log has no redacted request line")
+	}
+}
+
+func requestLevels(t *testing.T, logPath string) map[string]string {
+	t.Helper()
+
+	file, err := os.Open(logPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+
+	levels := map[string]string{}
+	scanner := bufio.NewScanner(file)
+	scanner.Buffer(make([]byte, 1<<20), 1<<20)
+	for scanner.Scan() {
+		var line struct {
+			Level   string `json:"level"`
+			Request struct {
+				Path string `json:"path"`
+			} `json:"request"`
+		}
+		if json.Unmarshal(scanner.Bytes(), &line) == nil && line.Request.Path != "" {
+			levels[line.Request.Path] = line.Level
+		}
+	}
+	return levels
+}
+
+func TestRequestLogLevelsFollowTheStatus(t *testing.T) {
+	h := apiTest(t)
+
+	for _, server := range []struct {
+		name  string
+		build func(*testing.T, *apiHarness, string) (*fiber.App, string)
+		ok    string
+		fails string
+	}{
+		{"web", loggedWebApp, "/", "/no-such-page"},
+		{"api", loggedAPIApp, "/api/v1", "/api/v1/account"},
+	} {
+		for level, want := range map[string]map[string]string{
+			"info": {server.ok: "INFO", server.fails: "WARN"},
+			"warn": {server.ok: "", server.fails: "WARN"},
+		} {
+			app, logPath := server.build(t, h, level)
+			for _, path := range []string{server.ok, server.fails} {
+				res, err := app.Test(httptest.NewRequest(http.MethodGet, path, nil))
+				if err != nil {
+					t.Fatal(err)
+				}
+				res.Body.Close()
+			}
+
+			got := requestLevels(t, logPath)
+			for path, wantLevel := range want {
+				if got[path] != wantLevel {
+					t.Errorf("%s at level %s: %s is logged at %q, want %q", server.name, level, path, got[path], wantLevel)
+				}
+			}
+		}
+	}
+}
+
+func TestWebPagesWithAnInternalErrorAnswer5xx(t *testing.T) {
+	h := apiTest(t)
+
+	rt, logPath := loggedRuntime(t, h, "warn")
+	webcfg, err := gh.WebConfigFrom(rt.Config())
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv, err := web.New(rt, webcfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = srv.Startup(); err != nil {
+		t.Fatal(err)
+	}
+	if err = database.From(rt).Shutdown(); err != nil {
+		t.Fatal(err)
+	}
+
+	res, err := srv.App().Test(httptest.NewRequest(http.MethodGet, "/", nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	res.Body.Close()
+	if res.StatusCode != http.StatusServiceUnavailable {
+		t.Errorf("the index without a database = %d, want 503", res.StatusCode)
+	}
+	if level := requestLevels(t, logPath)["/"]; level != "ERROR" {
+		t.Errorf("the request line is at %q, want ERROR", level)
 	}
 }

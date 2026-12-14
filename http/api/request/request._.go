@@ -191,6 +191,8 @@ func (req *Request) Page(defaultPerPage int) (page int, perPage int, mustReturn 
 			fields["page"] = []string{"number"}
 		} else if page < 1 {
 			fields["page"] = []string{"min"}
+		} else if page > gh.MaxPage {
+			fields["page"] = []string{"max"}
 		}
 	}
 

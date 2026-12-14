@@ -1,7 +1,6 @@
 package search
 
 import (
-	"strconv"
 	"strings"
 
 	"github.com/gofiber/fiber/v3"
@@ -28,11 +27,7 @@ func (r *Route) Index(c fiber.Ctx) (err error) {
 
 	present := func(key string) bool { return c.Query(key) != "" }
 
-	var activePage int
-	activePage, err = strconv.Atoi(c.Query("page", "1"))
-	if ret, rerr := req.RespondOnError(err); ret == true {
-		return rerr
-	}
+	activePage := req.Page()
 
 	var resultsPerPage int = req.System.GetTopicsPerPage()
 	var postsPerPage int = req.System.GetPostsPerPage()

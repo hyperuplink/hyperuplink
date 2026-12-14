@@ -23,7 +23,7 @@ func (r *Route) Index(c fiber.Ctx) (err error) {
 	}
 
 	resolved := c.Query("resolved") == "1"
-	active := page(c)
+	active := req.Page()
 	queue, err := logicmoderation.Index(req.Context(), r.Runtime, req.Perms(), resolved, active)
 	if ret, rerr := req.RedirectToRootOnError(err); ret {
 		return rerr

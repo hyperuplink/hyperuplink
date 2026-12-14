@@ -2,7 +2,6 @@ package topics
 
 import (
 	"errors"
-	"strconv"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/google/uuid"
@@ -28,11 +27,7 @@ func (r *Route) Show(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
-	var activePage int
-	activePage, err = strconv.Atoi(c.Query("page", "1"))
-	if ret, rerr := req.RespondOnError(err); ret == true {
-		return rerr
-	}
+	activePage := req.Page()
 
 	viewerID := uuid.NullUUID{}
 	viewerID.UUID, viewerID.Valid = req.Session.GetUserUUID()

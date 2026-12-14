@@ -3,6 +3,7 @@ package magick
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -18,7 +19,10 @@ const (
 	ConvertWait    = 5 * time.Second
 )
 
-var ErrCoderUnsupported = errors.New("err_magick_coder_unsupported")
+var (
+	ErrCoderUnsupported = errors.New("err_magick_coder_unsupported")
+	ErrInputRejected    = errors.New("err_magick_input_rejected")
+)
 
 var coders = map[string]string{
 	"image/gif":  "gif",
@@ -141,6 +145,13 @@ func (im *Magick) Convert(
 	}
 	cmd.WaitDelay = time.Second
 	if err = cmd.Run(); err != nil {
+		if ctx.Err() != nil {
+			return nil, "", fmt.Errorf("%w: %w", ctx.Err(), err)
+		}
+		var exitErr *exec.ExitError
+		if errors.As(err, &exitErr) {
+			return nil, "", fmt.Errorf("%w: %w", ErrInputRejected, err)
+		}
 		return nil, "", err
 	}
 

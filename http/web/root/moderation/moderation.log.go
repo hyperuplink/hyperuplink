@@ -22,7 +22,7 @@ func (r *Route) Log(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
-	active := page(c)
+	active := req.Page()
 	log, err := logicmoderation.Log(req.Context(), r.Runtime, req.Perms(), active)
 	if ret, rerr := req.RedirectToRootOnError(err); ret {
 		return rerr

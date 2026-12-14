@@ -1,8 +1,6 @@
 package moderation
 
 import (
-	"strconv"
-
 	"github.com/gofiber/fiber/v3"
 	"xn--gckvb8fzb.com/glides/http/route"
 	"xn--gckvb8fzb.com/glides/runtime"
@@ -29,12 +27,4 @@ func New(
 	}, r.Path+".")
 
 	return r, nil
-}
-
-func page(c fiber.Ctx) int {
-	p, err := strconv.Atoi(c.Query("page", "1"))
-	if err != nil || p < 1 {
-		return 1
-	}
-	return p
 }

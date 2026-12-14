@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"html/template"
 	"io/fs"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -97,7 +98,9 @@ func (srv *Web) App() *fiber.App {
 
 func (srv *Web) loadMiddlewares() (err error) {
 	srv.app.Use(slogfiber.NewWithConfig(srv.rt.Logger(), slogfiber.Config{
-		DefaultLevel:       srv.rt.GetLogLevel(),
+		DefaultLevel:       slog.LevelInfo,
+		ClientErrorLevel:   slog.LevelWarn,
+		ServerErrorLevel:   slog.LevelError,
 		WithRequestID:      true,
 		WithRequestBody:    false,
 		WithRequestHeader:  true,

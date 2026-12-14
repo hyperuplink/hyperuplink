@@ -304,6 +304,13 @@ func TestAPIForumTopicsSortAndPaginate(t *testing.T) {
 	if errs := object(t, body, "errors"); errs["per_page"] == nil || errs["page"] == nil {
 		t.Errorf("errors = %v", errs)
 	}
+	for _, page := range []string{"1000001", "9223372036854775807"} {
+		body = expectProblem(t, h.get(t, "/api/v1/forums/announcements/topics?page="+page, ""), 422, "validation")
+		if errs := object(t, body, "errors"); errs["page"] == nil {
+			t.Errorf("page %s: errors = %v", page, errs)
+		}
+	}
+	expectStatus(t, h.get(t, "/api/v1/forums/announcements/topics?page=1000000", ""), 200)
 
 	res = h.get(t, "/api/v1/forums/announcements/topics", h.keys["vera"])
 	expectStatus(t, res, 200)

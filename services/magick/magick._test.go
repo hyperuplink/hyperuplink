@@ -11,7 +11,10 @@ import (
 	"image/gif"
 	"image/png"
 	"io"
+	"os"
 	"os/exec"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -82,8 +85,8 @@ func TestConvertRejectsHugeDimensions(t *testing.T) {
 	src.Write(chunk("IEND", nil))
 
 	start := time.Now()
-	if _, _, err := im.ConvertProfilePicture(context.Background(), &src, "image/png", "png"); err == nil {
-		t.Error("a 65535x65535 PNG was converted")
+	if _, _, err := im.ConvertProfilePicture(context.Background(), &src, "image/png", "png"); !errors.Is(err, ErrInputRejected) {
+		t.Errorf("a 65535x65535 PNG = %v, want %v", err, ErrInputRejected)
 	}
 	if time.Since(start) > 10*time.Second {
 		t.Errorf("rejecting the huge PNG took %s", time.Since(start))
@@ -94,8 +97,8 @@ func TestConvertReadsOnlyTheSniffedCoder(t *testing.T) {
 	im := newTestMagick(t)
 
 	svg := `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>`
-	if _, _, err := im.ConvertProfilePicture(context.Background(), bytes.NewBufferString(svg), "image/png", "png"); err == nil {
-		t.Error("an SVG passed as a PNG was converted")
+	if _, _, err := im.ConvertProfilePicture(context.Background(), bytes.NewBufferString(svg), "image/png", "png"); !errors.Is(err, ErrInputRejected) {
+		t.Errorf("an SVG passed as a PNG = %v, want %v", err, ErrInputRejected)
 	}
 	if _, _, err := im.ConvertProfilePicture(context.Background(), io.LimitReader(nil, 0), "image/svg+xml", "png"); err != ErrCoderUnsupported {
 		t.Errorf("an SVG type = %v, want %v", err, ErrCoderUnsupported)
@@ -153,4 +156,35 @@ func TestConvertWaitsForAFreeSlot(t *testing.T) {
 		t.Fatalf("a conversion with a free slot = %v", err)
 	}
 	dest.Close()
+}
+
+func TestConvertRejectsADamagedPicture(t *testing.T) {
+	im := newTestMagick(t)
+
+	damaged := bytes.NewBufferString("\x89PNG\r\n\x1a\n" + strings.Repeat("not a png chunk ", 64))
+	if _, _, err := im.ConvertProfilePicture(context.Background(), damaged, "image/png", "png"); !errors.Is(err, ErrInputRejected) {
+		t.Errorf("a damaged PNG = %v, want %v", err, ErrInputRejected)
+	}
+
+	im.convertPath = filepath.Join(t.TempDir(), "no-convert-here")
+	if _, _, err := im.ConvertProfilePicture(context.Background(), damaged, "image/png", "png"); err == nil || errors.Is(err, ErrInputRejected) {
+		t.Errorf("a missing convert = %v, want an error that isn't %v", err, ErrInputRejected)
+	}
+}
+
+func TestAKilledConversionIsNotTheInputsFault(t *testing.T) {
+	im := newTestMagick(t)
+
+	slow := filepath.Join(t.TempDir(), "convert")
+	if err := os.WriteFile(slow, []byte("#!/bin/sh\nsleep 5\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	im.convertPath = slow
+
+	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	defer cancel()
+	_, _, err := im.ConvertProfilePicture(ctx, bytes.NewBufferString("\x89PNG\r\n\x1a\n"), "image/png", "png")
+	if err == nil || errors.Is(err, ErrInputRejected) || !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("a killed conversion = %v, want the deadline and not %v", err, ErrInputRejected)
+	}
 }

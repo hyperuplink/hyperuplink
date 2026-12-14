@@ -256,13 +256,19 @@ func (h *apiHarness) uploadPicture(t *testing.T, token string) apiResponse {
 		t.Fatal(err)
 	}
 
+	return h.uploadPictureData(t, token, encoded.Bytes())
+}
+
+func (h *apiHarness) uploadPictureData(t *testing.T, token string, data []byte) apiResponse {
+	t.Helper()
+
 	var buf bytes.Buffer
 	w := multipart.NewWriter(&buf)
 	part, err := w.CreateFormFile("picture", "me.png")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err = part.Write(encoded.Bytes()); err != nil {
+	if _, err = part.Write(data); err != nil {
 		t.Fatal(err)
 	}
 	if err = w.Close(); err != nil {
@@ -365,4 +371,17 @@ func TestAPIPictureUploadIsRejectedWhileDisabled(t *testing.T) {
 	raw, _ := io.ReadAll(res.Body)
 
 	expectProblem(t, apiResponse{Status: res.StatusCode, Header: res.Header, Body: raw}, 422, "err_pictures_disabled")
+}
+
+func TestAPIDamagedPictureIsRejectedAsUnreadable(t *testing.T) {
+	h := apiTest(t)
+
+	if _, err := exec.LookPath("convert"); err != nil {
+		t.Skip("ImageMagick's convert is not installed")
+	}
+	h.enablePictures(t, true)
+	t.Cleanup(func() { h.enablePictures(t, false) })
+
+	damaged := []byte("\x89PNG\r\n\x1a\n" + strings.Repeat("not a png chunk ", 64))
+	expectProblem(t, h.uploadPictureData(t, h.keys["vera"], damaged), 422, "picture_unreadable")
 }

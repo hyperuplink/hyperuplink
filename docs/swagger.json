@@ -2283,7 +2283,7 @@
                 "parameters": [
                     {
                         "type": "integer",
-                        "description": "The page, counting from one",
+                        "description": "The page, counting from one, at most 1000000",
                         "name": "page",
                         "in": "query"
                     },
@@ -2650,7 +2650,7 @@
                 "parameters": [
                     {
                         "type": "integer",
-                        "description": "The page, counting from one",
+                        "description": "The page, counting from one, at most 1000000",
                         "name": "page",
                         "in": "query"
                     },
@@ -3398,7 +3398,7 @@
                     },
                     {
                         "type": "integer",
-                        "description": "The page, counting from one",
+                        "description": "The page, counting from one, at most 1000000",
                         "name": "page",
                         "in": "query"
                     },
@@ -4075,7 +4075,7 @@
                     },
                     {
                         "type": "integer",
-                        "description": "The page, counting from one",
+                        "description": "The page, counting from one, at most 1000000",
                         "name": "page",
                         "in": "query"
                     },
@@ -4258,7 +4258,7 @@
                     },
                     {
                         "type": "integer",
-                        "description": "The page, counting from one",
+                        "description": "The page, counting from one, at most 1000000",
                         "name": "page",
                         "in": "query"
                     },
@@ -4927,7 +4927,7 @@
                     },
                     {
                         "type": "integer",
-                        "description": "The page, counting from one",
+                        "description": "The page, counting from one, at most 1000000",
                         "name": "page",
                         "in": "query"
                     },
