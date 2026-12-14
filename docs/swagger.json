@@ -76,6 +76,61 @@
                     }
                 ]
             },
+            "delete": {
+                "description": "Deletes the signed-in user's account after the current password,\nand the current code for an account with two-factor\nauthentication. The account is renamed to deleted- and the first\ntwelve hex digits of its id, loses its address, signature,\npicture, sessions and keys, and its username can't be registered\nagain. With delete_posts its topics and replies are deleted as\nwell, together with other members' replies in its topics.",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "account"
+                ],
+                "summary": "Delete the account",
+                "parameters": [
+                    {
+                        "description": "The current password and whether the posts go too",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/deletion.DestroyInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
             "patch": {
                 "description": "Changes the fields that are present: the language, one of de, en,\nes, fr, it and ro, the timezone, the signature, which is Markdown,\nand whether replies to the user's topics are announced by message.\nFields that are left out stay as they are.",
                 "consumes": [
@@ -5295,6 +5350,24 @@
                     "type": "string",
                     "maxLength": 32,
                     "minLength": 1
+                }
+            }
+        },
+        "deletion.DestroyInput": {
+            "type": "object",
+            "required": [
+                "current_password"
+            ],
+            "properties": {
+                "current_password": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "delete_posts": {
+                    "type": "boolean"
+                },
+                "otp_code": {
+                    "type": "string"
                 }
             }
         },

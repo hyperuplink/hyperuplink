@@ -210,8 +210,11 @@ func (repo *Repository) ConfirmedWithoutAddress(ctx context.Context) (usernames 
 func (repo *Repository) UsernameInUse(ctx context.Context, username string) (inUse bool, err error) {
 	return database.Value[bool](ctx, repo.db, `SELECT EXISTS (
 		SELECT 1 FROM users WHERE lower(username) = lower($1)
+	) OR EXISTS (
+		SELECT 1 FROM retired_usernames WHERE username_hash = $2
 	)`,
 		username,
+		user.HashUsername(username),
 	)
 }
 

@@ -6,6 +6,7 @@ import (
 	"xn--gckvb8fzb.com/glides/runtime"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/address"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/api"
+	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/deletion"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/password"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/profile"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/settings"
@@ -53,6 +54,10 @@ func New(
 		accountAPIRoute, err := api.New(r.Runtime, base)
 		r.Runtime.NilOrDie(err)
 		r.Routes = append(r.Routes, accountAPIRoute)
+
+		accountDeletionRoute, err := deletion.New(r.Runtime, base)
+		r.Runtime.NilOrDie(err)
+		r.Routes = append(r.Routes, accountDeletionRoute)
 	}, r.Path+".")
 
 	return r, nil

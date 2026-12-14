@@ -231,6 +231,14 @@ func (m *Menu) AccountMenu(forRole user.Role) []MenuItem {
 						Title: m.T(route.For("AccountAPI").AsTitle()),
 						Href:  route.For("AccountAPI").AsURL(),
 					},
+					{
+						IsSeparator: true,
+					},
+					{
+						Label: m.T(route.For("AccountDeletion").AsTitle()),
+						Title: m.T(route.For("AccountDeletion").AsTitle()),
+						Href:  route.For("AccountDeletion").AsURL(),
+					},
 				},
 			},
 			{

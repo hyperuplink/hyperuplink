@@ -167,6 +167,9 @@ var (
 	ErrRecoveryCodeWrong error = newPublic(
 		"err_recovery_code_wrong",
 	)
+	ErrDeletedWithAccount error = newPublic(
+		"err_deleted_with_account",
+	)
 	ErrOTPCodeWrong error = newPublic(
 		"err_otp_code_wrong",
 	)

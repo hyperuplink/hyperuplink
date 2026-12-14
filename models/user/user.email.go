@@ -5,8 +5,10 @@ import (
 	"crypto/subtle"
 	"encoding/base64"
 	"encoding/hex"
+	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 )
 
@@ -18,6 +20,14 @@ const (
 func HashToken(token string) string {
 	sum := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(sum[:])
+}
+
+func HashUsername(username string) string {
+	return HashToken(strings.ToLower(username))
+}
+
+func DeletedUsername(id uuid.UUID) string {
+	return "deleted-" + strings.ReplaceAll(id.String(), "-", "")[:12]
 }
 
 func (m *User) SetEmailConfirmationSentAt(t time.Time) {

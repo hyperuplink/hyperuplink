@@ -12,6 +12,7 @@ var Routes route.Table = route.Table{
 	"Account":                         {Hierarchy: []string{"root", "account"}},
 	"AccountAPI":                      {Hierarchy: []string{"root", "account", "api"}},
 	"AccountAddress":                  {Hierarchy: []string{"root", "account", "address"}},
+	"AccountDeletion":                 {Hierarchy: []string{"root", "account", "deletion"}},
 	"AccountPassword":                 {Hierarchy: []string{"root", "account", "password"}},
 	"AccountProfile":                  {Hierarchy: []string{"root", "account", "profile"}},
 	"AccountSettings":                 {Hierarchy: []string{"root", "account", "settings"}},

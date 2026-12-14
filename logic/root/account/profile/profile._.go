@@ -117,14 +117,33 @@ func StorePicture(
 	usr.ProfilePicture = pictureID
 
 	if previous != "" && previous != pictureID {
-		if derr := storage.From(rt).DeleteFile(
-			profiles.PictureStorageProviderID,
-			profiles.PictureStoragePath+"/"+previous+"."+profiles.PictureFormat,
-		); derr != nil {
-			rt.Warn("profile picture: previous file not deleted",
-				"user", usr.ID, "picture", previous, "error", derr)
-		}
+		deletePictureFile(rt, &profiles, usr, previous)
 	}
 
 	return nil
+}
+
+func DeletePicture(ctx context.Context, rt *runtime.Runtime, usr *user.User, picture string) {
+	if picture == "" {
+		return
+	}
+	settingProfiles, err := settingRepo.GetByID[setting.Profiles](ctx,
+		gh.Repositories(rt).Setting,
+		"profiles",
+	)
+	if err != nil {
+		rt.Warn("profile picture: file not deleted", "user", usr.ID, "picture", picture, "error", err)
+		return
+	}
+	deletePictureFile(rt, &settingProfiles.JSONValue, usr, picture)
+}
+
+func deletePictureFile(rt *runtime.Runtime, profiles *setting.Profiles, usr *user.User, picture string) {
+	if err := storage.From(rt).DeleteFile(
+		profiles.PictureStorageProviderID,
+		profiles.PictureStoragePath+"/"+picture+"."+profiles.PictureFormat,
+	); err != nil {
+		rt.Warn("profile picture: file not deleted",
+			"user", usr.ID, "picture", picture, "error", err)
+	}
 }

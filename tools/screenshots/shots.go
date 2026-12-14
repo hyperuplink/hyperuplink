@@ -168,6 +168,11 @@ var manualShots = []shot{
 		As:   "vera",
 	},
 	{
+		File: "account/deletion/deletion.webp",
+		URL:  "/account/deletion",
+		As:   "vera",
+	},
+	{
 		File: "account/api/api.webp",
 		URL:  "/account/api",
 		As:   "vera",

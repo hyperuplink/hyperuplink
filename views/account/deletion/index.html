@@ -1,0 +1,42 @@
+<div class="margin window active">
+  <div class="title-bar">
+    <div class="title-bar-text">{{$.Site.Title}}</div>
+  </div>
+  <div class="window-body {{$.Site.GetRoute.AsID}}">
+    {{ $user := .Data.Get "user" }}
+    <form method="post"
+          action="{{$.Site.GetFormAction}}"
+          class="">
+      <input type="hidden" name="_csrf" value="{{$.Site.GetCSRFToken}}">
+      <div class="flex-row flex-wrap gap margin">
+        <fieldset class="flex-column grow padding gap">
+          <legend>{{$._.T "account_deletion"}}</legend>
+          <div class="warn raised padding">{{$._.T "account_deletion_intro"}}</div>
+          <span class="checkbox-row">
+            <input type="radio" id="delete_posts_keep" name="delete_posts" value="false" checked>
+            <label for="delete_posts_keep">{{$._.T "account_deletion_keep_posts"}}</label>
+          </span>
+          <span class="checkbox-row">
+            <input type="radio" id="delete_posts_delete" name="delete_posts" value="true">
+            <label for="delete_posts_delete">{{$._.T "account_deletion_delete_posts"}}</label>
+          </span>
+          <div class="fieldrow flex-row flex-wrap gap">
+            <div class="field flex-column grow">
+              {{$.Form.Input "password" "current_password" "" true "autocomplete" "current-password"}}
+            </div>
+          </div>
+          {{ if $user.OTPEnabled }}
+          <div class="fieldrow flex-row flex-wrap gap">
+            <div class="field flex-column grow">
+              {{$.Form.Input "text" "otp_code" "" true "inputmode" "numeric" "autocomplete" "one-time-code" "maxlength" "6" "pattern" "[0-9]*"}}
+            </div>
+          </div>
+          {{ end }}
+        </fieldset>
+      </div>
+      <div class="actions margin flex-row justify-end gap">
+        <button type="submit" class="danger" title="{{$._.T "account_deletion_verb"}}">{{$._.T "account_deletion_verb"}}</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -40,6 +40,7 @@ func New(
 	r.Router.Route("/"+r.Path, func(base fiber.Router) {
 		base.Get("", r.Index).Name("index")
 		base.Patch("", r.Update).Name("update")
+		base.Delete("", r.Destroy).Name("destroy")
 
 		keysRoute, err := keys.New(r.Runtime, base)
 		r.Runtime.NilOrDie(err)

@@ -2,9 +2,11 @@ package post
 
 import (
 	"context"
+	"errors"
 
 	"github.com/google/uuid"
 	"xn--gckvb8fzb.com/glides/runtime"
+	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/models/activity"
@@ -24,6 +26,17 @@ func Restore(
 	}
 	if p.ParentDeleted {
 		return nil, errs.ErrParentDeleted
+	}
+	if p.DeletedAt.Valid {
+		author, aerr := gh.Repositories(rt).User.GetByUUID(ctx, p.AuthorID, common.QueryOptions{
+			WithBanned: true, WithDeleted: true, Limit: 1,
+		})
+		if aerr != nil && !errors.Is(aerr, errs.ErrNoRows) {
+			return nil, aerr
+		}
+		if aerr == nil && author.DeletedAt.Valid && author.DeletedAt.Time.Equal(p.DeletedAt.Time) {
+			return nil, errs.ErrDeletedWithAccount
+		}
 	}
 
 	if p.IsTopic() {

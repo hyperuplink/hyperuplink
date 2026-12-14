@@ -16,6 +16,8 @@ account page itself is a plain index of the same entries.
 - [API]({{ manual "account/api" }}) issues the keys that let scripts use the
   board on your behalf, and covers how a client signs in on its own and the
   reference at `/api/v1/docs/`.
+- [Delete account]({{ manual "account/deletion" }}) deletes the account, with or
+  without your posts.
 
 The _View_ menu belongs to your account as well, even though it has no page of
 its own. Its three toggles, _Banner_, _Footer_ and _Profile Pictures_, are
