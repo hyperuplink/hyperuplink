@@ -29,13 +29,14 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		return req.RedirectToRoute(myRoute)
 	}
 
-	userID, ok := req.Session.GetUserUUID()
-	if !ok {
-		return req.RedirectToRoot()
+	usr, err := req.GetUser()
+	if ret, rerr := req.RespondOnError(err); ret {
+		return rerr
 	}
+	userID := usr.ID
 
 	var secret string
-	_, secret, err = logicapi.Create(req.Context(), r.Runtime, userID, in)
+	_, secret, err = logicapi.Create(req.Context(), r.Runtime, usr, in)
 	if ret, rerr := req.RespondOnError(err); ret == true {
 		return rerr
 	}

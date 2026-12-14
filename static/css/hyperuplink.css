@@ -993,3 +993,7 @@ a.button {
   outline: 1px dotted;
 }
 
+.detailed td.key-hash {
+  white-space: normal;
+  word-break: break-all;
+}

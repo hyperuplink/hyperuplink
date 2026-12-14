@@ -138,10 +138,10 @@ func New(
 			},
 		)
 		if err != nil {
-			// We seemingly have a session but we can't find a user for it in our
-			// database. This could be, because maybe the user got banned or deleted.
-			// In this case, we destroy the session.
 			req.r.GetRuntime().Warn("error", err)
+		}
+
+		if err != nil || !req.Session.Current(usr) {
 			req.Session.Forget()
 		} else {
 			req.Session.SetCurrentUser(usr)

@@ -13,6 +13,11 @@ manual "admin/auth" }}): an email address, a _JID_ (an XMPP address), or either
 one, in which case the _Address is a JID_ checkbox tells the board how to read
 what you typed.
 
+Passwords need 8 to 64 characters, and the board rejects one that's on its list
+of about 65,000 common passwords, compared without regard to case, or that
+equals your username or the name of the board. `Password1` and `qwerty123` are
+turned down for that reason, and so is `vera2026` for a member named vera2026.
+
 Once the form is submitted the board sends a confirmation link to the address
 you gave it, and the account can't sign in until you open that link and press
 _Confirm_. The link works once and expires after 24 hours, and the message also
@@ -31,7 +36,10 @@ an open board needs delivery working before it opens sign-ups.
 ![The sign-in form](signin.webp)
 
 Sign-in takes the username and the password, and never the address. The address
-is only ever used for confirmation and for notifications.
+is only ever used for confirmation and for notifications. An account whose
+password is on the list of common passwords still signs in, however the board
+then shows a warning asking you to [change it]({{ manual "account/password" }}),
+since accounts created before the check could choose any password.
 
 Where the administrator configured OAuth providers, buttons for them appear
 underneath the form. Signing in through one of them requires the provider to
@@ -52,4 +60,5 @@ _Account_ → _Sign-Out_ ends the session in the browser you clicked it in, and
 where you signed in through an external provider it also closes the board's side
 of that provider's session. Other browsers you're signed in with are left alone,
 and a session you abandoned on a machine you no longer have stays open until it
-expires.
+expires, unless you change your password or switch two-factor authentication on
+or off, which signs out every browser except the one you did it in.

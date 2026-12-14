@@ -1,6 +1,9 @@
 package user
 
-import "time"
+import (
+	"strconv"
+	"time"
+)
 
 func (m *User) SetCreatedAt(t time.Time) {
 	m.CreatedAt.Time = t
@@ -25,4 +28,11 @@ func (m *User) SetBannedAt(t time.Time) {
 func (m *User) SetDeletedAt(t time.Time) {
 	m.DeletedAt.Time = t
 	m.DeletedAt.Valid = !t.IsZero()
+}
+
+func (m *User) CredentialsStamp() string {
+	if !m.CredentialsChangedAt.Valid {
+		return "0"
+	}
+	return strconv.FormatInt(m.CredentialsChangedAt.Time.UnixMicro(), 10)
 }

@@ -85,6 +85,8 @@ type Discovery struct {
 	Guests  bool              `json:"guests"`
 	BaseURL string            `json:"base_url"`
 	Links   map[string]string `json:"links"`
+
+	SessionKeyDays int `json:"session_key_days"`
 }
 
 type Mapper struct {

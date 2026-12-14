@@ -28,7 +28,7 @@ func (s *Session) GetID() string {
 	return sess.ID()
 }
 
-func (s *Session) Set(authProvider string, userId string) error {
+func (s *Session) Set(authProvider string, userId string, credentials string) error {
 	sess := session.FromContext(s.c)
 	if sess == nil {
 		return errs.ErrInternal
@@ -40,8 +40,29 @@ func (s *Session) Set(authProvider string, userId string) error {
 
 	sess.Set("auth_provider", authProvider)
 	sess.Set("user_id", userId)
+	sess.Set("credentials", credentials)
 
 	return nil
+}
+
+func (s *Session) GetCredentials() (string, bool) {
+	sess := session.FromContext(s.c)
+	if sess == nil {
+		return "", false
+	}
+	stamp, ok := sess.Get("credentials").(string)
+	return stamp, ok && stamp != ""
+}
+
+func (s *Session) Current(usr *user.User) bool {
+	stamp, ok := s.GetCredentials()
+	return ok && stamp == usr.CredentialsStamp()
+}
+
+func (s *Session) SetCredentials(credentials string) {
+	if sess := session.FromContext(s.c); sess != nil {
+		sess.Set("credentials", credentials)
+	}
 }
 
 func (s *Session) GetProvider() (string, bool) {
@@ -105,6 +126,7 @@ func (s *Session) Forget() {
 
 	sess.Delete("user_id")
 	sess.Delete("auth_provider")
+	sess.Delete("credentials")
 }
 
 func (s *Session) Destroy() error {

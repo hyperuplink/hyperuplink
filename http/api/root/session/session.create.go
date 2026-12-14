@@ -22,7 +22,10 @@ const keyNameLayout = "2006-01-02 15:04"
 // @Description	otp_code; without it the problem code is err_otp_required, so a
 // @Description	client can ask for the code in a second step. The key is named
 // @Description	after name, or after the time of the sign-in, and its secret is
-// @Description	returned once, in token. Accounts that signed up through an
+// @Description	returned once, in token. The key expires after the days in
+// @Description	session_key_days of the discovery document, and a sign-in revokes
+// @Description	the account's oldest sign-in keys beyond the five newest. Accounts
+// @Description	that signed up through an
 // @Description	OAuth provider have no password and obtain their keys on the
 // @Description	board instead.
 // @Tags			session
@@ -55,7 +58,7 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		name = "API " + time.Now().UTC().Format(keyNameLayout)
 	}
 
-	key, secret, err := logicapi.Create(req.Context(), r.Runtime, usr.ID, &logicapi.CreateInput{KeyName: name})
+	key, secret, err := logicapi.CreateSignIn(req.Context(), r.Runtime, usr, name)
 	if ret, rerr := req.RespondOnError(err); ret {
 		return rerr
 	}

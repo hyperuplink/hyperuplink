@@ -26,9 +26,20 @@ type APIKey struct {
 	CreatedAt  pgtype.Timestamp `json:"created_at"`
 	UpdatedAt  pgtype.Timestamp `json:"updated_at"`
 	DeletedAt  pgtype.Timestamp `json:"deleted_at"`
+	ExpiresAt  pgtype.Timestamp `json:"expires_at"`
+	Kind       Kind             `json:"kind"`
 }
 
-func New(userID uuid.UUID, name string) (key *APIKey, secret string, err error) {
+type Kind string
+
+const (
+	Manual     Kind = "manual"
+	SignIn     Kind = "session"
+	SignInDays      = 30
+	SignInKeep      = 5
+)
+
+func New(userID uuid.UUID, name string, kind Kind, expiresAt pgtype.Timestamp) (key *APIKey, secret string, err error) {
 	raw := make([]byte, secretBytes)
 	if _, err = rand.Read(raw); err != nil {
 		return nil, "", err
@@ -40,6 +51,8 @@ func New(userID uuid.UUID, name string) (key *APIKey, secret string, err error) 
 	key.UserID = userID
 	key.Name = name
 	key.SecretHash = HashSecret(secret)
+	key.Kind = kind
+	key.ExpiresAt = expiresAt
 
 	return key, secret, nil
 }

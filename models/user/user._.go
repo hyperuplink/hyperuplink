@@ -46,4 +46,6 @@ type User struct {
 	DeletedAt   pgtype.Timestamp `json:"deleted_at"`
 	BannedUntil pgtype.Timestamp `json:"banned_until"`
 	BanReason   string           `json:"ban_reason"`
+
+	CredentialsChangedAt pgtype.Timestamp `json:"credentials_changed_at"`
 }

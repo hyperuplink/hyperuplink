@@ -92,12 +92,15 @@ func SignUp(
 		return nil, err
 	}
 
-	boardName := ""
-	if settingSystem, serr := repoSetting.GetByID[setting.System](ctx, gh.Repositories(rt).Setting, "system"); serr == nil {
-		boardName = settingSystem.JSONValue.Name
-	}
+	boardName := BoardName(ctx, rt)
 	if err = validateUsername(in.Username, boardName, !opts.Activate); err != nil {
 		return nil, err
+	}
+	if user.WeakPassword(in.Password, in.Username, boardName) {
+		return nil, &FieldError{
+			Field: "password",
+			Err:   fmt.Errorf("%w_password_common", errs.ErrValidation),
+		}
 	}
 
 	taken, err := gh.Repositories(rt).User.UsernameInUse(ctx, in.Username)
@@ -143,14 +146,15 @@ func SignUp(
 		return nil, err
 	}
 
-	if !opts.Activate {
-		return usr, nil
-	}
-
 	activated, err := gh.Repositories(rt).User.GetByUUID(ctx, usr.ID, common.QueryOptions{Limit: 1})
 	if err != nil {
 		return nil, err
 	}
+
+	if !opts.Activate {
+		return activated, nil
+	}
+
 	activated.ConfirmEmail(time.Now().UTC())
 	if err = gh.Repositories(rt).User.SetEmailConfirmation(ctx, activated); err != nil {
 		return nil, err
@@ -247,4 +251,12 @@ func SendSignupAttemptNotice(
 	}
 
 	return gh.Dispatch(rt).SignupAttempt(notice)
+}
+
+func BoardName(ctx context.Context, rt *runtime.Runtime) string {
+	settingSystem, err := repoSetting.GetByID[setting.System](ctx, gh.Repositories(rt).Setting, "system")
+	if err != nil {
+		return ""
+	}
+	return settingSystem.JSONValue.Name
 }

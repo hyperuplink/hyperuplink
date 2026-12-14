@@ -4,6 +4,7 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"xn--gckvb8fzb.com/hyperuplink/http/api/request"
 	"xn--gckvb8fzb.com/hyperuplink/http/api/view"
+	"xn--gckvb8fzb.com/hyperuplink/models/apikey"
 )
 
 // @Summary		Describe the API
@@ -25,6 +26,8 @@ func (r *Route) Index(c fiber.Ctx) (err error) {
 		Version: version,
 		Guests:  req.System.AllowAPIGuests,
 		BaseURL: req.System.BaseURL,
+
+		SessionKeyDays: apikey.SignInDays,
 		Links: map[string]string{
 			"openapi": view.APIPath("APIV1OpenAPI", nil),
 			"docs":    view.APIPath("APIV1Docs", nil) + "/",

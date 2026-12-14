@@ -32,6 +32,11 @@
             </div>
           </div>
           {{ end }}
+          <span class="checkbox-row">
+            <input type="checkbox" id="revoke_keys" name="revoke_keys" value="true" checked>
+            <label for="revoke_keys">{{$._.T "password_revoke_keys"}}</label>
+          </span>
+          <small>{{$._.T "password_signs_out_hint"}}</small>
         </fieldset>
       </div>
       <div class="actions margin flex-row justify-end gap">

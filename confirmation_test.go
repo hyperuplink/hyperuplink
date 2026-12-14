@@ -310,7 +310,7 @@ func TestCleanupDeletesOnlyUnreferencedStalePendingSignups(t *testing.T) {
 
 	staleKeeper := signUpPending(t, h, "stalekeeper", "stalekeeper@example.org")
 	issueToken(t, h, staleKeeper, time.Now().UTC().Add(-logicsession.PendingSignupLifetime-time.Hour))
-	if _, _, err = logicapi.Create(h.ctx, h.rt, staleKeeper.ID, &logicapi.CreateInput{KeyName: "kept"}); err != nil {
+	if _, _, err = logicapi.Create(h.ctx, h.rt, staleKeeper, &logicapi.CreateInput{KeyName: "kept"}); err != nil {
 		t.Fatal(err)
 	}
 

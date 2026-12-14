@@ -9,11 +9,12 @@ import (
 
 // @Summary		Issue a key
 // @Description	Creates a named API key for the signed-in user and returns its
-// @Description	secret once, in token.
+// @Description	secret once, in token. The key expires after expires_days days,
+// @Description	or never when it's 0 or missing.
 // @Tags			account
 // @Accept			json
 // @Produce		json
-// @Param			request	body		logicapi.CreateInput	true	"The name of the key"
+// @Param			request	body		logicapi.CreateInput	true	"The name of the key and its lifetime"
 // @Success		201		{object}	object{token=string,key=view.Key}
 // @Failure		401		{object}	problem.Problem
 // @Failure		422		{object}	problem.Problem
@@ -31,7 +32,7 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
-	key, secret, err := logicapi.Create(req.Context(), r.Runtime, req.User().ID, in)
+	key, secret, err := logicapi.Create(req.Context(), r.Runtime, req.User(), in)
 	if ret, rerr := req.RespondOnError(err); ret {
 		return rerr
 	}

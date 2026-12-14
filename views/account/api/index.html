@@ -16,6 +16,7 @@
             <th scope="col">{{$._.T "api_col_key"}}</th>
             <th scope="col">{{$._.T "api_col_last_used"}}</th>
             <th scope="col">{{$._.T "api_col_created"}}</th>
+            <th scope="col">{{$._.T "api_col_expires"}}</th>
             <th scope="col">{{$._.T "api_col_actions"}}</th>
           </tr>
         </thead>
@@ -23,9 +24,10 @@
           {{ range $key := $apikeys }}
           <tr>
             <td>{{$key.Name}}</td>
-            <td><code>{{$key.SecretHash}}</code></td>
+            <td class="key-hash"><code>{{$key.SecretHash}}</code></td>
             <td>{{$.Site.DateTime $key.LastUsedAt}}</td>
             <td>{{$.Site.DateTime $key.CreatedAt}}</td>
+            <td>{{ if $key.ExpiresAt.Valid }}{{$.Site.DateTime $key.ExpiresAt}}{{ else }}{{$._.T "api_expires_never"}}{{ end }}</td>
             <td>
               <form method="post" action="{{$.Site.GetFormAction "destroy"}}">
                 <input type="hidden" name="_csrf" value="{{$.Site.GetCSRFToken}}">
@@ -53,6 +55,15 @@
         <input type="hidden" name="_csrf" value="{{.Site.GetCSRFToken}}">
         <div class="flex-row gap">
           <div class="flex-column grow">{{.Form.Input "text" "name" "" true}}</div>
+          <div class="flex-column">
+            <label for="expires_days">{{._.T "api_col_expires"}}</label>
+            <select id="expires_days" name="expires_days">
+              <option value="0">{{._.T "api_expires_never"}}</option>
+              <option value="30">{{._.T "ban_days_30"}}</option>
+              <option value="90">{{._.T "ban_days_90"}}</option>
+              <option value="365">{{._.T "ban_days_365"}}</option>
+            </select>
+          </div>
           <div class="flex-column">
             <label>&nbsp;</label>
             <button type="submit" class="affirmative" title="{{._.T "api_key_issue"}}">{{._.T "api_key_issue"}}</button>

@@ -100,12 +100,17 @@ func (r *Route) ProviderCallbackShow(c fiber.Ctx) (err error) {
 		}
 	}
 
+	if usr, err = gh.Repositories(r.Runtime).User.GetByID(req.Context(), usr.ID.String(), common.QueryOptions{Limit: 1}); err != nil {
+		req.Flash.SetError(errs.ErrOAuthFailed)
+		return req.RedirectToRouteID("SessionSignin")
+	}
+
 	if usr.OTPEnabled {
-		req.Session.SetPending2FA(gothUser.Provider, usr.ID.String())
+		req.Session.SetPending2FA(gothUser.Provider, usr.ID.String(), usr.CredentialsStamp())
 		return req.RedirectToRouteID("SessionTwofactor")
 	}
 
-	if err = req.Session.Set(gothUser.Provider, usr.ID.String()); err != nil {
+	if err = req.Session.Set(gothUser.Provider, usr.ID.String(), usr.CredentialsStamp()); err != nil {
 		req.Session.Reset()
 		return req.RespondError(err)
 	}

@@ -214,8 +214,8 @@ func signIn(ctx context.Context, username string) error {
 		chromedp.SendKeys(`input[name="username"]`, username, chromedp.ByQuery),
 		chromedp.SendKeys(`input[name="password"]`, flagPassword, chromedp.ByQuery),
 		chromedp.Click(`button[type="submit"]`, chromedp.ByQuery),
+		chromedp.WaitNotPresent(`input[name="password"]`, chromedp.ByQuery),
 		chromedp.WaitReady("body", chromedp.ByQuery),
-		chromedp.Sleep(200*time.Millisecond),
 	)
 }
 

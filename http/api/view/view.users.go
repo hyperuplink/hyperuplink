@@ -58,6 +58,8 @@ type Key struct {
 	Name       string `json:"name"`
 	LastUsedAt Time   `json:"last_used_at"`
 	CreatedAt  Time   `json:"created_at"`
+	ExpiresAt  Time   `json:"expires_at"`
+	Kind       string `json:"kind"`
 }
 
 type SessionPermissions struct {
@@ -127,6 +129,8 @@ func KeyFrom(key *apikey.APIKey) Key {
 		Name:       key.Name,
 		LastUsedAt: NewTime(key.LastUsedAt),
 		CreatedAt:  NewTime(key.CreatedAt),
+		ExpiresAt:  NewTime(key.ExpiresAt),
+		Kind:       string(key.Kind),
 	}
 }
 

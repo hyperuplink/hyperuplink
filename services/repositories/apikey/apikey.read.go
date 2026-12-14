@@ -14,7 +14,8 @@ func (repo *Repository) GetBySecretHash(
 	qo common.QueryOptions,
 ) (model *apikey.APIKey, err error) {
 	return database.Row[apikey.APIKey](ctx, repo.db, qo.Query(
-		`SELECT * FROM apikeys WHERE secret_hash = $1`,
+		`SELECT * FROM apikeys WHERE secret_hash = $1
+		AND (expires_at IS NULL OR expires_at > (NOW() AT TIME ZONE 'UTC'))`,
 		common.QueryCapabilities{
 			HasDeleted: true,
 		}),

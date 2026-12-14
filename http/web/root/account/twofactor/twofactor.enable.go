@@ -66,6 +66,7 @@ func (r *Route) Enable(c fiber.Ctx) (err error) {
 	}
 
 	req.Session.ClearPendingOTPURL()
+	req.Session.SetCredentials(usr.CredentialsStamp())
 
 	req.Flash.SetInfo(req.In.Ts("twofactor_enabled"))
 	return req.RedirectToRoute(myRoute)

@@ -21,7 +21,8 @@ password, and so does [changing your password]({{ manual "account/password" }}).
 
 Switching it off asks for your password and **not** for a code, because someone
 who has your password and your phone can turn it off either way. Someone with
-nothing but a borrowed session, however, has neither of the two.
+nothing but a borrowed session, however, has neither of the two. Switching it on
+or off signs you out of every other browser, and your API keys keep working.
 
 The page itself: [Account → Security → 2-Factor]({{ hrefTo "account/twofactor"
 }})

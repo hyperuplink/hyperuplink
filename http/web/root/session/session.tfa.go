@@ -30,7 +30,7 @@ func (r *Route) TfaShow(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
-	if _, _, ok := req.Session.GetPending2FA(); !ok {
+	if _, _, _, ok := req.Session.GetPending2FA(); !ok {
 		return req.RedirectToRoute(route.For("SessionSignin"))
 	}
 
@@ -47,7 +47,7 @@ func (r *Route) TfaCreate(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
-	userID, provider, ok := req.Session.GetPending2FA()
+	userID, provider, credentials, ok := req.Session.GetPending2FA()
 	if !ok {
 		return req.RedirectToRoute(route.For("SessionSignin"))
 	}
@@ -67,7 +67,7 @@ func (r *Route) TfaCreate(c fiber.Ctx) (err error) {
 			Limit:       1,
 		},
 	)
-	if err != nil {
+	if err != nil || credentials != usr.CredentialsStamp() {
 		req.Session.ClearPending2FA()
 		req.Flash.SetError(errs.ErrUsernamePasswordWrong)
 		return req.RedirectToRoute(route.For("SessionSignin"))
@@ -86,7 +86,7 @@ func (r *Route) TfaCreate(c fiber.Ctx) (err error) {
 		}
 	}
 
-	if err := req.Session.Set(provider, usr.ID.String()); err != nil {
+	if err := req.Session.Set(provider, usr.ID.String(), usr.CredentialsStamp()); err != nil {
 		req.Session.Reset()
 		return req.RespondError(err)
 	}

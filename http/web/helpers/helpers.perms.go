@@ -26,7 +26,7 @@ func CurrentUserRoleAndGroups(
 		WithDeleted: false,
 		Limit:       1,
 	})
-	if err != nil {
+	if err != nil || !s.Current(usr) {
 		return user.GuestRole, nil
 	}
 

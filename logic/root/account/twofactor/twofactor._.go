@@ -3,6 +3,7 @@ package twofactor
 import (
 	"context"
 	"time"
+	logiccredentials "xn--gckvb8fzb.com/hyperuplink/logic/helpers/credentials"
 
 	"xn--gckvb8fzb.com/glides/runtime"
 	"xn--gckvb8fzb.com/hyperuplink/errs"
@@ -28,7 +29,7 @@ func Enable(
 
 	usr.EnableOTP(secret)
 
-	if err = gh.Repositories(rt).User.SetOTP(ctx, usr); err != nil {
+	if usr.CredentialsChangedAt, err = gh.Repositories(rt).User.SetOTP(ctx, usr); err != nil {
 		return err
 	}
 
@@ -46,17 +47,12 @@ func Disable(
 		return nil
 	}
 
-	var match bool
-	if match, _, err = usr.CheckPassword(currentPassword); !match {
-		if err == nil {
-			err = errs.ErrPasswordWrong
-		}
-	}
-	if err != nil {
+	if err = logiccredentials.CheckPassword(ctx, rt, usr, currentPassword); err != nil {
 		return err
 	}
 
 	usr.DisableOTP()
 
-	return gh.Repositories(rt).User.SetOTP(ctx, usr)
+	usr.CredentialsChangedAt, err = gh.Repositories(rt).User.SetOTP(ctx, usr)
+	return err
 }

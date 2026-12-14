@@ -15,6 +15,7 @@ import (
 // @Success		204
 // @Failure		401	{object}	problem.Problem
 // @Failure		422	{object}	problem.Problem
+// @Failure		429	{object}	problem.Problem
 // @Security		BearerAuth
 // @Router			/account/twofactor [delete]
 func (r *Route) Destroy(c fiber.Ctx) (err error) {

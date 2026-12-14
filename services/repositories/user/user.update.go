@@ -18,9 +18,10 @@ func (repo *Repository) exec(ctx context.Context, sql string, args ...any) (err 
 	return err
 }
 
-func (repo *Repository) SetPassword(ctx context.Context, id uuid.UUID, hash string) error {
-	return repo.exec(ctx, `UPDATE users SET password = $2, updated_at = NOW() WHERE id = $1`,
-		id, hash)
+func (repo *Repository) SetPassword(ctx context.Context, id uuid.UUID, hash string) (credentialsAt pgtype.Timestamp, err error) {
+	return database.Value[pgtype.Timestamp](ctx, repo.db, `UPDATE users
+		SET password = $2, credentials_changed_at = (NOW() AT TIME ZONE 'UTC'), updated_at = NOW()
+		WHERE id = $1 RETURNING credentials_changed_at`, id, hash)
 }
 
 func (repo *Repository) SetGroups(ctx context.Context, id uuid.UUID, memberOf []string) error {
@@ -43,13 +44,15 @@ func (repo *Repository) SetPreferences(ctx context.Context, id uuid.UUID, langua
 		id, language, timezone)
 }
 
-func (repo *Repository) SetOTP(ctx context.Context, model *user.User) error {
-	return repo.exec(ctx, `UPDATE users SET
+func (repo *Repository) SetOTP(ctx context.Context, model *user.User) (credentialsAt pgtype.Timestamp, err error) {
+	return database.Value[pgtype.Timestamp](ctx, repo.db, `UPDATE users SET
 		 otp_enabled =  $2
 		,otp_secret =   $3
 		,otp_timestep = $4
+		,credentials_changed_at = CASE WHEN otp_enabled IS DISTINCT FROM $2
+			THEN (NOW() AT TIME ZONE 'UTC') ELSE credentials_changed_at END
 		,updated_at =   NOW()
-		WHERE id = $1`,
+		WHERE id = $1 RETURNING credentials_changed_at`,
 		model.ID, model.OTPEnabled, model.OTPSecret, model.OTPTimestep)
 }
 

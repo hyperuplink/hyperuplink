@@ -170,7 +170,7 @@
                 ]
             },
             "post": {
-                "description": "Creates a named API key for the signed-in user and returns its\nsecret once, in token.",
+                "description": "Creates a named API key for the signed-in user and returns its\nsecret once, in token. The key expires after expires_days days,\nor never when it's 0 or missing.",
                 "consumes": [
                     "application/json"
                 ],
@@ -183,7 +183,7 @@
                 "summary": "Issue a key",
                 "parameters": [
                     {
-                        "description": "The name of the key",
+                        "description": "The name of the key and its lifetime",
                         "name": "request",
                         "in": "body",
                         "required": true,
@@ -269,7 +269,7 @@
         },
         "/account/password": {
             "put": {
-                "description": "The current password has to be sent with the new one and its\nrepetition, and an account with two-factor authentication adds\nthe current code. Keys stay valid.",
+                "description": "The current password has to be sent with the new one and its\nrepetition, and an account with two-factor authentication adds\nthe current code. The change signs out every web session of the\naccount, and revoke_keys revokes every key except the one of the\nrequest.",
                 "consumes": [
                     "application/json"
                 ],
@@ -300,6 +300,12 @@
                     },
                     "422": {
                         "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/problem.Problem"
                         }
@@ -485,6 +491,12 @@
                     },
                     "422": {
                         "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/problem.Problem"
                         }
@@ -3819,7 +3831,7 @@
                 ]
             },
             "post": {
-                "description": "Exchanges a username and a password for an API key. An account\nwith two-factor authentication has to send the current code in\notp_code; without it the problem code is err_otp_required, so a\nclient can ask for the code in a second step. The key is named\nafter name, or after the time of the sign-in, and its secret is\nreturned once, in token. Accounts that signed up through an\nOAuth provider have no password and obtain their keys on the\nboard instead.",
+                "description": "Exchanges a username and a password for an API key. An account\nwith two-factor authentication has to send the current code in\notp_code; without it the problem code is err_otp_required, so a\nclient can ask for the code in a second step. The key is named\nafter name, or after the time of the sign-in, and its secret is\nreturned once, in token. The key expires after the days in\nsession_key_days of the discovery document, and a sign-in revokes\nthe account's oldest sign-in keys beyond the five newest. Accounts\nthat signed up through an\nOAuth provider have no password and obtain their keys on the\nboard instead.",
                 "consumes": [
                     "application/json"
                 ],
@@ -4963,6 +4975,11 @@
                 "name"
             ],
             "properties": {
+                "expires_days": {
+                    "type": "integer",
+                    "maximum": 3650,
+                    "minimum": 0
+                },
                 "name": {
                     "type": "string",
                     "maxLength": 64,
@@ -5222,6 +5239,9 @@
                 },
                 "otp_code": {
                     "type": "string"
+                },
+                "revoke_keys": {
+                    "type": "boolean"
                 }
             }
         },
@@ -6024,6 +6044,9 @@
                 "name": {
                     "type": "string"
                 },
+                "session_key_days": {
+                    "type": "integer"
+                },
                 "version": {
                     "type": "string"
                 }
@@ -6084,7 +6107,13 @@
                 "created_at": {
                     "type": "string"
                 },
+                "expires_at": {
+                    "type": "string"
+                },
                 "id": {
+                    "type": "string"
+                },
+                "kind": {
                     "type": "string"
                 },
                 "last_used_at": {

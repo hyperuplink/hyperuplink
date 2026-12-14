@@ -280,7 +280,7 @@ func (h *apiHarness) seed() (err error) {
 		}
 		h.users[u.name] = usr
 
-		_, secret, kerr := logicapi.Create(h.ctx, h.rt, usr.ID, &logicapi.CreateInput{KeyName: "test"})
+		_, secret, kerr := logicapi.Create(h.ctx, h.rt, usr, &logicapi.CreateInput{KeyName: "test"})
 		if kerr != nil {
 			return kerr
 		}

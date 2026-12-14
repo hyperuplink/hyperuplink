@@ -53,12 +53,16 @@ func (r *Route) SignInCreate(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
+	if user.WeakPassword(frm.Password, usr.Username, req.System.Name) {
+		req.Flash.SetWarn(req.In.Ts("password_common_warning"))
+	}
+
 	if usr.OTPEnabled {
-		req.Session.SetPending2FA("local", usr.ID.String())
+		req.Session.SetPending2FA("local", usr.ID.String(), usr.CredentialsStamp())
 		return req.RedirectToRoute(route.For("SessionTwofactor"))
 	}
 
-	if err := req.Session.Set("local", usr.ID.String()); err != nil {
+	if err := req.Session.Set("local", usr.ID.String(), usr.CredentialsStamp()); err != nil {
 		req.Session.Reset()
 		return req.RespondError(err)
 	}

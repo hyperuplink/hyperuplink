@@ -117,7 +117,7 @@ func TestAPIRateLimitAnswers429(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	_, secret, err := logicapi.Create(h.ctx, h.rt, h.users["vera"].ID, &logicapi.CreateInput{KeyName: "ratelimit"})
+	_, secret, err := logicapi.Create(h.ctx, h.rt, h.users["vera"], &logicapi.CreateInput{KeyName: "ratelimit"})
 	if err != nil {
 		t.Fatal(err)
 	}
