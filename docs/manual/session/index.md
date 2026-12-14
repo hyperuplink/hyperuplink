@@ -44,6 +44,17 @@ password is on the list of common passwords still signs in, however the board
 then shows a warning asking you to [change it]({{ manual "account/password" }}),
 since accounts created before the check could choose any password.
 
+After five wrong passwords for a username within 15 minutes, each further
+attempt has to wait, a second at first and twice as long each time up to a
+minute, and the form shows a message until then. The wait applies to the address
+you sign in from, and to every address you haven't signed in from in the last 30
+days, meaning that wrong passwords sent for your name from elsewhere don't delay
+you where you've signed in before, and a completed password reset counts as such
+a sign-in. When the board changed its rules for usernames, it renamed the
+accounts whose names broke them, and signing in under the old name with the
+right password puts the new name into the username field. You sign in with the
+new name from then on.
+
 Where the administrator configured OAuth providers, buttons for them appear
 underneath the form. Signing in through one of them requires the provider to
 hand over an email address **and** to confirm that it has been verified, and a

@@ -233,7 +233,8 @@ func TestSignUpNeverGrantsTheAdministratorRole(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg := filepath.Join(t.TempDir(), "promote.toml")
-	if err = os.WriteFile(cfg, append(raw, []byte("\n[Users]\nPromoteAdmin = [\"boss@example.org\"]\n")...), 0o600); err != nil {
+	promoted := strings.Replace(string(raw), "[Users]\n", "[Users]\nPromoteAdmin = [\"boss@example.org\"]\n", 1)
+	if err = os.WriteFile(cfg, []byte(promoted), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	rt, err := newRuntime("file://" + cfg)

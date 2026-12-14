@@ -2,6 +2,7 @@ package otp
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
@@ -28,7 +29,13 @@ func Verify(ctx context.Context, rt *runtime.Runtime, usr *user.User, code strin
 		return errs.ErrRateLimited
 	}
 
-	step, ok := user.MatchOTP(usr.OTPSecret, code, time.Now().UTC())
+	secret, err := Open(rt, usr.ID, usr.OTPSecret)
+	if err != nil {
+		rt.Error("otp", "the two-factor secret could not be decrypted", "user", usr.ID.String(), "error", err)
+		return errors.Join(errs.ErrOTPSecretUnreadable, brake.Uncount(ctx, key))
+	}
+
+	step, ok := user.MatchOTP(secret, code, time.Now().UTC())
 	if !ok {
 		return errs.ErrOTPCodeWrong
 	}

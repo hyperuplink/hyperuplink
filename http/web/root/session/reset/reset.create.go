@@ -21,7 +21,7 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		return req.Respond()
 	}
 
-	err = logicreset.Create(req.Context(), r.Runtime, frm)
+	err = logicreset.Create(req.Context(), r.Runtime, frm, c.IP())
 	if err != nil {
 		req.Form.Set(&logicreset.CreateInput{Token: frm.Token})
 	}

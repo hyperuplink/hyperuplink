@@ -11,6 +11,7 @@ const (
 	APIDefaultRateLimitGuest   int = 120
 	APIDefaultRateLimitUser    int = 600
 	APIDefaultRateLimitAuth    int = 10
+	APIDefaultRateLimitAddress int = 600
 	APIDefaultRequestTimeout   int = 30
 	WebDefaultRequestTimeout   int = 30
 	WebDefaultRateLimitAuth    int = 10
@@ -36,6 +37,7 @@ type APIConfig struct {
 	RateLimitGuest     int      `koanf:"RateLimitGuest"`
 	RateLimitUser      int      `koanf:"RateLimitUser"`
 	RateLimitAuth      int      `koanf:"RateLimitAuth"`
+	RateLimitAddress   int      `koanf:"RateLimitAddress"`
 	CORSOrigins        []string `koanf:"CORSOrigins"`
 	RequestTimeout     int      `koanf:"RequestTimeout"`
 }
@@ -64,13 +66,14 @@ type ServerConfig struct {
 
 func NewAPIConfig() APIConfig {
 	return APIConfig{
-		Port:           APIDefaultPort,
-		BodyLimit:      APIDefaultBodyLimit,
-		Concurrency:    APIDefaultConcurrency,
-		RateLimitGuest: APIDefaultRateLimitGuest,
-		RateLimitUser:  APIDefaultRateLimitUser,
-		RateLimitAuth:  APIDefaultRateLimitAuth,
-		RequestTimeout: APIDefaultRequestTimeout,
+		Port:             APIDefaultPort,
+		BodyLimit:        APIDefaultBodyLimit,
+		Concurrency:      APIDefaultConcurrency,
+		RateLimitGuest:   APIDefaultRateLimitGuest,
+		RateLimitUser:    APIDefaultRateLimitUser,
+		RateLimitAuth:    APIDefaultRateLimitAuth,
+		RateLimitAddress: APIDefaultRateLimitAddress,
+		RequestTimeout:   APIDefaultRequestTimeout,
 	}
 }
 
@@ -103,6 +106,18 @@ func WebConfigFrom(cfg *config.Config) (web ServerConfig, err error) {
 	}
 
 	return web, nil
+}
+
+type UsersConfig struct {
+	OTPKey string `koanf:"OTPKey"`
+}
+
+func UsersConfigFrom(cfg *config.Config) (users UsersConfig, err error) {
+	if err = cfg.Unmarshal("Users", &users); err != nil {
+		return UsersConfig{}, err
+	}
+
+	return users, nil
 }
 
 type AttachmentsConfig struct {

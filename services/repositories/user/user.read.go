@@ -219,6 +219,13 @@ func (repo *Repository) UsernameInUse(ctx context.Context, username string) (inU
 	)
 }
 
+func (repo *Repository) GetRenamedFrom(ctx context.Context, oldUsername string) ([]user.User, error) {
+	return database.Rows[user.User](ctx, repo.db, `SELECT u.* FROM users u
+		JOIN renamed_usernames r ON r.user_id = u.id
+		WHERE lower(r.old_username) = lower($1) AND u.deleted_at IS NULL
+		ORDER BY u.created_at LIMIT 5`, oldUsername)
+}
+
 func (repo *Repository) RenamedByMigration(ctx context.Context) (renames []string, err error) {
 	return database.Values[string](ctx, repo.db, `SELECT r.old_username || ' -> ' || u.username
 		FROM renamed_usernames r JOIN users u ON u.id = r.user_id

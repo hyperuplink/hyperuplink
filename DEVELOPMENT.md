@@ -451,9 +451,13 @@ foundation, reads, authentication, writes, account and administration.
   default to `false`, and since a missing section reads as `false` just the
   same, dropping either `[Web]` or `[API]` from the config leaves the
   corresponding server switched off rather than running on its defaults.
-- `[API]` adds `RateLimitGuest`, `RateLimitUser` and `RateLimitAuth`, requests
-  per minute where 0 disables a limit, and `CORSOrigins`, the browser origins
-  that may call the API; without origins no CORS headers are sent.
+- `[API]` adds `RateLimitGuest`, `RateLimitUser`, `RateLimitAuth` and
+  `RateLimitAddress`, requests per minute where 0 disables a limit, and
+  `CORSOrigins`, the browser origins that may call the API; without origins no
+  CORS headers are sent.
+- `[Users] OTPKey` encrypts the two-factor secrets in the database. The local
+  `hyperuplink.toml` leaves it out, which stores them unencrypted, and the test
+  harness sets one.
 - `[Database] Connection` is the `postgres://` DSN.
 - `[Redis] Addresses` takes one address for a single node or several for a
   cluster, and `MasterName` for sentinel.

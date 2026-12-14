@@ -200,6 +200,10 @@ Enable = true
 RateLimitGuest = 0
 RateLimitUser = 0
 RateLimitAuth = 0
+RateLimitAddress = 0
+
+[Users]
+OTPKey = "test-otp-key-that-is-longer-than-32-bytes"
 
 [[Target]]
 ID = "debug-email"

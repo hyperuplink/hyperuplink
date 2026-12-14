@@ -79,6 +79,7 @@ config: |-
   TrustProxies       = [] # the pod CIDR of the Ingress controller, which isn't loopback
   ReduceMemoryUsage  = false
   ServerHeader       = ""
+  LinkKey            = "" # signs the links that stop notifications, at least 32 bytes, empty uses a random key stored in the database
 
   [API]
   Enable             = true
@@ -96,7 +97,11 @@ config: |-
   RateLimitGuest     = 120 # requests per minute and client address without a key, 0 disables
   RateLimitUser      = 600 # requests per minute and API key, 0 disables
   RateLimitAuth      = 10  # sign-ins per minute and client address, 0 disables
+  RateLimitAddress   = 600 # requests per minute and client address before the key is read, 0 disables; needs ProxyHeader behind a proxy
   CORSOrigins        = []  # browser origins that may call the API; empty means no CORS headers
+
+  [Users]
+  OTPKey = "" # encrypts the two-factor secrets, at least 32 bytes, empty stores them unencrypted; a changed key makes them unreadable
 
   # Persistent local file storage (backed by the `persistence` volume).
   [[Storage]]

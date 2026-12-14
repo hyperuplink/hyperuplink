@@ -42,6 +42,8 @@ var mappings = []mapping{
 	{errs.ErrAuthenticationRequired, fiber.StatusUnauthorized},
 	{errs.ErrOTPRequired, fiber.StatusUnauthorized},
 	{errs.ErrUsernamePasswordWrong, fiber.StatusUnauthorized},
+	{errs.ErrUsernameRenamed, fiber.StatusUnauthorized},
+	{errs.ErrOTPSecretUnreadable, fiber.StatusInternalServerError},
 	{errs.ErrForbidden, fiber.StatusForbidden},
 	{errs.ErrPostEditedMeanwhile, fiber.StatusConflict},
 	{errs.ErrTopicLocked, fiber.StatusUnprocessableEntity},

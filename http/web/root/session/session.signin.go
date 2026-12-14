@@ -1,7 +1,9 @@
 package session
 
 import (
+	"errors"
 	"reflect"
+	"strconv"
 
 	"github.com/gofiber/fiber/v3"
 	"xn--gckvb8fzb.com/glides/http/route"
@@ -49,6 +51,16 @@ func (r *Route) SignInCreate(c fiber.Ctx) (err error) {
 
 	var usr *user.User
 	usr, err = logicsession.CheckPassword(req.Context(), r.Runtime, frm.Username, frm.Password, c.IP())
+	var wait *logicsession.WaitError
+	if errors.As(err, &wait) {
+		c.Set(fiber.HeaderRetryAfter, strconv.Itoa(wait.Seconds()))
+	}
+	var renamed *logicsession.RenamedError
+	if errors.As(err, &renamed) {
+		frm.Username = renamed.Username
+		frm.Password = ""
+		_ = req.Form.Set(frm)
+	}
 	if ret, rerr := req.RespondOnError(err); ret == true {
 		return rerr
 	}

@@ -1,0 +1,1 @@
+ALTER TABLE users ALTER COLUMN otp_secret TYPE VARCHAR(128);

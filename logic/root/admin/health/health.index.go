@@ -2,8 +2,10 @@ package health
 
 import (
 	"context"
+
 	"xn--gckvb8fzb.com/glides/runtime"
 	"xn--gckvb8fzb.com/glides/services/config"
+	logicotp "xn--gckvb8fzb.com/hyperuplink/logic/helpers/otp"
 )
 
 type Issue struct {
@@ -21,6 +23,23 @@ func Issues(ctx context.Context, rt *runtime.Runtime) (issues []Issue, err error
 
 	if issue, found := checkXMPPInsecureSkipVerify(ctx, rt, targets); found {
 		issues = append(issues, issue)
+	}
+	if unreadable, uerr := logicotp.Unreadable(ctx, rt); uerr != nil {
+		return nil, uerr
+	} else if len(unreadable) > 0 {
+		issues = append(issues, Issue{
+			LegendKey:  "health_otp_secrets_unreadable",
+			TextKey:    "health_otp_secrets_unreadable_text",
+			FixClass:   "warn",
+			FixRouteID: "AdminUsers",
+		})
+	}
+	if !rt.IsDevelopmentMode() && !logicotp.KeyConfigured(rt) {
+		issues = append(issues, Issue{
+			LegendKey: "health_otp_key_missing",
+			TextKey:   "health_otp_key_missing_text",
+			FixClass:  "warn",
+		})
 	}
 
 	return issues, nil

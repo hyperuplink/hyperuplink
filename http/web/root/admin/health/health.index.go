@@ -34,11 +34,15 @@ func (r *Route) Index(c fiber.Ctx) (err error) {
 
 	var issues []Issue
 	for _, issue := range logicIssues {
+		fixURL := ""
+		if issue.FixRouteID != "" {
+			fixURL = route.For(issue.FixRouteID).AsURL()
+		}
 		issues = append(issues, Issue{
 			LegendKey: issue.LegendKey,
 			TextKey:   issue.TextKey,
 			FixClass:  issue.FixClass,
-			FixURL:    route.For(issue.FixRouteID).AsURL(),
+			FixURL:    fixURL,
 		})
 	}
 

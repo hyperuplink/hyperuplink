@@ -14,11 +14,13 @@ import (
 )
 
 const (
-	OTPPeriod         = 30
-	OTPSecretSize     = 20
-	OTPDigits         = otp.DigitsSix
-	OTPAlgorithm      = otp.AlgorithmSHA1
-	OTPIssuerFallback = "Hyperuplink"
+	OTPPeriod          = 30
+	OTPSecretSize      = 20
+	OTPSecretMinLength = 16
+	OTPSecretMaxLength = 64
+	OTPDigits          = otp.DigitsSix
+	OTPAlgorithm       = otp.AlgorithmSHA1
+	OTPIssuerFallback  = "Hyperuplink"
 
 	otpQRSize = 256
 )
@@ -87,7 +89,7 @@ func OTPSecretFromURL(uri string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("%w_otp_url_url", errs.ErrValidation)
 	}
-	if key.Type() != "totp" || key.Secret() == "" {
+	if key.Type() != "totp" || len(key.Secret()) < OTPSecretMinLength || len(key.Secret()) > OTPSecretMaxLength {
 		return "", fmt.Errorf("%w_otp_url_url", errs.ErrValidation)
 	}
 

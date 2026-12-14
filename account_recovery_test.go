@@ -116,7 +116,7 @@ func TestPasswordResetsWorkOnceAndEndEverySession(t *testing.T) {
 	expired := h.resetToken(t, "resetter", time.Now().UTC().Add(-2*time.Hour))
 	if err = logicreset.Create(h.ctx, h.rt, &logicreset.CreateInput{
 		Token: expired, NewPassword: "an expired passphrase", NewPasswordRepeat: "an expired passphrase",
-	}); !errors.Is(err, errs.ErrPasswordResetTokenWrong) {
+	}, "192.0.2.120"); !errors.Is(err, errs.ErrPasswordResetTokenWrong) {
 		t.Errorf("an expired token = %v, want err_password_reset_token_wrong", err)
 	}
 
@@ -149,7 +149,7 @@ func TestPasswordResetsWorkOnceAndEndEverySession(t *testing.T) {
 
 	if err = logicreset.Create(h.ctx, h.rt, &logicreset.CreateInput{
 		Token: token, NewPassword: "a second reset passphrase", NewPasswordRepeat: "a second reset passphrase",
-	}); !errors.Is(err, errs.ErrPasswordResetTokenWrong) {
+	}, "192.0.2.120"); !errors.Is(err, errs.ErrPasswordResetTokenWrong) {
 		t.Errorf("a second use of the link = %v, want err_password_reset_token_wrong", err)
 	}
 }
@@ -359,7 +359,7 @@ func TestCredentialChangesDropAPendingAddressChange(t *testing.T) {
 			token := h.resetToken(t, name, time.Now().UTC())
 			if err := logicreset.Create(h.ctx, h.rt, &logicreset.CreateInput{
 				Token: token, NewPassword: "a reset passphrase", NewPasswordRepeat: "a reset passphrase",
-			}); err != nil {
+			}, "192.0.2.120"); err != nil {
 				t.Fatal(err)
 			}
 		}},
@@ -405,7 +405,7 @@ func TestAnAddressChangeEndsTheResetToken(t *testing.T) {
 	}
 	if err = logicreset.Create(h.ctx, h.rt, &logicreset.CreateInput{
 		Token: reset, NewPassword: "an old mailbox passphrase", NewPasswordRepeat: "an old mailbox passphrase",
-	}); !errors.Is(err, errs.ErrPasswordResetTokenWrong) {
+	}, "192.0.2.120"); !errors.Is(err, errs.ErrPasswordResetTokenWrong) {
 		t.Errorf("a reset link from before the address change = %v, want err_password_reset_token_wrong", err)
 	}
 }

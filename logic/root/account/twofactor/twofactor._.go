@@ -34,7 +34,11 @@ func Enable(
 		return nil, err
 	}
 
-	usr.EnableOTP(secret)
+	sealed, err := logicotp.Seal(rt, usr.ID, secret)
+	if err != nil {
+		return nil, err
+	}
+	usr.EnableOTP(sealed)
 
 	usr.CredentialsChangedAt, err = gh.Repositories(rt).User.SetOTP(ctx, usr, hashes)
 	if errors.Is(err, errs.ErrNoRows) {

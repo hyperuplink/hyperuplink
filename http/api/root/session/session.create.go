@@ -2,6 +2,7 @@ package session
 
 import (
 	"errors"
+	"strconv"
 	"time"
 
 	"github.com/gofiber/fiber/v3"
@@ -25,9 +26,11 @@ const keyNameLayout = "2006-01-02 15:04"
 // @Description	after name, or after the time of the sign-in, and its secret is
 // @Description	returned once, in token. The key expires after the days in
 // @Description	session_key_days of the discovery document, and a sign-in revokes
-// @Description	the account's oldest sign-in keys beyond the five newest. Accounts
-// @Description	that signed up through an OAuth provider have no password and
-// @Description	obtain their keys on the board instead.
+// @Description	the account's oldest sign-in keys beyond the five newest. A
+// @Description	password that matches an account under the name it had before the
+// @Description	board renamed it returns err_username_renamed with the new name in
+// @Description	detail. Accounts that signed up through an OAuth provider have no
+// @Description	password and obtain their keys on the board instead.
 // @Tags			session
 // @Accept			json
 // @Produce		json
@@ -48,6 +51,16 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 	usr, err := logicsession.SignIn(req.Context(), r.Runtime, &in.SignInInput, c.IP())
 	if errors.Is(err, errs.ErrOTPCodeWrong) || errors.Is(err, errs.ErrRecoveryCodeWrong) {
 		return req.RespondProblem(problem.WithStatus(fiber.StatusUnauthorized, err))
+	}
+	var wait *logicsession.WaitError
+	if errors.As(err, &wait) {
+		c.Set(fiber.HeaderRetryAfter, strconv.Itoa(wait.Seconds()))
+	}
+	var renamed *logicsession.RenamedError
+	if errors.As(err, &renamed) {
+		p := problem.From(err)
+		p.Detail = renamed.Username
+		return req.RespondProblem(p)
 	}
 	if ret, rerr := req.RespondOnError(err); ret {
 		return rerr

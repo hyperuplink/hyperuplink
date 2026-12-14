@@ -9,11 +9,13 @@
     <fieldset class="margin padding">
       <legend>{{$._.T $issue.LegendKey}}</legend>
       <p>{{$._.T $issue.TextKey}}</p>
+      {{ if $issue.FixURL }}
       <div class="actions flex-row justify-end">
         <a class="button {{$issue.FixClass}}"
            href="{{$.Site.HrefTo $issue.FixURL}}"
            title="{{$._.T "health_fix"}}">{{$._.T "health_fix"}}</a>
       </div>
+      {{ end }}
     </fieldset>
     {{ end }}
     {{ else }}

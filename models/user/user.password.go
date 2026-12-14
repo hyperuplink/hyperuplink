@@ -58,6 +58,14 @@ func (m *User) SetPassword(pw string) (err error) {
 	return err
 }
 
+func NeedsRehash(p *PasswordParams) bool {
+	return p != nil && (p.Memory != password.HashMem ||
+		p.Iterations != password.HashIter ||
+		p.Parallelism != password.HashParallelism ||
+		p.SaltLength != password.HashSaltln ||
+		p.KeyLength != password.HashKeyln)
+}
+
 func (m *User) CheckPassword(pw string) (
 	match bool,
 	params *PasswordParams,

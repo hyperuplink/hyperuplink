@@ -158,12 +158,14 @@ func (srv *API) loadMiddlewares() (err error) {
 
 	srv.loadOpenAPI()
 
-	srv.app.Use(srv.principal)
-	srv.app.Use(srv.guests)
-
 	if srv.storage, err = redisstorage.New(srv.rt.Config()); err != nil {
 		return err
 	}
+	srv.app.Use(srv.addressLimiter())
+
+	srv.app.Use(srv.principal)
+	srv.app.Use(srv.guests)
+
 	srv.app.Use(srv.limiter())
 	srv.app.Use("/"+route.For("APIV1Session").AsURL(), srv.authLimiter())
 

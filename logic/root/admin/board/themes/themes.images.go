@@ -5,7 +5,6 @@ import (
 	"io"
 	"mime/multipart"
 	"path"
-	"strings"
 	"xn--gckvb8fzb.com/glides/services/storage"
 
 	"github.com/gabriel-vasile/mimetype"
@@ -16,6 +15,14 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/models/setting"
 	settingRepo "xn--gckvb8fzb.com/hyperuplink/services/repositories/setting"
 )
+
+var ImageTypes = map[string]bool{
+	"image/png":    true,
+	"image/jpeg":   true,
+	"image/gif":    true,
+	"image/webp":   true,
+	"image/x-icon": true,
+}
 
 func UploadImage(
 	ctx context.Context,
@@ -74,7 +81,7 @@ func UploadImage(
 		return err
 	}
 
-	if !strings.HasPrefix(mtype.String(), "image/") {
+	if !ImageTypes[mtype.String()] {
 		return kind.errFormatInvalid
 	}
 

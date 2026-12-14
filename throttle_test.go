@@ -30,7 +30,7 @@ func parallel(n int, attempt func() error) (results map[error]int) {
 			defer wg.Done()
 			err := attempt()
 			mu.Lock()
-			results[err]++
+			results[errs.Public(err)]++
 			mu.Unlock()
 		}()
 	}

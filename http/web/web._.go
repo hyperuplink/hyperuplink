@@ -245,8 +245,7 @@ func (srv *Web) getViewsEngine() (*html.Engine, error) {
 	} else {
 		engine = html.NewFileSystem(http.FS(srv.rt.GetEmbed("views")), ".html")
 	}
-	// https://masterminds.github.io/sprig/
-	engine.AddFuncMap(sprig.FuncMap())
+	engine.AddFuncMap(sprig.HermeticHtmlFuncMap())
 	engine.AddFunc("safeHTML",
 		func(s string) template.HTML {
 			return template.HTML(s)

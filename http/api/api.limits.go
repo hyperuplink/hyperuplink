@@ -36,6 +36,25 @@ func limitKey(c fiber.Ctx) string {
 	return limitKeyPrefix + "ip:" + gh.AddressKey(c.IP())
 }
 
+func addressKey(c fiber.Ctx) string {
+	return limitKeyPrefix + "address:" + gh.AddressKey(c.IP())
+}
+
+func (srv *API) addressLimiter() fiber.Handler {
+	return limiter.New(limiter.Config{
+		Storage:    srv.storage,
+		Expiration: limitWindow,
+		Next: func(c fiber.Ctx) bool {
+			return srv.cfg.RateLimitAddress <= 0
+		},
+		MaxFunc: func(c fiber.Ctx) int {
+			return srv.cfg.RateLimitAddress
+		},
+		KeyGenerator: addressKey,
+		LimitReached: limitReached,
+	})
+}
+
 func limitReached(c fiber.Ctx) error {
 	return problem.Respond(c, problem.From(errs.ErrRateLimited))
 }

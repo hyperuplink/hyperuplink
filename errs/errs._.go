@@ -59,6 +59,12 @@ var (
 	ErrAccountUnconfirmed error = newPublic(
 		"err_account_unconfirmed",
 	)
+	ErrUsernameRenamed error = newPublic(
+		"err_username_renamed",
+	)
+	ErrOTPSecretUnreadable error = newPublic(
+		"err_otp_secret_unreadable",
+	)
 	ErrPictureTooLarge error = newPublic(
 		"picture_too_large",
 	)

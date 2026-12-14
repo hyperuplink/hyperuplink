@@ -34,6 +34,7 @@ import (
 	logicattachments "xn--gckvb8fzb.com/hyperuplink/logic/helpers/attachments"
 	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/links"
 	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/markup"
+	logicotp "xn--gckvb8fzb.com/hyperuplink/logic/helpers/otp"
 	logicusers "xn--gckvb8fzb.com/hyperuplink/logic/root/admin/users"
 	logicsession "xn--gckvb8fzb.com/hyperuplink/logic/root/session"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
@@ -169,6 +170,22 @@ func main() {
 		rt.Error("users", "the renamed accounts could not be listed", "error", rerr)
 	} else if len(renames) > 0 {
 		rt.Warn("users", "the username migration renamed these accounts, because their names had characters a username can't have or differed from another one only in case", "renames", strings.Join(renames, ", "))
+	}
+
+	userscfg, err := gh.UsersConfigFrom(rt.Config())
+	rt.NilOrDie(err)
+	rt.NilOrDie(logicotp.CheckKey(userscfg.OTPKey))
+	sealed, unreadable, oerr := logicotp.SealStored(context.Background(), rt)
+	if errors.Is(oerr, logicotp.ErrKeyWrong) {
+		rt.NilOrDie(oerr)
+	} else if oerr != nil {
+		rt.Error("users", "the two-factor secrets could not be checked", "error", oerr)
+	}
+	if sealed > 0 {
+		rt.Info("users", "the two-factor secrets were encrypted with Users.OTPKey", "count", sealed)
+	}
+	if len(unreadable) > 0 {
+		rt.Error("users", "Users.OTPKey can't decrypt the two-factor secrets of these accounts, they can sign in with a recovery code, or an administrator switches their two-factor authentication off", "usernames", strings.Join(unreadable, ", "))
 	}
 
 	if _, merr := markup.RerenderStored(context.Background(), rt); merr != nil {

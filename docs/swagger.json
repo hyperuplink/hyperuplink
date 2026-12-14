@@ -4155,7 +4155,7 @@
                 ]
             },
             "post": {
-                "description": "Exchanges a username and a password for an API key. An account\nwith two-factor authentication has to send the current code in\notp_code, or one of its recovery codes in recovery_code, which\nworks once; without either the problem code is err_otp_required,\nso a client can ask for the code in a second step. The key is named\nafter name, or after the time of the sign-in, and its secret is\nreturned once, in token. The key expires after the days in\nsession_key_days of the discovery document, and a sign-in revokes\nthe account's oldest sign-in keys beyond the five newest. Accounts\nthat signed up through an OAuth provider have no password and\nobtain their keys on the board instead.",
+                "description": "Exchanges a username and a password for an API key. An account\nwith two-factor authentication has to send the current code in\notp_code, or one of its recovery codes in recovery_code, which\nworks once; without either the problem code is err_otp_required,\nso a client can ask for the code in a second step. The key is named\nafter name, or after the time of the sign-in, and its secret is\nreturned once, in token. The key expires after the days in\nsession_key_days of the discovery document, and a sign-in revokes\nthe account's oldest sign-in keys beyond the five newest. A\npassword that matches an account under the name it had before the\nboard renamed it returns err_username_renamed with the new name in\ndetail. Accounts that signed up through an OAuth provider have no\npassword and obtain their keys on the board instead.",
                 "consumes": [
                     "application/json"
                 ],

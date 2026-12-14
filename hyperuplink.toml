@@ -53,6 +53,7 @@ ServerHeader       = ""
 RateLimitGuest     = 120 # requests per minute and client address for requests without a key, 0 disables
 RateLimitUser      = 600 # requests per minute and API key, 0 disables
 RateLimitAuth      = 10  # sign-ins per minute and client address, 0 disables
+RateLimitAddress   = 600 # requests per minute and client address before the key is read, 0 disables; behind a proxy without ProxyHeader all clients share it
 CORSOrigins        = []  # browser origins that may call the API, e.g. ["https://board.example"]; empty means no CORS headers
 
 

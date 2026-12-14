@@ -21,7 +21,7 @@ type CreateInput struct {
 	NewPasswordRepeat string `json:"new_password_repeat" form:"new_password_repeat" validate:"required,eqcsfield=NewPassword"`
 }
 
-func Create(ctx context.Context, rt *runtime.Runtime, in *CreateInput) error {
+func Create(ctx context.Context, rt *runtime.Runtime, in *CreateInput, address string) error {
 	usr, err := gh.Repositories(rt).User.GetByPasswordResetToken(ctx,
 		user.HashToken(in.Token),
 		common.QueryOptions{Limit: 1},
@@ -60,6 +60,9 @@ func Create(ctx context.Context, rt *runtime.Runtime, in *CreateInput) error {
 		return err
 	}
 
-	_, err = gh.Repositories(rt).APIKey.RevokeAllForUser(ctx, usr.ID, uuid.Nil)
-	return err
+	if _, err = gh.Repositories(rt).APIKey.RevokeAllForUser(ctx, usr.ID, uuid.Nil); err != nil {
+		return err
+	}
+
+	return logicsession.TrustAddress(ctx, rt, usr.Username, address)
 }

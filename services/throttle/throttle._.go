@@ -136,6 +136,15 @@ func (t *Throttle) Count(ctx context.Context, key string) (n int64, err error) {
 	return n, err
 }
 
+func (t *Throttle) Remember(ctx context.Context, key string, ttl time.Duration) (err error) {
+	return t.client.Set(ctx, keyPrefix+"known:"+key, "1", ttl).Err()
+}
+
+func (t *Throttle) Remembers(ctx context.Context, key string) (known bool, err error) {
+	n, err := t.client.Exists(ctx, keyPrefix+"known:"+key).Result()
+	return n == 1, err
+}
+
 func (t *Throttle) Once(ctx context.Context, key string, ttl time.Duration) (first bool, err error) {
 	return t.client.SetNX(ctx, keyPrefix+"once:"+key, "1", ttl).Result()
 }

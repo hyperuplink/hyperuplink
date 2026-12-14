@@ -160,6 +160,9 @@ func TestSignInWaitsAfterRepeatedFailuresFromOneAddress(t *testing.T) {
 		}
 	}
 
+	check("hammered", testPassword, "192.0.2.51", nil)
+	check("hammered", testPassword, "2001:db8:1:3::1", nil)
+
 	for range 5 {
 		check("Hammered", "wrong-password", "192.0.2.50", errs.ErrUsernamePasswordWrong)
 	}

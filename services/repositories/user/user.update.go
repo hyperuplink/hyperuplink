@@ -25,6 +25,10 @@ func (repo *Repository) SetPassword(ctx context.Context, id uuid.UUID, hash stri
 		WHERE id = $1 RETURNING credentials_changed_at`, id, hash)
 }
 
+func (repo *Repository) Rehash(ctx context.Context, id uuid.UUID, old string, hash string) error {
+	return repo.exec(ctx, `UPDATE users SET password = $3 WHERE id = $1 AND password = $2`, id, old, hash)
+}
+
 func (repo *Repository) SetGroups(ctx context.Context, id uuid.UUID, memberOf []string) error {
 	return repo.exec(ctx, `UPDATE users SET member_of = $2, updated_at = NOW() WHERE id = $1`,
 		id, memberOf)
