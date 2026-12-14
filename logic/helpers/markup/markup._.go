@@ -2,7 +2,7 @@ package markup
 
 import (
 	"bytes"
-	"net/url"
+	"strings"
 	"sync"
 
 	chromahtml "github.com/alecthomas/chroma/v2/formatters/html"
@@ -61,11 +61,11 @@ func (relTransformer) Transform(doc *ast.Document, reader text.Reader, _ parser.
 		}
 		switch link := n.(type) {
 		case *ast.Link:
-			if absolute(string(link.Destination)) {
+			if !onBoard(link.Destination) {
 				link.SetAttributeString("rel", []byte(ExternalRel))
 			}
 		case *ast.AutoLink:
-			if link.AutoLinkType == ast.AutoLinkURL && absolute(string(link.URL(reader.Source()))) {
+			if !onBoard(link.URL(reader.Source())) {
 				link.SetAttributeString("rel", []byte(ExternalRel))
 			}
 		}
@@ -73,7 +73,13 @@ func (relTransformer) Transform(doc *ast.Document, reader text.Reader, _ parser.
 	})
 }
 
-func absolute(destination string) bool {
-	u, err := url.Parse(destination)
-	return err == nil && u.Host != ""
+func onBoard(destination []byte) bool {
+	href := string(util.URLEscape(destination, true))
+	switch {
+	case strings.HasPrefix(href, "#"), strings.HasPrefix(href, "?"):
+		return true
+	case strings.HasPrefix(href, "/"):
+		return len(href) == 1 || (href[1] != '/' && href[1] != '\\')
+	}
+	return false
 }

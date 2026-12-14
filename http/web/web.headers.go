@@ -55,10 +55,10 @@ func contentSecurityPolicy(imageOrigins []string) string {
 
 func (srv *Web) securityHeaders() fiber.Handler {
 	csp := contentSecurityPolicy(srv.imageOrigins())
-	private := privatePaths()
+	noindex := routePrefixes(noindexRoutes)
 
 	return func(c fiber.Ctx) error {
-		if isPrivatePath(private, c.Path()) {
+		if matchesPrefix(noindex, c.Path()) {
 			c.Set("X-Robots-Tag", "noindex")
 		}
 		c.Set(fiber.HeaderContentSecurityPolicy, csp)

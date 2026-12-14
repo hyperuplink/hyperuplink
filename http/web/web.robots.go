@@ -7,27 +7,51 @@ import (
 	"xn--gckvb8fzb.com/glides/http/route"
 )
 
-var privateRoutes = []string{
+var disallowedRoutes = []string{
+	"New",
+	"Post",
+	"Report",
+	"Search",
+}
+
+var noindexRoutes = []string{
 	"Account",
 	"Admin",
+	"Attachment",
 	"Moderation",
 	"New",
 	"Post",
 	"Report",
 	"Search",
 	"Session",
+	"User",
 }
 
-func privatePaths() []string {
-	paths := make([]string, 0, len(privateRoutes))
-	for _, id := range privateRoutes {
-		paths = append(paths, "/"+route.For(id).AsURL())
+func routePrefix(id string) string {
+	prefix := "/" + route.For(id).AsURL()
+	if i := strings.Index(prefix, ":"); i >= 0 {
+		prefix = prefix[:i]
 	}
-	return paths
+	return strings.ToLower(prefix)
 }
 
-func isPrivatePath(paths []string, path string) bool {
-	for _, p := range paths {
+func routePrefixes(ids []string) []string {
+	prefixes := make([]string, 0, len(ids))
+	for _, id := range ids {
+		prefixes = append(prefixes, routePrefix(id))
+	}
+	return prefixes
+}
+
+func matchesPrefix(prefixes []string, path string) bool {
+	path = strings.ToLower(path)
+	for _, p := range prefixes {
+		if strings.HasSuffix(p, "/") || strings.HasSuffix(p, "~") {
+			if strings.HasPrefix(path, p) {
+				return true
+			}
+			continue
+		}
 		if path == p || strings.HasPrefix(path, p+"/") {
 			return true
 		}
@@ -35,17 +59,17 @@ func isPrivatePath(paths []string, path string) bool {
 	return false
 }
 
-func robotsText(paths []string) string {
+func robotsText(prefixes []string) string {
 	var sb strings.Builder
 	sb.WriteString("User-agent: *\n")
-	for _, p := range paths {
+	for _, p := range prefixes {
 		sb.WriteString("Disallow: " + p + "\n")
 	}
 	return sb.String()
 }
 
 func (srv *Web) robots() fiber.Handler {
-	body := robotsText(privatePaths())
+	body := robotsText(routePrefixes(disallowedRoutes))
 	return func(c fiber.Ctx) error {
 		c.Set(fiber.HeaderContentType, "text/plain; charset=utf-8")
 		return c.SendString(body)

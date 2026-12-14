@@ -33,6 +33,7 @@ import (
 	logicactivity "xn--gckvb8fzb.com/hyperuplink/logic/helpers/activity"
 	logicattachments "xn--gckvb8fzb.com/hyperuplink/logic/helpers/attachments"
 	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/links"
+	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/markup"
 	logicusers "xn--gckvb8fzb.com/hyperuplink/logic/root/admin/users"
 	logicsession "xn--gckvb8fzb.com/hyperuplink/logic/root/session"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
@@ -168,6 +169,10 @@ func main() {
 		rt.Error("users", "the renamed accounts could not be listed", "error", rerr)
 	} else if len(renames) > 0 {
 		rt.Warn("users", "the username migration renamed these accounts, because their names had characters a username can't have or differed from another one only in case", "renames", strings.Join(renames, ", "))
+	}
+
+	if _, merr := markup.RerenderStored(context.Background(), rt); merr != nil {
+		rt.Error("markup", "the stored posts could not be rendered again", "error", merr)
 	}
 
 	if hook, herr := gh.Repositories(rt).Setting.DropAttachmentsHook(context.Background()); herr != nil {
