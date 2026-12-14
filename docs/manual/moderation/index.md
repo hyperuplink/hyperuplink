@@ -27,9 +27,12 @@ action takes an optional reason, which goes into the moderation log.
 - _Move_: moves the topic into another forum you moderate. If the target forum
   has a topic with the same address, the moved one gets a number appended.
 
-Deleting a post, marking it as spam and restoring it close its open reports as
-well. A post that is deleted or marked as spam is gone for everyone else, from
-the search and the counts too, and stays reachable on its moderation page.
+Administrators also get _Ban author_ on the moderation page and in each row of
+the queue, which opens the [ban form]({{ manual "admin/users" }}) for the author
+of that post and closes the post's open reports once the ban is saved. Deleting
+a post, marking it as spam and restoring it close its open reports as well. A
+post that is deleted or marked as spam is gone for everyone else, from the
+search and the counts too, and stays reachable on its moderation page.
 
 ## Queue
 

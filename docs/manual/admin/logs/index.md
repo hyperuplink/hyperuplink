@@ -8,9 +8,12 @@ the thing that broke.
 
 Each row names the administrator, the action, the details and the time. _Updated
 settings_ is written whenever an admin page saves, _Visited page_ whenever an
-admin page is opened, and every action of a moderator on someone else's post,
-with its reason in the details, the same entries that the [moderation log]({{
-manual "moderation" }}) shows the moderators.
+admin page is opened, _Banned a user_, _Lifted a ban_, _Confirmed a user_ and
+_Deleted a user_ whenever an administrator does that on [Users]({{ manual
+"admin/users" }}), with the account and a ban's end and reason in the details,
+while the automatic end of a ban leaves no row, and every action of a moderator
+on someone else's post, with its reason in the details, the same entries that
+the [moderation log]({{ manual "moderation" }}) shows the moderators.
 
 The details column names the fields that were changed rather than the values
 they were changed to. The log tells you that someone edited the SMTP password

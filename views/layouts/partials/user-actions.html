@@ -25,17 +25,12 @@
           title="{{$_.T "unban"}}"
           {{ if $isSelf }}disabled=""{{ end }}>{{$_.T "unban"}}</button>
 </form>
+{{ else if $isSelf }}
+<button type="button" class="highlight" title="{{$_.T "ban"}}" disabled="">{{$_.T "ban"}}</button>
 {{ else }}
-<form method="post"
-      action="{{$site.GetRelRoot}}admin/users/ban"
-      class="flex-column">
-  <input type="hidden" name="_csrf" value="{{$site.GetCSRFToken}}">
-  <input type="hidden" name="id" value="{{$user.ID}}">
-  <button type="submit"
-          class="highlight"
-          title="{{$_.T "ban"}}"
-          {{ if $isSelf }}disabled=""{{ end }}>{{$_.T "ban"}}</button>
-</form>
+<a class="button highlight"
+   href="{{$site.GetRelRoot}}admin/users/ban?user={{$user.ID}}"
+   title="{{$_.T "ban"}}">{{$_.T "ban"}}</a>
 {{ end }}
 <form method="post"
       action="{{$site.GetRelRoot}}admin/users/delete"

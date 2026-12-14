@@ -26,6 +26,7 @@
             <th scope="col">{{$._.T "reports_col_reporter"}}</th>
             <th class="align-right" scope="col">{{$._.T "reports_col_date"}}</th>
             {{ if $resolved }}<th scope="col">{{$._.T "moderation_col_resolution"}}</th>{{ end }}
+            {{ if and (not $resolved) $.Session.CurrentUserHasAdminRole }}<th scope="col"></th>{{ end }}
           </tr>
         </thead>
         <tbody>
@@ -39,6 +40,13 @@
             <td>{{$report.AuthorUsername}}</td>
             <td class="align-right">{{$.Site.Date $report.CreatedAt}}</td>
             {{ if $resolved }}<td>{{$._.T (printf "moderation_resolution_%s" $report.Resolution)}}</td>{{ end }}
+            {{ if and (not $resolved) $.Session.CurrentUserHasAdminRole }}
+            <td class="align-right">
+              {{ if $report.TargetAuthorID }}
+              <a class="button danger" href="{{$.Site.GetRelRoot}}admin/users/ban?user={{$report.TargetAuthorID}}&target={{$report.Target}}&post={{$report.TargetShortID}}">{{$._.T "moderation_ban_author"}}</a>
+              {{ end }}
+            </td>
+            {{ end }}
           </tr>
           {{ end }}
         </tbody>

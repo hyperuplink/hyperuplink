@@ -12,11 +12,17 @@ ordinary one without needing a column of its own.
 - _Confirm_: activates an account without the user entering the token they were
   sent, which is what you reach for when the confirmation never arrived and the
   address is one you trust. Disabled on accounts that are confirmed already.
-- _Ban_ stops the account from being used, and _Unban_ puts it back.
+- _Ban_: opens a form with a reason and a duration, from one day to a year or
+  until you lift it. A banned account is signed out on its next request, its API
+  keys stop working, and signing in tells the member that the account is banned.
+  A ban with an end is lifted by the board within five minutes of that end, and
+  the list shows each ban's end and reason. _Unban_ lifts a ban at once.
 - _Delete_ removes the account.
 
-All four are disabled on your own account, so that an administrator cannot ban
-or delete themselves by clicking the wrong row.
+All four are disabled on your own account, and the board rejects a ban or a
+deletion of your own account and of the last administrator who is neither banned
+nor deleted. Every ban, unban, confirmation and deletion appears in [Logs]({{
+manual "admin/logs" }}) with the account and, for a ban, its end and reason.
 
 The same four actions sit on each user's [profile]({{ manual "user" }}), under
 _Administrate_, next to the group checkboxes that decide what that account may

@@ -112,6 +112,7 @@ var Routes route.Table = route.Table{
 	"AdminPermissions":                {Hierarchy: []string{"root", "admin", "permissions"}},
 	"AdminReports":                    {Hierarchy: []string{"root", "admin", "reports"}},
 	"AdminUsers":                      {Hierarchy: []string{"root", "admin", "users"}},
+	"AdminUsersBan":                   {Hierarchy: []string{"root", "admin", "users", "ban"}},
 	"Categories":                      {Hierarchy: []string{"root", "_:categories"}},
 	"CategoriesForums":                {Hierarchy: []string{"root", "_:categories", ":forums"}},
 	"CategoriesForumsTopics":          {Hierarchy: []string{"root", "_:categories", ":forums", ":topics"}},

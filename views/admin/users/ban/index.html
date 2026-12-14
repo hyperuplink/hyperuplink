@@ -1,0 +1,44 @@
+{{ $banned := .Data.Get "banned" }}
+{{ $post := .Data.Get "post" }}
+<div class="margin window active">
+  <div class="title-bar">
+    <div class="title-bar-text">{{$.Site.Title}}</div>
+  </div>
+  <div class="window-body {{$.Site.GetRoute.AsID}}">
+    <form method="post"
+          action="{{$.Site.GetFormAction}}"
+          class="flex-column gap padding">
+      <input type="hidden" name="_csrf" value="{{$.Site.GetCSRFToken}}">
+      <input type="hidden" name="id" value="{{$banned.ID}}">
+      {{ if $post }}
+      <input type="hidden" name="target" value="{{$post.Target}}">
+      <input type="hidden" name="post" value="{{$post.ShortID}}">
+      {{ end }}
+      <p>{{$._.T "ban_intro"}} <a href="{{$.Site.GetRelRoot}}~{{$banned.Username}}">{{$banned.Username}}</a></p>
+      {{ if $post }}
+      <p>{{$._.T "ban_post_intro"}}</p>
+      <blockquote class="lowered padding margin">{{$post.Text}}</blockquote>
+      {{ end }}
+      <div class="field flex-column">
+        <label for="reason">{{$._.T "ban_reason"}}:</label>
+        <input type="text" id="reason" name="reason" class="input" maxlength="256">
+      </div>
+      <div class="field flex-column">
+        <label for="days">{{$._.T "ban_duration"}}:</label>
+        <select id="days" name="days">
+          <option value="0">{{$._.T "ban_permanent"}}</option>
+          <option value="1">{{$._.T "ban_days_1"}}</option>
+          <option value="3">{{$._.T "ban_days_3"}}</option>
+          <option value="7">{{$._.T "ban_days_7"}}</option>
+          <option value="30">{{$._.T "ban_days_30"}}</option>
+          <option value="90">{{$._.T "ban_days_90"}}</option>
+          <option value="365">{{$._.T "ban_days_365"}}</option>
+        </select>
+      </div>
+      <div class="actions flex-row justify-end gap">
+        <a class="button" href="{{$.Site.GetRelRoot}}admin/users">{{$._.T "cancel"}}</a>
+        <button type="submit" class="button danger">{{$._.T "ban"}}</button>
+      </div>
+    </form>
+  </div>
+</div>

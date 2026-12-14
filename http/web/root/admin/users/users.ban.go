@@ -11,7 +11,7 @@ import (
 )
 
 func (r *Route) Ban(c fiber.Ctx) (err error) {
-	myRoute := route.For("AdminUsers")
+	myRoute := route.For("AdminUsersBan")
 	req := request.New(r, c, myRoute,
 		[]string{"base"}, myRoute.AsURL()+"/index",
 		myRoute.AsTitle())
@@ -22,16 +22,20 @@ func (r *Route) Ban(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
-	in := new(logicusers.UserInput)
-
+	in := new(logicusers.BanInput)
 	if ok := req.ValidateForm(in, reflect.TypeOf(*in)); !ok {
-		return req.RedirectToRoute(myRoute)
+		return req.RedirectBack()
 	}
 
-	err = logicusers.Ban(req.Context(), r.Runtime, in)
-	if ret, rerr := req.RespondOnError(err); ret == true {
+	actorID, _ := req.Session.GetUserUUID()
+	view, err := logicusers.Ban(req.Context(), r.Runtime, actorID, req.Perms(), in)
+	if ret, rerr := req.RedirectBackOnError(err); ret {
 		return rerr
 	}
 
-	return req.RedirectToRoute(myRoute)
+	req.Flash.SetInfo(req.In.Ts("user_banned"))
+	if view.Post != nil {
+		return req.RedirectToRoute(route.For("Moderation"))
+	}
+	return req.RedirectToRoute(route.For("AdminUsers"))
 }

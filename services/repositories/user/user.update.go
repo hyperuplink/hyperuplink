@@ -2,7 +2,10 @@ package user
 
 import (
 	"context"
+	"slices"
 	"time"
+	"xn--gckvb8fzb.com/hyperuplink/errs"
+	"xn--gckvb8fzb.com/hyperuplink/services/repositories/txretry"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -50,9 +53,30 @@ func (repo *Repository) SetOTP(ctx context.Context, model *user.User) error {
 		model.ID, model.OTPEnabled, model.OTPSecret, model.OTPTimestep)
 }
 
-func (repo *Repository) SetBanned(ctx context.Context, id uuid.UUID, at pgtype.Timestamp) error {
-	return repo.exec(ctx, `UPDATE users SET banned_at = $2, updated_at = NOW() WHERE id = $1`,
-		id, at)
+func (repo *Repository) SetBanned(
+	ctx context.Context,
+	id uuid.UUID,
+	at pgtype.Timestamp,
+	until pgtype.Timestamp,
+	reason string,
+) error {
+	return repo.exec(ctx, `UPDATE users SET
+		 banned_at =    $2
+		,banned_until = $3
+		,ban_reason =   $4
+		,updated_at =   NOW()
+		WHERE id = $1`,
+		id, at, until, reason)
+}
+
+func (repo *Repository) LiftExpiredBans(ctx context.Context) (lifted []string, err error) {
+	return database.Values[string](ctx, repo.db, `UPDATE users SET
+		 banned_at =    NULL
+		,banned_until = NULL
+		,ban_reason =   ''
+		,updated_at =   NOW()
+		WHERE banned_until IS NOT NULL AND banned_until <= (NOW() AT TIME ZONE 'UTC')
+		RETURNING username`)
 }
 
 func (repo *Repository) SetDeleted(ctx context.Context, id uuid.UUID, at pgtype.Timestamp) error {
@@ -157,4 +181,51 @@ func (repo *Repository) AcceptOTPStep(ctx context.Context, id uuid.UUID, step in
 	}
 
 	return result.RowsAffected() == 1, nil
+}
+
+func (repo *Repository) asActiveAdmin(
+	ctx context.Context,
+	actorID uuid.UUID,
+	write func(tx *database.Tx) error,
+) error {
+	return txretry.Do(ctx, repo.db, func(tx *database.Tx) error {
+		admins, err := database.Values[uuid.UUID](ctx, tx, `SELECT id FROM users
+			WHERE role = 'admin' AND banned_at IS NULL AND deleted_at IS NULL
+			ORDER BY id FOR NO KEY UPDATE`)
+		if err != nil {
+			return err
+		}
+		if !slices.Contains(admins, actorID) {
+			return errs.ErrForbidden
+		}
+		return write(tx)
+	})
+}
+
+func (repo *Repository) BanAs(
+	ctx context.Context,
+	actorID uuid.UUID,
+	id uuid.UUID,
+	at pgtype.Timestamp,
+	until pgtype.Timestamp,
+	reason string,
+) error {
+	return repo.asActiveAdmin(ctx, actorID, func(tx *database.Tx) error {
+		_, err := database.Exec(ctx, tx, `UPDATE users SET
+			 banned_at =    $2
+			,banned_until = $3
+			,ban_reason =   $4
+			,updated_at =   NOW()
+			WHERE id = $1`,
+			id, at, until, reason)
+		return err
+	})
+}
+
+func (repo *Repository) DeleteAs(ctx context.Context, actorID uuid.UUID, id uuid.UUID, at pgtype.Timestamp) error {
+	return repo.asActiveAdmin(ctx, actorID, func(tx *database.Tx) error {
+		_, err := database.Exec(ctx, tx, `UPDATE users SET deleted_at = $2, updated_at = NOW() WHERE id = $1`,
+			id, at)
+		return err
+	})
 }

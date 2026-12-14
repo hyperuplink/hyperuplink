@@ -24,7 +24,8 @@ func New(
 	r.Router.Route("/"+r.Path, func(base fiber.Router) {
 		base.Get("", r.Index).Name("index")
 		base.Post("/confirm", r.Confirm).Name("confirm")
-		base.Post("/ban", r.Ban).Name("ban")
+		base.Get("/"+route.For("AdminUsersBan").Pathname(), r.BanShow).Name("ban.show")
+		base.Post("/"+route.For("AdminUsersBan").Pathname(), r.Ban).Name("ban")
 		base.Post("/unban", r.Unban).Name("unban")
 		base.Post("/delete", r.Delete).Name("delete")
 	}, r.Path+".")

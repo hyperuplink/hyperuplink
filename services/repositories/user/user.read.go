@@ -150,6 +150,7 @@ func (repo *Repository) AllToNotifyForReply(
 		LEFT JOIN settings s ON s.id = $7 || u.id::text
 		WHERE u.id <> $3
 		AND u.confirmed_at IS NOT NULL AND u.email <> ''
+		AND u.banned_at IS NULL AND u.deleted_at IS NULL
 		AND COALESCE((s.json_value ->> $8)::boolean, $9)
 		AND (
 			u.role = $4
@@ -218,4 +219,9 @@ func (repo *Repository) RenamedByMigration(ctx context.Context) (renames []strin
 		WHERE u.deleted_at IS NULL
 		ORDER BY u.username LIMIT 50`,
 	)
+}
+
+func (repo *Repository) CountActiveAdmins(ctx context.Context) (count int, err error) {
+	return database.Value[int](ctx, repo.db, `SELECT COUNT(*)::int FROM users
+		WHERE role = 'admin' AND banned_at IS NULL AND deleted_at IS NULL`)
 }

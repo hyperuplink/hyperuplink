@@ -13,6 +13,8 @@ import (
 // @Failure		401	{object}	problem.Problem
 // @Failure		403	{object}	problem.Problem
 // @Failure		404	{object}	problem.Problem
+// @Failure		409	{object}	problem.Problem
+// @Failure		422	{object}	problem.Problem
 // @Security		BearerAuth
 // @Router			/admin/users/{user} [delete]
 func (r *Route) Destroy(c fiber.Ctx) (err error) {

@@ -275,7 +275,7 @@ func TestAdminConfirmMovesThePendingAddress(t *testing.T) {
 	h := apiTest(t)
 
 	usr := signUpPending(t, h, "adminconfirmed", "adminconfirmed@example.org")
-	if err := logicusers.Confirm(h.ctx, h.rt, &logicusers.UserInput{ID: usr.ID.String()}); err != nil {
+	if err := logicusers.Confirm(h.ctx, h.rt, h.users["admin"].ID, &logicusers.UserInput{ID: usr.ID.String()}); err != nil {
 		t.Fatal(err)
 	}
 

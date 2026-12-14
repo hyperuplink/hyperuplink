@@ -44,6 +44,9 @@
         {{ if gt $openReports 0 }}
         <button type="submit" class="button" formaction="{{$.Site.HrefTo "post/dismiss"}}">{{$._.T "moderation_dismiss"}}</button>
         {{ end }}
+        {{ if $.Session.CurrentUserHasAdminRole }}
+        <a class="button danger" href="{{$.Site.GetRelRoot}}admin/users/ban?user={{$post.AuthorID}}&target={{$post.Target}}&post={{$post.ShortID}}">{{$._.T "moderation_ban_author"}}</a>
+        {{ end }}
         {{ if $post.IsTopic }}
         <button type="submit" class="button" name="on" value="{{ if $post.Topic.LockedAt.Valid }}false{{ else }}true{{ end }}" formaction="{{$.Site.HrefTo "post/lock"}}">{{ if $post.Topic.LockedAt.Valid }}{{$._.T "moderation_unlock"}}{{ else }}{{$._.T "moderation_lock"}}{{ end }}</button>
         <button type="submit" class="button" name="on" value="{{ if $post.Topic.Pinned }}false{{ else }}true{{ end }}" formaction="{{$.Site.HrefTo "post/pin"}}">{{ if $post.Topic.Pinned }}{{$._.T "moderation_unpin"}}{{ else }}{{$._.T "moderation_pin"}}{{ end }}</button>

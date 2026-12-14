@@ -63,7 +63,7 @@ func CheckPassword(
 	usr, err = gh.Repositories(rt).User.GetByUsername(ctx,
 		username,
 		common.QueryOptions{
-			WithBanned:  false,
+			WithBanned:  true,
 			WithSpammed: false,
 			WithDeleted: false,
 			Limit:       1,
@@ -91,6 +91,9 @@ func CheckPassword(
 		return nil, cerr
 	}
 
+	if usr.BannedAt.Valid {
+		return nil, errs.ErrAccountBanned
+	}
 	if !usr.IsConfirmed() {
 		return nil, errs.ErrAccountUnconfirmed
 	}

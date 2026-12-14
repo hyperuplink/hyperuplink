@@ -28,10 +28,11 @@ func (r *Route) Delete(c fiber.Ctx) (err error) {
 		return req.RedirectToRoute(myRoute)
 	}
 
-	err = logicusers.Delete(req.Context(), r.Runtime, in)
-	if ret, rerr := req.RespondOnError(err); ret == true {
+	actorID, _ := req.Session.GetUserUUID()
+	err = logicusers.Delete(req.Context(), r.Runtime, actorID, in)
+	if ret, rerr := req.RedirectBackOnError(err); ret {
 		return rerr
 	}
 
-	return req.RedirectToRoute(myRoute)
+	return req.RedirectBack()
 }

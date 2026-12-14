@@ -19,6 +19,7 @@ func (repo *Repository) VAllReports(
 			 pe.*
 			,COALESCE(t.text, r.text, '') AS target_text
 			,COALESCE(tu.username, ru.username, '') AS target_author_username
+			,COALESCE(t.author_id::text, r.author_id::text, '') AS target_author_id
 			,COALESCE(au.username, '') AS author_username
 			,COALESCE(c.slug, '') AS category_slug
 			,COALESCE(f.slug, '') AS forum_slug
@@ -73,6 +74,7 @@ func (repo *Repository) VReportQueue(
 			 pe.*
 			,COALESCE(t.text, r.text, '') AS target_text
 			,COALESCE(tu.username, ru.username, '') AS target_author_username
+			,COALESCE(t.author_id::text, r.author_id::text, '') AS target_author_id
 			,COALESCE(au.username, '') AS author_username
 			,COALESCE(c.slug, '') AS category_slug
 			,COALESCE(f.slug, '') AS forum_slug

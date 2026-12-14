@@ -15,6 +15,11 @@
            title="{{$address}}"
            class="{{ if .DeletedAt.Valid }}deleted{{ else if .BannedAt.Valid }}banned{{ else if not .ConfirmedAt.Valid }}unconfirmed{{ end }}">{{$address}}</a>
       </div>
+      {{ if .BannedAt.Valid }}
+      <div class="ban-info lowered padding">
+        {{ if .BannedUntil.Valid }}{{$._.T "ban_until"}} {{$.Site.DateTime .BannedUntil}}{{ else }}{{$._.T "ban_permanent"}}{{ end }}{{ if .BanReason }}: {{.BanReason}}{{ end }}
+      </div>
+      {{ end }}
       {{ template "views/layouts/partials/user-actions" dict "Site" $.Site "_" $._ "Session" $.Session "User" . }}
     </div>
     {{ end }}

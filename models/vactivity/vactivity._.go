@@ -32,6 +32,8 @@ func (m VActivity) ActionKey() string {
 		return "logs_action_visit"
 	case activity.AdminSettingsUpdate:
 		return "logs_action_settings_update"
+	case activity.AdminBan, activity.AdminUnban, activity.AdminConfirm, activity.AdminDelete:
+		return "logs_action_" + string(m.Kind)
 	default:
 		if strings.HasPrefix(string(m.Kind), "moderation_") {
 			return "logs_action_" + string(m.Kind)
@@ -45,6 +47,17 @@ func (m VActivity) Details() string {
 
 	if strings.HasPrefix(string(m.Kind), "moderation_") {
 		return ctx.Reason
+	}
+
+	if m.Subject == activity.User {
+		details := ctx.Username
+		if ctx.Until != "" {
+			details += " → " + ctx.Until
+		}
+		if ctx.Reason != "" {
+			details += ": " + ctx.Reason
+		}
+		return details
 	}
 
 	if ctx.Setting == "" {

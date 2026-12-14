@@ -12,6 +12,7 @@ type VPostEvent struct {
 
 	TargetText           string `json:"target_text"`
 	TargetAuthorUsername string `json:"target_author_username"`
+	TargetAuthorID       string `json:"target_author_id"`
 	AuthorUsername       string `json:"author_username"`
 
 	CategorySlug  string `json:"category_slug"`

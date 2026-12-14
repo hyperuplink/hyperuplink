@@ -2530,6 +2530,18 @@
                         "schema": {
                             "$ref": "#/definitions/problem.Problem"
                         }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
                     }
                 },
                 "security": [
@@ -2541,6 +2553,10 @@
         },
         "/admin/users/{user}/ban": {
             "post": {
+                "description": "Bans the user, for days days when days is above 0 and for good\notherwise, with an optional reason that the admin log keeps. A ban\nends the user's sessions and keys on their next request, and a\ntemporary one is lifted by the board within five minutes of its end.\nAdministrators can't ban themselves or the last administrator.",
+                "consumes": [
+                    "application/json"
+                ],
                 "tags": [
                     "admin"
                 ],
@@ -2552,6 +2568,14 @@
                         "name": "user",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "description": "The reason and the duration",
+                        "name": "request",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/users.BanBody"
+                        }
                     }
                 ],
                 "responses": {
@@ -2572,6 +2596,18 @@
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
                         "schema": {
                             "$ref": "#/definitions/problem.Problem"
                         }
@@ -5745,6 +5781,20 @@
                 }
             }
         },
+        "users.BanBody": {
+            "type": "object",
+            "properties": {
+                "days": {
+                    "type": "integer",
+                    "maximum": 3650,
+                    "minimum": 0
+                },
+                "reason": {
+                    "type": "string",
+                    "maxLength": 256
+                }
+            }
+        },
         "view.Account": {
             "type": "object",
             "properties": {
@@ -5807,7 +5857,13 @@
         "view.AdminUser": {
             "type": "object",
             "properties": {
+                "ban_reason": {
+                    "type": "string"
+                },
                 "banned_at": {
+                    "type": "string"
+                },
+                "banned_until": {
                     "type": "string"
                 },
                 "confirmed_at": {

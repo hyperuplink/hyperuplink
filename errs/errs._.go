@@ -131,6 +131,15 @@ var (
 	ErrTopicLocked error = newPublic(
 		"err_topic_locked",
 	)
+	ErrAdminSelf error = newPublic(
+		"err_admin_self",
+	)
+	ErrLastAdmin error = newPublic(
+		"err_last_admin",
+	)
+	ErrAccountBanned error = newPublic(
+		"err_account_banned",
+	)
 	ErrParentDeleted error = newPublic(
 		"err_parent_deleted",
 	)

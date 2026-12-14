@@ -27,7 +27,8 @@ func TestAStaleProfileSaveKeepsAConcurrentBan(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err = logicusers.Ban(h.ctx, h.rt, &logicusers.UserInput{ID: stale.ID.String()}); err != nil {
+	admin := h.users["admin"]
+	if _, err = logicusers.Ban(h.ctx, h.rt, admin.ID, h.perms(admin), &logicusers.BanInput{ID: stale.ID.String()}); err != nil {
 		t.Fatal(err)
 	}
 

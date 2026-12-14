@@ -2,12 +2,19 @@ package users
 
 import (
 	"context"
+
 	"github.com/gofiber/fiber/v3"
+	"github.com/google/uuid"
 	"xn--gckvb8fzb.com/glides/http/route"
 	"xn--gckvb8fzb.com/glides/runtime"
 	"xn--gckvb8fzb.com/hyperuplink/http/api/request"
 	logicusers "xn--gckvb8fzb.com/hyperuplink/logic/root/admin/users"
 )
+
+type BanBody struct {
+	Reason string `json:"reason" validate:"omitempty,max=256"`
+	Days   int    `json:"days" validate:"min=0,max=3650"`
+}
 
 type Route struct {
 	route.RouteController
@@ -38,7 +45,7 @@ func New(
 
 func (r *Route) action(
 	c fiber.Ctx,
-	fn func(context.Context, *runtime.Runtime, *logicusers.UserInput) error,
+	fn func(context.Context, *runtime.Runtime, uuid.UUID, *logicusers.UserInput) error,
 ) (err error) {
 	req := request.New(r, c)
 
@@ -51,7 +58,7 @@ func (r *Route) action(
 		return rerr
 	}
 
-	err = fn(req.Context(), r.Runtime, &logicusers.UserInput{ID: id.String()})
+	err = fn(req.Context(), r.Runtime, req.User().ID, &logicusers.UserInput{ID: id.String()})
 	if ret, rerr := req.RespondOnError(err); ret {
 		return rerr
 	}

@@ -32,6 +32,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/http/web"
 	logicactivity "xn--gckvb8fzb.com/hyperuplink/logic/helpers/activity"
 	logicattachments "xn--gckvb8fzb.com/hyperuplink/logic/helpers/attachments"
+	logicusers "xn--gckvb8fzb.com/hyperuplink/logic/root/admin/users"
 	logicsession "xn--gckvb8fzb.com/hyperuplink/logic/root/session"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
 	"xn--gckvb8fzb.com/hyperuplink/services/activity"
@@ -312,6 +313,14 @@ func registerCronFunctions(rt *runtime.Runtime) (err error) {
 		logicactivity.CleanupAdminLogID,
 		logicactivity.CleanupAdminLogSpec,
 		func(ctx context.Context) error { return logicactivity.CleanupAdminLog(ctx, rt) },
+	); err != nil {
+		return err
+	}
+
+	if err = servicescron.From(rt).Register(
+		logicusers.LiftExpiredBansID,
+		logicusers.LiftExpiredBansSpec,
+		func(ctx context.Context) error { return logicusers.LiftExpiredBans(ctx, rt) },
 	); err != nil {
 		return err
 	}

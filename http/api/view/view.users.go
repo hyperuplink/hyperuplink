@@ -46,9 +46,11 @@ type OTPEnrollment struct {
 
 type AdminUser struct {
 	Account
-	MemberOf  []string `json:"member_of"`
-	BannedAt  Time     `json:"banned_at"`
-	DeletedAt Time     `json:"deleted_at"`
+	MemberOf    []string `json:"member_of"`
+	BannedAt    Time     `json:"banned_at"`
+	BannedUntil Time     `json:"banned_until"`
+	BanReason   string   `json:"ban_reason"`
+	DeletedAt   Time     `json:"deleted_at"`
 }
 
 type Key struct {
@@ -165,10 +167,12 @@ func (m *Mapper) AdminUser(usr *user.User) AdminUser {
 	}
 
 	return AdminUser{
-		Account:   m.Account(usr, nil, nil),
-		MemberOf:  memberOf,
-		BannedAt:  NewTime(usr.BannedAt),
-		DeletedAt: NewTime(usr.DeletedAt),
+		Account:     m.Account(usr, nil, nil),
+		MemberOf:    memberOf,
+		BannedAt:    NewTime(usr.BannedAt),
+		BannedUntil: NewTime(usr.BannedUntil),
+		BanReason:   usr.BanReason,
+		DeletedAt:   NewTime(usr.DeletedAt),
 	}
 }
 

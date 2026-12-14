@@ -24,6 +24,11 @@ const (
 	ModerationUnpin   Kind = "moderation_unpin"
 	ModerationMove    Kind = "moderation_move"
 	ModerationDismiss Kind = "moderation_dismiss"
+
+	AdminBan     Kind = "admin_ban"
+	AdminUnban   Kind = "admin_unban"
+	AdminConfirm Kind = "admin_confirm"
+	AdminDelete  Kind = "admin_delete"
 )
 
 type Subject string
@@ -32,6 +37,7 @@ const (
 	Topic   Subject = "topic"
 	Reply   Subject = "reply"
 	Setting Subject = "setting"
+	User    Subject = "user"
 	Page    Subject = "page"
 )
 
@@ -70,6 +76,10 @@ func AdminKinds() []string {
 	return append([]string{
 		string(AdminVisit),
 		string(AdminSettingsUpdate),
+		string(AdminBan),
+		string(AdminUnban),
+		string(AdminConfirm),
+		string(AdminDelete),
 	}, ModerationKinds()...)
 }
 
@@ -90,6 +100,8 @@ type Context struct {
 	CategoryID string   `json:"category_id,omitempty"`
 	AuthorID   string   `json:"author_id,omitempty"`
 	ForumID    string   `json:"forum_id,omitempty"`
+	Username   string   `json:"username,omitempty"`
+	Until      string   `json:"until,omitempty"`
 }
 
 type Key struct {
@@ -186,6 +198,26 @@ func NewModeration(
 		Key:       Key{Kind: kind, ActorID: actorID},
 		Subject:   subject,
 		SubjectID: uuid.NullUUID{UUID: subjectID, Valid: true},
+		Context:   ctx,
+		Count:     1,
+	}, nil
+}
+
+func NewAdminUserAction(
+	kind Kind,
+	actorID uuid.UUID,
+	userID uuid.UUID,
+	context Context,
+) (rec Record, err error) {
+	var ctx []byte
+	if ctx, err = json.Marshal(context); err != nil {
+		return rec, err
+	}
+
+	return Record{
+		Key:       Key{Kind: kind, ActorID: actorID},
+		Subject:   User,
+		SubjectID: uuid.NullUUID{UUID: userID, Valid: true},
 		Context:   ctx,
 		Count:     1,
 	}, nil
