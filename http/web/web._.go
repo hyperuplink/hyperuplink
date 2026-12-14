@@ -118,6 +118,7 @@ func (srv *Web) loadMiddlewares() (err error) {
 		healthcheck.New())
 	srv.app.Get(fmt.Sprintf("/_internal/health%s", healthcheck.StartupEndpoint),
 		healthcheck.New())
+	srv.app.Get("/"+route.For("Robots").Pathname(), srv.robots())
 
 	if err = srv.loadStaticRoutes(); err != nil {
 		return err

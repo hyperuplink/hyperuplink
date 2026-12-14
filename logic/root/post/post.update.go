@@ -8,11 +8,11 @@ import (
 
 	"github.com/google/uuid"
 	"xn--gckvb8fzb.com/glides/runtime"
-	"xn--gckvb8fzb.com/glides/services/markdown"
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	logicattachments "xn--gckvb8fzb.com/hyperuplink/logic/helpers/attachments"
+	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/markup"
 	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/posting"
 	"xn--gckvb8fzb.com/hyperuplink/models/activity"
 	"xn--gckvb8fzb.com/hyperuplink/models/permission"
@@ -56,7 +56,7 @@ func Update(
 		return nil, err
 	}
 
-	html, err := markdown.From(rt).Convert(in.Text)
+	html, err := markup.Convert(in.Text)
 	if err != nil {
 		return nil, err
 	}

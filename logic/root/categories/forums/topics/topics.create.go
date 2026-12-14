@@ -8,10 +8,10 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/lithammer/shortuuid/v4"
 	"xn--gckvb8fzb.com/glides/runtime"
-	"xn--gckvb8fzb.com/glides/services/markdown"
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
+	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/markup"
 	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/paging"
 	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/posting"
 	"xn--gckvb8fzb.com/hyperuplink/models/forum"
@@ -96,7 +96,7 @@ func CreateReply(
 	}
 	rep.AuthorID = authorID
 	rep.Text = in.Text
-	if rep.HTML, err = markdown.From(rt).Convert(rep.Text); err != nil {
+	if rep.HTML, err = markup.Convert(rep.Text); err != nil {
 		return nil, err
 	}
 

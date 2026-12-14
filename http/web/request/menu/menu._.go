@@ -116,17 +116,6 @@ func (m *Menu) FileMenu(forRole user.Role) []MenuItem {
 			Title:    m.T("new"),
 			Href:     newpostUrl,
 		},
-		// TODO: Implement Open for recently viewed posts
-		// {
-		// 	Label: m.T("open"),
-		// 	SubItems: []MenuItem{
-		// 		{ // TODO: List of previously opened posts
-		// 			Label: m.T("Hetzner experiences?"),
-		// 			Title: m.T("Hetzner experiences?"),
-		// 			Href:  route.For("CategoriesForumsTopics").AsURL(),
-		// 		},
-		// 	},
-		// },
 		{
 			IsSeparator: true,
 		},
@@ -134,19 +123,6 @@ func (m *Menu) FileMenu(forRole user.Role) []MenuItem {
 			Label: m.T(route.For("Search").AsTitle()),
 			Title: m.T(route.For("Search").AsTitle()),
 			Href:  route.For("Search").AsURL(),
-		},
-		{
-			IsSeparator: true,
-		},
-		{
-			Label: m.T("rss"),
-			Title: m.T("rss"),
-			Href:  route.For("current").AsURL() + "?format=rss", // TODO: Implement current route
-		},
-		{
-			Label: m.T("print"),
-			Title: m.T("print"),
-			Href:  route.For("current").AsURL() + "?format=print", // TODO: Implement current route
 		},
 	}
 

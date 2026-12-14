@@ -14,7 +14,8 @@ A topic needs a subject and some text, a reply needs only the text, and both are
 written in _Markdown_. Headings, emphasis, lists, links, tables, task lists,
 strikethrough and fenced code blocks with syntax highlighting all work. Raw HTML
 is stripped instead of being rendered, which is how one user's post is kept from
-rewriting another user's page.
+rewriting another user's page. Links to other sites get
+`rel="nofollow ugc noopener"`.
 
 A new account may post only a few topics and replies per hour and no links or
 images, depending on the administrator's [settings]({{ manual "admin/auth" }}).
@@ -22,10 +23,8 @@ Where the administrator holds first posts, your first topic or reply waits for a
 moderator's approval, and the board shows a notice instead of the post until
 then.
 
-The _File_, _Edit_, _Format_ and _Help_ menus above the text area are part of
-the editor window. Since the board runs without JavaScript, formatting is
-something you type rather than something a toolbar does for you, and the hint
-underneath the field says so.
+Since the board runs without JavaScript, there's no toolbar, and you format the
+text by writing Markdown.
 
 ## Attachments
 

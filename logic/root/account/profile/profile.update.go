@@ -3,8 +3,8 @@ package profile
 import (
 	"context"
 	"xn--gckvb8fzb.com/glides/runtime"
-	"xn--gckvb8fzb.com/glides/services/markdown"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
+	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/markup"
 	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/posting"
 	"xn--gckvb8fzb.com/hyperuplink/models/setting"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
@@ -19,7 +19,7 @@ func Update(
 ) (err error) {
 	signatureHTML := ""
 	if in.SignatureText != "" {
-		if signatureHTML, err = markdown.From(rt).Convert(in.SignatureText); err != nil {
+		if signatureHTML, err = markup.Convert(in.SignatureText); err != nil {
 			return err
 		}
 	}
