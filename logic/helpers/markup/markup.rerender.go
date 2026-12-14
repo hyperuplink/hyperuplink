@@ -12,7 +12,7 @@ import (
 	repoSetting "xn--gckvb8fzb.com/hyperuplink/services/repositories/setting"
 )
 
-const Version = 1
+const Version = 2
 
 func RerenderStored(ctx context.Context, rt *runtime.Runtime) (changed int64, err error) {
 	repos := gh.Repositories(rt)

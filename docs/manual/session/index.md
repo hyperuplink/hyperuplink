@@ -57,9 +57,12 @@ new name from then on.
 
 Where the administrator configured OAuth providers, buttons for them appear
 underneath the form. Signing in through one of them requires the provider to
-hand over an email address **and** to confirm that it has been verified, and a
-provider that does neither is rejected, because the board would otherwise be
-trusting an address that nobody ever checked.
+give an email address **and** to confirm that it has been verified, which GitHub
+and Google do, while Facebook, Slack and Reddit don't, and sign-ins through
+those are rejected. An address that belongs to an account on the board signs you
+into that account, unless the account is banned, and any other address gets a
+new account with a name taken from the provider. A board that takes only JIDs
+creates no accounts this way.
 
 ## Forgotten passwords
 

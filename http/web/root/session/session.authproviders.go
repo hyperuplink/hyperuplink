@@ -1,6 +1,7 @@
 package session
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/markbates/goth"
@@ -12,6 +13,7 @@ import (
 
 	"xn--gckvb8fzb.com/glides/runtime"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
+	logicsession "xn--gckvb8fzb.com/hyperuplink/logic/root/session"
 )
 
 func authProviderCallbackURL(baseURL, name string) string {
@@ -24,7 +26,11 @@ func buildAuthProvider(ap gh.AuthProvider, baseURL string) goth.Provider {
 
 	switch name {
 	case "github":
-		return github.New(ap.Key, ap.Secret, callbackURL, ap.Scopes...)
+		scopes := ap.Scopes
+		if !slices.Contains(scopes, logicsession.GitHubEmailScope) {
+			scopes = append(slices.Clone(scopes), logicsession.GitHubEmailScope)
+		}
+		return github.New(ap.Key, ap.Secret, callbackURL, scopes...)
 	case "google":
 		return google.New(ap.Key, ap.Secret, callbackURL, ap.Scopes...)
 	case "facebook":
@@ -56,6 +62,9 @@ func RegisterAuthProviders(rt *runtime.Runtime, baseURL string) error {
 		if provider == nil {
 			rt.Warn("auth_provider", "unsupported provider type", "type", ap.Type)
 			continue
+		}
+		if !logicsession.OAuthProviderVerifies(ap.Type) {
+			rt.Warn("auth_provider", "the provider gives no verified address, and every sign-in through it is rejected", "type", ap.Type)
 		}
 
 		built = append(built, provider)

@@ -2,6 +2,7 @@ package markup
 
 import (
 	"bytes"
+	"regexp"
 	"strings"
 	"sync"
 
@@ -15,7 +16,13 @@ import (
 	"github.com/yuin/goldmark/util"
 )
 
-const ExternalRel = "nofollow ugc noopener"
+const (
+	ExternalRel    = "nofollow ugc noopener"
+	AttachmentPath = "/attachment/"
+)
+
+var attachmentImage = regexp.MustCompile(`^` + regexp.QuoteMeta(AttachmentPath) +
+	`[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
 var (
 	once     sync.Once
@@ -55,6 +62,43 @@ func Convert(src string) (string, error) {
 type relTransformer struct{}
 
 func (relTransformer) Transform(doc *ast.Document, reader text.Reader, _ parser.Context) {
+	var images []*ast.Image
+	_ = ast.Walk(doc, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
+		if img, ok := n.(*ast.Image); ok && entering && !attachmentImage.Match(util.URLEscape(img.Destination, true)) {
+			images = append(images, img)
+		}
+		return ast.WalkContinue, nil
+	})
+	for _, img := range images {
+		parent := img.Parent()
+		dataURL := bytes.HasPrefix(bytes.ToLower(bytes.TrimSpace(img.Destination)), []byte("data:"))
+		if dataURL || insideLink(img) {
+			if !img.HasChildren() && !dataURL {
+				parent.InsertBefore(parent, img, ast.NewString(img.Destination))
+			}
+			for child := img.FirstChild(); child != nil; {
+				next := child.NextSibling()
+				parent.InsertBefore(parent, img, child)
+				child = next
+			}
+			parent.RemoveChild(parent, img)
+			continue
+		}
+
+		link := ast.NewLink()
+		link.Destination = img.Destination
+		link.Title = img.Title
+		if !img.HasChildren() {
+			link.AppendChild(link, ast.NewString(img.Destination))
+		}
+		for child := img.FirstChild(); child != nil; {
+			next := child.NextSibling()
+			link.AppendChild(link, child)
+			child = next
+		}
+		parent.ReplaceChild(parent, img, link)
+	}
+
 	_ = ast.Walk(doc, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
 		if !entering {
 			return ast.WalkContinue, nil
@@ -71,6 +115,16 @@ func (relTransformer) Transform(doc *ast.Document, reader text.Reader, _ parser.
 		}
 		return ast.WalkContinue, nil
 	})
+}
+
+func insideLink(n ast.Node) bool {
+	for p := n.Parent(); p != nil; p = p.Parent() {
+		switch p.(type) {
+		case *ast.Link, *ast.AutoLink:
+			return true
+		}
+	}
+	return false
 }
 
 func onBoard(destination []byte) bool {

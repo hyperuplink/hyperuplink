@@ -15,7 +15,11 @@ written in _Markdown_. Headings, emphasis, lists, links, tables, task lists,
 strikethrough and fenced code blocks with syntax highlighting all work. Raw HTML
 is stripped instead of being rendered, which is how one user's post is kept from
 rewriting another user's page. Links to other sites get
-`rel="nofollow ugc noopener"`.
+`rel="nofollow ugc noopener"`. An image in the text shows only when it's one of
+the board's attachments, `![name](/attachment/<id>)` with the address of the
+attachment's link, and any other image becomes a link to its address, or only
+its description where it's already inside a link, so that reading a post doesn't
+load anything from other sites.
 
 A new account may post only a few topics and replies per hour and no links or
 images, depending on the administrator's [settings]({{ manual "admin/auth" }}).

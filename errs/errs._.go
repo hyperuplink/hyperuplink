@@ -206,6 +206,9 @@ var (
 	ErrOAuthEmailUnverified error = newPublic(
 		"err_oauth_email_unverified",
 	)
+	ErrOAuthAddressNotAllowed error = newPublic(
+		"err_oauth_address_not_allowed",
+	)
 	ErrPollKindInvalid error = newPublic(
 		"err_poll_kind_invalid",
 	)

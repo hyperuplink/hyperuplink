@@ -26,16 +26,17 @@ file, which leaves the secrets of [two-factor authentication]({{ manual
 "account/twofactor" }}) unencrypted in the database, meaning that anyone who
 reads a dump or a backup of it can generate every member's codes. Set the key to
 at least 32 random bytes and restart the board, which then encrypts the stored
-secrets. A changed or lost key makes every encrypted secret unreadable, and the
-affected members need an administrator to switch their two-factor authentication
-off on [Users]({{ manual "admin/users" }}). This issue has no button, since the
-fix is in the configuration file alone, and a board in development mode doesn't
-report it.
+secrets. [Authentication]({{ manual "admin/auth" }}) explains how to generate
+the key and where to keep it. A changed or lost key makes every encrypted secret
+unreadable, and the affected members need an administrator to switch their
+two-factor authentication off on [Users]({{ manual "admin/users" }}). This issue
+has no button, since the fix is in the configuration file alone, and a board in
+development mode doesn't report it.
 
 The third is a member whose two-factor secret the configured `OTPKey` can't
 decrypt, because the key was changed or emptied after the member turned
-two-factor authentication on. The board log names those accounts at every start,
-and a key that decrypts none of the stored secrets stops the start. Those
+two-factor authentication on. The board's log lists those accounts at every
+start, and a key that decrypts none of the stored secrets stops the start. Those
 members can sign in with a recovery code, and the button takes you to [Users]({{
 manual "admin/users" }}), where switching their two-factor authentication off
 gets them in. Putting the original key back makes the secrets readable again.

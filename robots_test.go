@@ -6,8 +6,10 @@ import (
 	"github.com/google/uuid"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
+	"xn--gckvb8fzb.com/glides/http/route"
 	"xn--gckvb8fzb.com/glides/services/database"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/markup"
@@ -118,7 +120,7 @@ func TestStoredPostsAreRenderedAgainOnce(t *testing.T) {
 	}
 
 	var version string
-	if err = db.QueryRow(h.ctx, `SELECT json_value->>'version' FROM settings WHERE id = 'markup'`).Scan(&version); err != nil || version != "1" {
+	if err = db.QueryRow(h.ctx, `SELECT json_value->>'version' FROM settings WHERE id = 'markup'`).Scan(&version); err != nil || version != strconv.Itoa(markup.Version) {
 		t.Fatalf("the markup row has version %q: %v", version, err)
 	}
 
@@ -161,5 +163,32 @@ func TestRerenderKeepsAnEditMadeDuringTheWalk(t *testing.T) {
 	}
 	if html != "<p>after the edit</p>" {
 		t.Errorf("the re-render overwrote the edit with %s", html)
+	}
+}
+
+func TestMarkupKnowsTheAttachmentRoute(t *testing.T) {
+	apiTest(t)
+	path := "/" + route.For("Attachment").Fill(map[string]string{"attachment": uuid.NewString()}).AsURL()
+	html, err := markup.Convert("![x](" + path + ")")
+	if err != nil || !strings.Contains(html, `<img src="`+path+`"`) {
+		t.Errorf("the attachment route %s renders as %s, %v", path, html, err)
+	}
+}
+
+func TestRemoteImagesInPostsBecomeLinks(t *testing.T) {
+	h := apiTest(t)
+	b := h.modBoard(t, "images")
+
+	res := h.do(t, http.MethodPost, "/api/v1/topics", h.keys["vera"], map[string]any{
+		"forum_id": b.outside.String(), "name": "A tracking pixel",
+		"text": "![pixel](https://tracker.example/p.png) and ![](/session/signout)",
+	})
+	expectStatus(t, res, 201)
+	html := object(t, res.JSON(t), "topic")["html"].(string)
+	if strings.Contains(html, "<img") {
+		t.Errorf("a remote image is still an image: %s", html)
+	}
+	if !strings.Contains(html, `<a href="https://tracker.example/p.png" rel="nofollow ugc noopener">pixel</a>`) {
+		t.Errorf("the remote image isn't a link: %s", html)
 	}
 }

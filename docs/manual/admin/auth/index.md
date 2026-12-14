@@ -38,6 +38,48 @@ lists, counts or the search, and their authors see their held replies at the end
 of the topic. Once a post of an account is approved, its later posts appear at
 once.
 
+## Two-factor secrets
+
+Every member who turns on [two-factor authentication]({{ manual
+"account/twofactor" }}) has a secret stored in the database, and anyone who
+reads that secret can generate the member's codes. The board encrypts these
+secrets with `OTPKey` in the `[Users]` section of the configuration file.
+There's no field for it on this page, because the board reads it from that file
+at startup.
+
+The key needs at least 32 bytes, and the board doesn't start with a shorter one.
+Generate a random one, e.g. with `openssl rand -base64 48`, which prints 64
+characters, put it into the configuration file and restart the board. At that
+start the board encrypts the secrets stored so far, and from then on every new
+secret is encrypted as it's saved. With an empty key nothing is encrypted, the
+board runs as before, and only the [health page]({{ manual "admin/health" }})
+shows a warning, in production mode. A production board therefore needs the key
+set, or the encryption doesn't happen at all.
+
+Treat the key like the database password, and keep a copy outside the host, in a
+password manager or the secret store you use for the other credentials. Keep it
+apart from the database backups, however. A backup that holds both the database
+and the key holds everything needed to read the secrets, while a database dump
+without the key gives nobody a single code.
+
+The key can't be changed once secrets are encrypted with it, since the board has
+no way to encrypt them again under a new one. A changed key that decrypts none
+of the stored secrets stops the board at startup, with an error about the key in
+the log. An empty key, or one that decrypts only some of the secrets, lets the
+board start, and the health page and the log of every start list the members
+whose secrets it can't read. Those members can still sign in with one of their
+recovery codes. Putting the original key back makes their secrets readable
+again. Where the key is lost for good:
+
+1. Empty `OTPKey` and restart the board, which then starts and lists the
+   affected members in its log.
+2. Each of them signs in with a recovery code and switches two-factor
+   authentication off on their account page, or an administrator uses _Reset
+   2FA_ on [Users]({{ manual "admin/users" }}) for members without codes.
+3. Once the health page no longer reports unreadable secrets, set a new key and
+   restart, and the board encrypts the secrets stored in the meantime. The
+   members can then turn two-factor authentication on again.
+
 ## Sign-in providers
 
 The providers listed underneath are the OAuth providers from the board's
