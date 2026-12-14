@@ -18,6 +18,7 @@ func (repo *Repository) Create(ctx context.Context, model *user.User) (rowID uui
 		,email_confirmation_token
 		,email_confirmation_sent_at
 		,email_is_jid
+		,email_unconfirmed_is_jid
 		,language
 		,created_at
 		,updated_at
@@ -32,6 +33,7 @@ func (repo *Repository) Create(ctx context.Context, model *user.User) (rowID uui
 		,$8
 		,$9
 		,$10
+		,$11
 		,NOW()
 		,NOW()
 		) RETURNING id`,
@@ -44,6 +46,7 @@ func (repo *Repository) Create(ctx context.Context, model *user.User) (rowID uui
 		model.EmailConfirmationToken,
 		model.EmailConfirmationSentAt,
 		model.EmailIsJID,
+		model.EmailUnconfirmedIsJID,
 		model.Language,
 	)
 }

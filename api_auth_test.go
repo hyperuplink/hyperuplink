@@ -107,7 +107,7 @@ func TestAPISignInAsksForTheSecondFactor(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = logictwofactor.Enable(h.ctx, h.rt, otto, enrollment.Secret, code); err != nil {
+	if _, err = logictwofactor.Enable(h.ctx, h.rt, otto, enrollment.Secret, code); err != nil {
 		t.Fatal(err)
 	}
 

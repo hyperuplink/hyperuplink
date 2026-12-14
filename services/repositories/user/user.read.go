@@ -118,16 +118,18 @@ func (repo *Repository) GetPendingByAddress(
 func (repo *Repository) AddressInUse(
 	ctx context.Context,
 	address string,
+	except uuid.UUID,
 ) (inUse bool, err error) {
 	return database.Value[bool](ctx, repo.db, `SELECT EXISTS (
 		SELECT 1 FROM users
-		WHERE deleted_at IS NULL
+		WHERE deleted_at IS NULL AND id <> $2
 		AND (
 			(email <> '' AND lower(email) = lower($1))
 			OR (email_unconfirmed <> '' AND lower(email_unconfirmed) = lower($1))
 		)
 	)`,
 		address,
+		except,
 	)
 }
 

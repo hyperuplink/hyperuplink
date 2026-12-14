@@ -131,6 +131,57 @@
                 ]
             }
         },
+        "/account/address": {
+            "put": {
+                "description": "Sends a confirmation link to the new address, together with the\ncurrent password. The address in email changes once the link's\ntoken is confirmed on the board, and until then the new one is\nemail_unconfirmed. An address that another account holds gets the\nsame answer without a message. address_is_jid marks the address as\na JID where the board accepts both kinds, and an account with\ntwo-factor authentication adds the current code in otp_code. The\ncurrent address gets a notice of the request.",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "account"
+                ],
+                "summary": "Change the address",
+                "parameters": [
+                    {
+                        "description": "The new address and the current password",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/address.UpdateInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
         "/account/keys": {
             "get": {
                 "description": "Every API key of the signed-in user, newest first, without the\nsecrets, which the board doesn't keep.",
@@ -380,7 +431,7 @@
         },
         "/account/twofactor": {
             "get": {
-                "description": "Whether two-factor authentication is on. While it is off, a fresh\nenrollment comes along, with the otpauth URL to scan, its secret\nand a QR code as a data URI; the client sends the URL back with a\ncode to turn it on.",
+                "description": "Whether two-factor authentication is on, and while it is on, how\nmany recovery codes are left. While it is off, a fresh\nenrollment comes along, with the otpauth URL to scan, its secret\nand a QR code as a data URI; the client sends the URL back with a\ncode to turn it on.",
                 "produces": [
                     "application/json"
                 ],
@@ -399,6 +450,9 @@
                                 },
                                 "enrollment": {
                                     "$ref": "#/definitions/view.OTPEnrollment"
+                                },
+                                "recovery_codes_left": {
+                                    "type": "integer"
                                 }
                             }
                         }
@@ -417,8 +471,11 @@
                 ]
             },
             "post": {
-                "description": "Turns two-factor authentication on with the otpauth URL of an\nenrollment and a code generated from it, which proves that the\nauthenticator holds the secret.",
+                "description": "Turns two-factor authentication on with the otpauth URL of an\nenrollment and a code generated from it, which proves that the\nauthenticator holds the secret. The response holds ten recovery\ncodes, each of which signs in once instead of a code, and they're\nnever shown again.",
                 "consumes": [
+                    "application/json"
+                ],
+                "produces": [
                     "application/json"
                 ],
                 "tags": [
@@ -437,11 +494,28 @@
                     }
                 ],
                 "responses": {
-                    "204": {
-                        "description": "No Content"
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "recovery_codes": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/problem.Problem"
                         }
@@ -485,6 +559,77 @@
                     },
                     "401": {
                         "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/account/twofactor/recovery": {
+            "post": {
+                "description": "Issues ten new recovery codes for an account with two-factor\nauthentication and invalidates the earlier ones. The current\npassword is required, and the codes are shown only in this\nresponse.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "account"
+                ],
+                "summary": "Replace the recovery codes",
+                "parameters": [
+                    {
+                        "description": "The current password",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/twofactor.RecoveryInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "recovery_codes": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/problem.Problem"
                         }
@@ -2741,6 +2886,58 @@
                 ]
             }
         },
+        "/admin/users/{user}/twofactor": {
+            "delete": {
+                "description": "Switches two-factor authentication off for a member who lost the\nauthenticator and the recovery codes, signs out the member's web\nsessions, sends the member a notice, and records the reset in the\nadmin log. Administrators can't reset their own.",
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Reset a user's two-factor authentication",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "The user UUID",
+                        "name": "user",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
         "/admin/users/{user}/unban": {
             "post": {
                 "tags": [
@@ -3831,7 +4028,7 @@
                 ]
             },
             "post": {
-                "description": "Exchanges a username and a password for an API key. An account\nwith two-factor authentication has to send the current code in\notp_code; without it the problem code is err_otp_required, so a\nclient can ask for the code in a second step. The key is named\nafter name, or after the time of the sign-in, and its secret is\nreturned once, in token. The key expires after the days in\nsession_key_days of the discovery document, and a sign-in revokes\nthe account's oldest sign-in keys beyond the five newest. Accounts\nthat signed up through an\nOAuth provider have no password and obtain their keys on the\nboard instead.",
+                "description": "Exchanges a username and a password for an API key. An account\nwith two-factor authentication has to send the current code in\notp_code, or one of its recovery codes in recovery_code, which\nworks once; without either the problem code is err_otp_required,\nso a client can ask for the code in a second step. The key is named\nafter name, or after the time of the sign-in, and its secret is\nreturned once, in token. The key expires after the days in\nsession_key_days of the discovery document, and a sign-in revokes\nthe account's oldest sign-in keys beyond the five newest. Accounts\nthat signed up through an OAuth provider have no password and\nobtain their keys on the board instead.",
                 "consumes": [
                     "application/json"
                 ],
@@ -4969,6 +5166,29 @@
                 }
             }
         },
+        "address.UpdateInput": {
+            "type": "object",
+            "required": [
+                "address",
+                "current_password"
+            ],
+            "properties": {
+                "address": {
+                    "type": "string",
+                    "maxLength": 254
+                },
+                "address_is_jid": {
+                    "type": "boolean"
+                },
+                "current_password": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "otp_code": {
+                    "type": "string"
+                }
+            }
+        },
         "api.CreateInput": {
             "type": "object",
             "required": [
@@ -5558,6 +5778,10 @@
                     "maxLength": 64,
                     "minLength": 8
                 },
+                "recovery_code": {
+                    "type": "string",
+                    "maxLength": 32
+                },
                 "username": {
                     "type": "string",
                     "maxLength": 32,
@@ -5790,6 +6014,18 @@
                 }
             }
         },
+        "twofactor.RecoveryInput": {
+            "type": "object",
+            "required": [
+                "current_password"
+            ],
+            "properties": {
+                "current_password": {
+                    "type": "string",
+                    "maxLength": 64
+                }
+            }
+        },
         "user.MembershipInput": {
             "type": "object",
             "properties": {
@@ -5826,6 +6062,9 @@
                 },
                 "email_is_jid": {
                     "type": "boolean"
+                },
+                "email_unconfirmed": {
+                    "type": "string"
                 },
                 "groups": {
                     "type": "array",
@@ -5897,6 +6136,9 @@
                 },
                 "email_is_jid": {
                     "type": "boolean"
+                },
+                "email_unconfirmed": {
+                    "type": "string"
                 },
                 "groups": {
                     "type": "array",

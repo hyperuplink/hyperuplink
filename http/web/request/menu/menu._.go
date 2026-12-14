@@ -209,6 +209,11 @@ func (m *Menu) AccountMenu(forRole user.Role) []MenuItem {
 				Label: m.T("security"),
 				SubItems: []MenuItem{
 					{
+						Label: m.T(route.For("AccountAddress").AsTitle()),
+						Title: m.T(route.For("AccountAddress").AsTitle()),
+						Href:  route.For("AccountAddress").AsURL(),
+					},
+					{
 						Label: m.T(route.For("AccountPassword").AsTitle()),
 						Title: m.T(route.For("AccountPassword").AsTitle()),
 						Href:  route.For("AccountPassword").AsURL(),

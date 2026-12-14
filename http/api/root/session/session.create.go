@@ -19,15 +19,15 @@ const keyNameLayout = "2006-01-02 15:04"
 // @Summary		Sign in
 // @Description	Exchanges a username and a password for an API key. An account
 // @Description	with two-factor authentication has to send the current code in
-// @Description	otp_code; without it the problem code is err_otp_required, so a
-// @Description	client can ask for the code in a second step. The key is named
+// @Description	otp_code, or one of its recovery codes in recovery_code, which
+// @Description	works once; without either the problem code is err_otp_required,
+// @Description	so a client can ask for the code in a second step. The key is named
 // @Description	after name, or after the time of the sign-in, and its secret is
 // @Description	returned once, in token. The key expires after the days in
 // @Description	session_key_days of the discovery document, and a sign-in revokes
 // @Description	the account's oldest sign-in keys beyond the five newest. Accounts
-// @Description	that signed up through an
-// @Description	OAuth provider have no password and obtain their keys on the
-// @Description	board instead.
+// @Description	that signed up through an OAuth provider have no password and
+// @Description	obtain their keys on the board instead.
 // @Tags			session
 // @Accept			json
 // @Produce		json
@@ -46,7 +46,7 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 	}
 
 	usr, err := logicsession.SignIn(req.Context(), r.Runtime, &in.SignInInput, c.IP())
-	if errors.Is(err, errs.ErrOTPCodeWrong) {
+	if errors.Is(err, errs.ErrOTPCodeWrong) || errors.Is(err, errs.ErrRecoveryCodeWrong) {
 		return req.RespondProblem(problem.WithStatus(fiber.StatusUnauthorized, err))
 	}
 	if ret, rerr := req.RespondOnError(err); ret {

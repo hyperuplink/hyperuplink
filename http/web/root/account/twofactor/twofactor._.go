@@ -25,6 +25,7 @@ func New(
 		base.Get("", r.Index).Name("show")
 		base.Post("enable", r.Enable).Name("enable")
 		base.Post("disable", r.Disable).Name("disable")
+		base.Post("/"+route.For("AccountTwofactorRecovery").Pathname(), r.Recovery).Name("recovery")
 	}, r.Path+".")
 
 	return r, nil

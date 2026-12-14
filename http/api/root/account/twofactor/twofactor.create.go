@@ -11,12 +11,16 @@ import (
 // @Summary		Enable two-factor authentication
 // @Description	Turns two-factor authentication on with the otpauth URL of an
 // @Description	enrollment and a code generated from it, which proves that the
-// @Description	authenticator holds the secret.
+// @Description	authenticator holds the secret. The response holds ten recovery
+// @Description	codes, each of which signs in once instead of a code, and they're
+// @Description	never shown again.
 // @Tags			account
 // @Accept			json
 // @Param			request	body	twofactor.EnableBody	true	"The otpauth URL and a current code"
-// @Success		204
+// @Produce		json
+// @Success		200	{object}	object{recovery_codes=[]string}
 // @Failure		401	{object}	problem.Problem
+// @Failure		409	{object}	problem.Problem
 // @Failure		422	{object}	problem.Problem
 // @Security		BearerAuth
 // @Router			/account/twofactor [post]
@@ -37,10 +41,10 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		return req.RespondProblem(problem.Validation(map[string][]string{"otp_url": {"url"}}))
 	}
 
-	err = logictwofactor.Enable(req.Context(), r.Runtime, req.User(), secret, in.OTPCode)
+	codes, err := logictwofactor.Enable(req.Context(), r.Runtime, req.User(), secret, in.OTPCode)
 	if ret, rerr := req.RespondOnError(err); ret {
 		return rerr
 	}
 
-	return req.RespondNoContent()
+	return req.Respond(fiber.Map{"recovery_codes": codes})
 }

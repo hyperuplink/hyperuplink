@@ -997,3 +997,9 @@ a.button {
   white-space: normal;
   word-break: break-all;
 }
+
+.recovery-codes {
+  columns: 2;
+  margin: 0;
+  padding-left: 1.5em;
+}

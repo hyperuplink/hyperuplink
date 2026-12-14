@@ -9,7 +9,18 @@
       <fieldset class="flex-column gap padding">
         <legend>{{$._.T "twofactor_authenticator_app"}}</legend>
         {{ if $user.OTPEnabled }}
+        {{ $codes := .Data.Get "recovery_codes" }}
+        {{ with .Data.Get "twofactor_notice" }}<div class="info raised padding">{{ . }}</div>{{ end }}
+        {{ if $codes }}
+        <div class="warn raised padding flex-column gap">
+          <span>{{$._.T "twofactor_recovery_codes_once"}}</span>
+          <ul class="recovery-codes">
+            {{ range $codes }}<li><code>{{ . }}</code></li>{{ end }}
+          </ul>
+        </div>
+        {{ else }}
         <div class="info raised padding">{{$._.T "twofactor_enabled_status"}}</div>
+        {{ end }}
         <form method="post" action="{{$.Site.GetFormAction "disable"}}">
           <input type="hidden" name="_csrf" value="{{$.Site.GetCSRFToken}}">
           <div class="fieldrow flex-row flex-wrap gap">
@@ -20,6 +31,23 @@
           </div>
           <div class="actions margin flex-row justify-end gap">
             <button type="submit" class="danger" title="{{$._.T "twofactor_disable"}}">{{$._.T "twofactor_disable"}}</button>
+          </div>
+        </form>
+      </fieldset>
+
+      <fieldset class="flex-column gap padding">
+        <legend>{{$._.T "twofactor_recovery_codes"}}</legend>
+        <small>{{$._.T "twofactor_recovery_left"}} {{.Data.Get "recovery_left"}}</small>
+        <form method="post" action="{{$.Site.GetFormAction "recovery"}}">
+          <input type="hidden" name="_csrf" value="{{$.Site.GetCSRFToken}}">
+          <div class="fieldrow flex-row flex-wrap gap">
+            <div class="field flex-column grow">
+              {{$.Form.Input "password" "current_password" "" true "autocomplete" "current-password"}}
+              <small>{{$._.T "twofactor_recovery_hint"}}</small>
+            </div>
+          </div>
+          <div class="actions margin flex-row justify-end gap">
+            <button type="submit" title="{{$._.T "twofactor_recovery_new"}}">{{$._.T "twofactor_recovery_new"}}</button>
           </div>
         </form>
         {{ else }}
@@ -35,8 +63,7 @@
           <div class="field flex-column grow">
             <label for="otp_secret">{{$._.T "twofactor_manual_key"}}</label>
             <input type="text" id="otp_secret" class="input" readonly
-                   value="{{ $enrollment.Secret }}"
-                   onclick="this.select()">
+                   value="{{ $enrollment.Secret }}">
             <form method="post" action="{{$.Site.GetFormAction "enable"}}">
               <input type="hidden" name="_csrf" value="{{$.Site.GetCSRFToken}}">
               <div class="fieldrow flex-row flex-wrap gap">

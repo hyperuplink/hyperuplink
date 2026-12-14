@@ -32,6 +32,17 @@
    href="{{$site.GetRelRoot}}admin/users/ban?user={{$user.ID}}"
    title="{{$_.T "ban"}}">{{$_.T "ban"}}</a>
 {{ end }}
+{{ if and $user.OTPEnabled (not $isSelf) }}
+<form method="post"
+      action="{{$site.GetRelRoot}}admin/users/twofactor"
+      class="flex-column">
+  <input type="hidden" name="_csrf" value="{{$site.GetCSRFToken}}">
+  <input type="hidden" name="id" value="{{$user.ID}}">
+  <button type="submit"
+          class=""
+          title="{{$_.T "twofactor_reset"}}">{{$_.T "twofactor_reset"}}</button>
+</form>
+{{ end }}
 <form method="post"
       action="{{$site.GetRelRoot}}admin/users/delete"
       class="flex-column">

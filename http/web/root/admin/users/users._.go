@@ -27,6 +27,7 @@ func New(
 		base.Get("/"+route.For("AdminUsersBan").Pathname(), r.BanShow).Name("ban.show")
 		base.Post("/"+route.For("AdminUsersBan").Pathname(), r.Ban).Name("ban")
 		base.Post("/unban", r.Unban).Name("unban")
+		base.Post("/"+route.For("AdminUsersTwofactor").Pathname(), r.Twofactor).Name("twofactor")
 		base.Post("/delete", r.Delete).Name("delete")
 	}, r.Path+".")
 

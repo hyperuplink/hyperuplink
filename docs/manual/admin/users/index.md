@@ -1,6 +1,6 @@
 # Users
 
-Users lists every account with its username, its address and the four things you
+Users lists every account with its username, its address and the five things you
 can do to it.
 
 ![The users page](users.webp)
@@ -17,14 +17,19 @@ ordinary one without needing a column of its own.
   keys stop working, and signing in tells the member that the account is banned.
   A ban with an end is lifted by the board within five minutes of that end, and
   the list shows each ban's end and reason. _Unban_ lifts a ban at once.
+- _Reset 2FA_: switches two-factor authentication off for a member who lost both
+  the authenticator and the recovery codes, which also signs the member out
+  everywhere and sends the member a notice. It appears only on accounts that
+  have two-factor authentication on.
 - _Delete_ removes the account.
 
-All four are disabled on your own account, and the board rejects a ban or a
-deletion of your own account and of the last administrator who is neither banned
-nor deleted. Every ban, unban, confirmation and deletion appears in [Logs]({{
-manual "admin/logs" }}) with the account and, for a ban, its end and reason.
+All five are disabled or left out on your own account, and the board rejects a
+ban or a deletion of your own account and of the last administrator who is
+neither banned nor deleted. Every ban, unban, confirmation, deletion and
+two-factor reset appears in [Logs]({{ manual "admin/logs" }}) with the account
+and, for a ban, its end and reason.
 
-The same four actions sit on each user's [profile]({{ manual "user" }}), under
+The same five actions sit on each user's [profile]({{ manual "user" }}), under
 _Administrate_, next to the group checkboxes that decide what that account may
 do. The profile is, however, the better place to work from while you're reading
 someone's posts and deciding what to do about them.

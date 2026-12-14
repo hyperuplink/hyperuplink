@@ -19,6 +19,13 @@ start over.
 From then on, [signing in]({{ manual "session" }}) asks for a code after the
 password, and so does [changing your password]({{ manual "account/password" }}).
 
+Turning it on also shows ten recovery codes, once, which belong somewhere other
+than the phone with the authenticator. Each one signs you in once in place of a
+code, and the page shows how many are left. _New recovery codes_ takes your
+current password and replaces them with ten new ones, and the earlier ones stop
+working. If both the authenticator and the codes are lost, an administrator can
+switch two-factor authentication off for you, which the admin log records.
+
 Switching it off asks for your password and **not** for a code, because someone
 who has your password and your phone can turn it off either way. Someone with
 nothing but a borrowed session, however, has neither of the two. Switching it on

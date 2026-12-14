@@ -21,6 +21,7 @@ func (repo *Repository) exec(ctx context.Context, sql string, args ...any) (err 
 func (repo *Repository) SetPassword(ctx context.Context, id uuid.UUID, hash string) (credentialsAt pgtype.Timestamp, err error) {
 	return database.Value[pgtype.Timestamp](ctx, repo.db, `UPDATE users
 		SET password = $2, credentials_changed_at = (NOW() AT TIME ZONE 'UTC'), updated_at = NOW()
+		`+dropAddressChange+`
 		WHERE id = $1 RETURNING credentials_changed_at`, id, hash)
 }
 
@@ -44,16 +45,26 @@ func (repo *Repository) SetPreferences(ctx context.Context, id uuid.UUID, langua
 		id, language, timezone)
 }
 
-func (repo *Repository) SetOTP(ctx context.Context, model *user.User) (credentialsAt pgtype.Timestamp, err error) {
-	return database.Value[pgtype.Timestamp](ctx, repo.db, `UPDATE users SET
-		 otp_enabled =  $2
-		,otp_secret =   $3
-		,otp_timestep = $4
-		,credentials_changed_at = CASE WHEN otp_enabled IS DISTINCT FROM $2
-			THEN (NOW() AT TIME ZONE 'UTC') ELSE credentials_changed_at END
-		,updated_at =   NOW()
-		WHERE id = $1 RETURNING credentials_changed_at`,
-		model.ID, model.OTPEnabled, model.OTPSecret, model.OTPTimestep)
+func (repo *Repository) SetOTP(ctx context.Context, model *user.User, recoveryHashes []string) (credentialsAt pgtype.Timestamp, err error) {
+	err = txretry.Do(ctx, repo.db, func(tx *database.Tx) error {
+		var werr error
+		credentialsAt, werr = database.Value[pgtype.Timestamp](ctx, tx, `UPDATE users SET
+			 otp_enabled =  $2
+			,otp_secret =   $3
+			,otp_timestep = $4
+			,credentials_changed_at = CASE WHEN otp_enabled IS DISTINCT FROM $2
+				THEN (NOW() AT TIME ZONE 'UTC') ELSE credentials_changed_at END
+			,updated_at =   NOW()
+			`+dropAddressChange+`
+			WHERE id = $1 AND otp_enabled IS DISTINCT FROM $2
+			RETURNING credentials_changed_at`,
+			model.ID, model.OTPEnabled, model.OTPSecret, model.OTPTimestep)
+		if werr != nil {
+			return werr
+		}
+		return writeRecoveryCodes(ctx, tx, model.ID, recoveryHashes)
+	})
+	return credentialsAt, err
 }
 
 func (repo *Repository) SetBanned(
@@ -95,6 +106,8 @@ func (repo *Repository) SetEmailConfirmation(ctx context.Context, model *user.Us
 		,email_confirmation_sent_at =  $4
 		,email_confirmed_at =          $5
 		,confirmed_at =                $6
+		,email_is_jid =                $8
+		,email_unconfirmed_is_jid =    $9
 		,updated_at =                  NOW()
 		WHERE id =                     $7`,
 		model.Email,
@@ -104,6 +117,8 @@ func (repo *Repository) SetEmailConfirmation(ctx context.Context, model *user.Us
 		model.EmailConfirmedAt,
 		model.ConfirmedAt,
 		model.ID,
+		model.EmailIsJID,
+		model.EmailUnconfirmedIsJID,
 	)
 	return err
 }
@@ -153,10 +168,14 @@ func (repo *Repository) ConfirmPending(
 ) (confirmed bool, err error) {
 	result, err := database.Exec(ctx, repo.db, `UPDATE users SET
 		 email =                    $1
+		,email_is_jid =             email_unconfirmed_is_jid
 		,email_unconfirmed =        ''
+		,email_unconfirmed_is_jid = FALSE
 		,email_confirmation_token = ''
 		,email_confirmed_at =       $2
 		,confirmed_at =             COALESCE(confirmed_at, $2)
+		,password_reset_token =     ''
+		,password_reset_sent_at =   NULL
 		,updated_at =               NOW()
 		WHERE id = $3
 		AND email_confirmation_token = $4

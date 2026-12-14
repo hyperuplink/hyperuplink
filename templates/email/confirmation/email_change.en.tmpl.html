@@ -1,0 +1,9 @@
+<p>Hello {{.Recipient.Username}},</p>
+
+<p>Someone asked to change the address of the account {{.Recipient.Username}} at {{.System.Name}} to this one. Open <a href="{{.Change.URL}}" title="{{.System.Name}}">the confirmation page</a> and press Confirm to make the change.</p>
+
+<p>The link works once and expires after 24 hours. If it doesn't open, enter this token on the confirmation page instead:</p>
+
+<p><code>{{.Change.Token}}</code></p>
+
+<p>If you didn't ask for this, ignore this message, and the account keeps its address.</p>

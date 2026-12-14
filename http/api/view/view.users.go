@@ -28,14 +28,15 @@ type User struct {
 
 type Account struct {
 	User
-	Email         string `json:"email"`
-	EmailIsJID    bool   `json:"email_is_jid"`
-	Language      string `json:"language"`
-	Timezone      string `json:"timezone"`
-	OTPEnabled    bool   `json:"otp_enabled"`
-	NotifyOnReply bool   `json:"notify_on_reply"`
-	SignInLastAt  Time   `json:"sign_in_last_at"`
-	ConfirmedAt   Time   `json:"confirmed_at"`
+	Email            string `json:"email"`
+	EmailIsJID       bool   `json:"email_is_jid"`
+	EmailUnconfirmed string `json:"email_unconfirmed"`
+	Language         string `json:"language"`
+	Timezone         string `json:"timezone"`
+	OTPEnabled       bool   `json:"otp_enabled"`
+	NotifyOnReply    bool   `json:"notify_on_reply"`
+	SignInLastAt     Time   `json:"sign_in_last_at"`
+	ConfirmedAt      Time   `json:"confirmed_at"`
 }
 
 type OTPEnrollment struct {
@@ -107,14 +108,15 @@ func (m *Mapper) Account(
 	profile *setting.UserProfile,
 ) Account {
 	acc := Account{
-		User:         m.User(usr, groups),
-		Email:        usr.Email,
-		EmailIsJID:   usr.EmailIsJID,
-		Language:     usr.Language,
-		Timezone:     usr.Timezone,
-		OTPEnabled:   usr.OTPEnabled,
-		SignInLastAt: NewTime(usr.SignInLastAt),
-		ConfirmedAt:  NewTime(usr.ConfirmedAt),
+		User:             m.User(usr, groups),
+		Email:            usr.Email,
+		EmailIsJID:       usr.EmailIsJID,
+		EmailUnconfirmed: usr.EmailUnconfirmed,
+		Language:         usr.Language,
+		Timezone:         usr.Timezone,
+		OTPEnabled:       usr.OTPEnabled,
+		SignInLastAt:     NewTime(usr.SignInLastAt),
+		ConfirmedAt:      NewTime(usr.ConfirmedAt),
 	}
 	if profile != nil {
 		acc.NotifyOnReply = profile.NotifyOnReply

@@ -85,6 +85,11 @@ var manualShots = []shot{
 		As:   "",
 	},
 	{
+		File: "session/forgot.webp",
+		URL:  "/session/forgot",
+		As:   "",
+	},
+	{
 		File: "root.webp",
 		URL:  "/",
 		As:   "vera",
@@ -140,6 +145,11 @@ var manualShots = []shot{
 	{
 		File: "account/profile/profile.webp",
 		URL:  "/account/profile",
+		As:   "vera",
+	},
+	{
+		File: "account/address/address.webp",
+		URL:  "/account/address",
 		As:   "vera",
 	},
 	{

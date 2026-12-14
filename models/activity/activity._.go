@@ -29,6 +29,8 @@ const (
 	AdminUnban   Kind = "admin_unban"
 	AdminConfirm Kind = "admin_confirm"
 	AdminDelete  Kind = "admin_delete"
+
+	AdminTwofactorReset Kind = "admin_twofactor_reset"
 )
 
 type Subject string
@@ -80,6 +82,7 @@ func AdminKinds() []string {
 		string(AdminUnban),
 		string(AdminConfirm),
 		string(AdminDelete),
+		string(AdminTwofactorReset),
 	}, ModerationKinds()...)
 }
 

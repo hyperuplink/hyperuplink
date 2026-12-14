@@ -17,5 +17,19 @@
         </div>
       </div>
     </form>
+    <form method="post">
+      <input type="hidden" name="_csrf" value="{{.Site.GetCSRFToken}}">
+      <div class="margin">
+        <div class="margin">{{._.T "twofactor_recovery_intro"}}</div>
+        <div class="fieldrow flex-row flex-wrap gap">
+          <div class="field flex-column grow">
+            {{.Form.Input "text" "recovery_code" "" true "autocomplete" "off" "maxlength" "32" "placeholder" "xxxx-xxxx-xxxx-xxxx"}}
+          </div>
+        </div>
+        <div class="actions flex-row gap justify-end">
+          <button type="submit">{{._.T "twofactor_recovery_use"}}</button>
+        </div>
+      </div>
+    </form>
   </div>
 </div>

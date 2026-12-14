@@ -35,6 +35,9 @@ var (
 	ErrPasswordWrong error = newPublic(
 		"err_password_wrong",
 	)
+	ErrPasswordResetTokenWrong error = newPublic(
+		"err_password_reset_token_wrong",
+	)
 	ErrIfaceTypeUnsupported error = errors.New(
 		"err_iface_type_unsupported",
 	)
@@ -154,6 +157,15 @@ var (
 	)
 	ErrValidation error = errors.New(
 		"validation",
+	)
+	ErrOTPAlreadyEnabled error = newPublic(
+		"err_otp_already_enabled",
+	)
+	ErrOTPNotEnabled error = newPublic(
+		"err_otp_not_enabled",
+	)
+	ErrRecoveryCodeWrong error = newPublic(
+		"err_recovery_code_wrong",
 	)
 	ErrOTPCodeWrong error = newPublic(
 		"err_otp_code_wrong",

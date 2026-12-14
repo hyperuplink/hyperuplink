@@ -1,0 +1,33 @@
+<div class="margin window authentication active">
+  <div class="title-bar">
+    <div class="title-bar-text">{{._.T .Site.Title}}</div>
+  </div>
+  <div class="window-body {{$.Site.GetRoute.AsID}}">
+    <form method="post">
+      <input type="hidden" name="_csrf" value="{{.Site.GetCSRFToken}}">
+      <div class="tabs margin">
+        <div role="tabpanel" id="tab1" class="padding">
+          <div class="margin">
+            <div class="fieldrow flex-row flex-wrap gap">
+              <div class="field flex-column grow">
+                {{.Form.Input "text" "token" "" true "autocomplete" "off"}}
+              </div>
+            </div>
+            <div class="fieldrow flex-row flex-wrap gap">
+              <div class="field flex-column grow">
+                {{.Form.Input "password" "new_password" "" true "autocomplete" "new-password"}}
+              </div>
+              <div class="field flex-column grow">
+                {{.Form.Input "password" "new_password_repeat" "" true "autocomplete" "new-password"}}
+              </div>
+            </div>
+            <small>{{._.T "password_reset_hint"}}</small>
+            <div class="actions flex-row gap justify-end">
+              <button type="submit" class="affirmative">{{._.T "password_reset_verb"}}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

@@ -43,3 +43,26 @@ func Verify(ctx context.Context, rt *runtime.Runtime, usr *user.User, code strin
 
 	return brake.Clear(ctx, key)
 }
+
+func VerifyRecovery(ctx context.Context, rt *runtime.Runtime, usr *user.User, code string) error {
+	brake := gh.Throttle(rt)
+	key := ThrottleKey(usr.ID)
+
+	remaining, err := brake.Attempt(ctx, throttle.OTP, key)
+	if err != nil {
+		return err
+	}
+	if remaining > 0 {
+		return errs.ErrRateLimited
+	}
+
+	consumed, err := gh.Repositories(rt).User.ConsumeRecoveryCode(ctx, usr.ID, user.HashRecoveryCode(code))
+	if err != nil {
+		return err
+	}
+	if !consumed {
+		return errs.ErrRecoveryCodeWrong
+	}
+
+	return brake.Clear(ctx, key)
+}

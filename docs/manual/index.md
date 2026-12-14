@@ -33,13 +33,13 @@ somewhere. _New_ stays grayed out for as long as you have write permission
 nowhere.
 
 _Account_ is where you sign in or sign up while you're still a guest, and where
-your profile, settings, password, two-factor setup and [API keys]({{ manual
-"account/api" }}) live once you have an account. _Moderation_ shows up for
-moderators and administrators and holds the [moderation]({{ manual "moderation"
-}}) queue and log. _Administration_ shows up for administrators only and holds
-everything under [Administration]({{ manual "admin" }}). _Help_ holds this
-manual, plus the terms, privacy policy, contact and about pages wherever the
-administrator filled them in.
+your profile, settings, address, password, two-factor setup and [API keys]({{
+manual "account/api" }}) live once you have an account. _Moderation_ shows up
+for moderators and administrators and holds the [moderation]({{ manual
+"moderation" }}) queue and log. _Administration_ shows up for administrators
+only and holds everything under [Administration]({{ manual "admin" }}). _Help_
+holds this manual, plus the terms, privacy policy, contact and about pages
+wherever the administrator filled them in.
 
 _View_ holds three toggles, _Banner_, _Footer_ and _Profile Pictures_, and they
 change how the board is drawn for your account only. They're stored against the

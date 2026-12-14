@@ -47,12 +47,28 @@ hand over an email address **and** to confirm that it has been verified, and a
 provider that does neither is rejected, because the board would otherwise be
 trusting an address that nobody ever checked.
 
+## Forgotten passwords
+
+![The password reset form](forgot.webp)
+
+_Forgot password?_ on the sign-in form asks for the address of your account, and
+if a confirmed account has that address, the board sends a link there for
+choosing a new password. The page shows the same message whether the address
+belongs to an account or not. The link works once and expires after an hour, and
+a second request within five minutes sends nothing new. The new password goes
+through the same check as at sign-up, and setting it signs you out everywhere
+and revokes your [API keys]({{ manual "account/api" }}). Two-factor
+authentication stays on, meaning that the next sign-in still needs a code.
+
 ## Two-factor authentication
 
 If you turned on [two-factor authentication]({{ manual "account/twofactor" }}),
 signing in stops after the password and asks for the six-digit code from your
 authenticator app before it finishes. Too many wrong codes in a row abandon the
-attempt and send you back to the start.
+attempt and send you back to the start. Where the authenticator is gone, one of
+the recovery codes you got when you turned it on works in place of the code,
+once each, and without either an administrator can switch two-factor
+authentication off on [Users]({{ manual "admin/users" }}).
 
 ## Signing out
 

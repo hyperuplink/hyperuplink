@@ -1,0 +1,9 @@
+<p>Hello alice,</p>
+
+<p>Someone asked to change the address of the account alice at Example Board to this one. Open <a href="https://board.example.org/session/confirm?token=h5Tq0wE7rY2uI9oP4aS1dF6gH3jK8lZ0xC5vB2nM7Q" title="Example Board">the confirmation page</a> and press Confirm to make the change.</p>
+
+<p>The link works once and expires after 24 hours. If it doesn't open, enter this token on the confirmation page instead:</p>
+
+<p><code>h5Tq0wE7rY2uI9oP4aS1dF6gH3jK8lZ0xC5vB2nM7Q</code></p>
+
+<p>If you didn't ask for this, ignore this message, and the account keeps its address.</p>

@@ -34,6 +34,7 @@ func New(
 		base.Get("", r.Index).Name("index")
 		base.Post("", r.Create).Name("create")
 		base.Delete("", r.Destroy).Name("destroy")
+		base.Post("/"+route.For("APIV1AccountTwofactorRecovery").Pathname(), r.Recovery).Name("recovery")
 	}, r.Path+".")
 
 	return r, nil

@@ -168,19 +168,49 @@ func TestAPITwoFactorIsEnrolledEnabledAndDisabled(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	expectStatus(t, h.do(t, http.MethodPost, "/api/v1/account/twofactor", token, map[string]any{
+	res = h.do(t, http.MethodPost, "/api/v1/account/twofactor", token, map[string]any{
 		"otp_url": enrollment["url"], "otp_code": code,
-	}), 204)
+	})
+	expectStatus(t, res, 200)
+	codes, _ := res.JSON(t)["recovery_codes"].([]any)
+	if len(codes) != 10 {
+		t.Fatalf("enabling returned %d recovery codes, want 10", len(codes))
+	}
+	expectProblem(t, h.do(t, http.MethodPost, "/api/v1/account/twofactor", token, map[string]any{
+		"otp_url": enrollment["url"], "otp_code": code,
+	}), 409, "err_otp_already_enabled")
 
 	res = h.get(t, "/api/v1/account/twofactor", token)
 	expectStatus(t, res, 200)
-	if body = res.JSON(t); body["enabled"] != true || body["enrollment"] != nil {
+	if body = res.JSON(t); body["enabled"] != true || body["enrollment"] != nil || body["recovery_codes_left"] != float64(10) {
 		t.Errorf("after enabling = %s", res.Body)
 	}
 
 	expectProblem(t, h.do(t, http.MethodPost, "/api/v1/session", "", map[string]any{
 		"username": "tfa", "password": testPassword,
 	}), 401, "err_otp_required")
+
+	recovery := strings.ToUpper(strings.ReplaceAll(codes[0].(string), "-", " "))
+	expectStatus(t, h.do(t, http.MethodPost, "/api/v1/session", "", map[string]any{
+		"username": "tfa", "password": testPassword, "recovery_code": recovery,
+	}), 201)
+	expectProblem(t, h.do(t, http.MethodPost, "/api/v1/session", "", map[string]any{
+		"username": "tfa", "password": testPassword, "recovery_code": codes[0],
+	}), 401, "err_recovery_code_wrong")
+	if left := h.get(t, "/api/v1/account/twofactor", token).JSON(t)["recovery_codes_left"]; left != float64(9) {
+		t.Errorf("recovery codes left after one sign-in = %v, want 9", left)
+	}
+
+	res = h.do(t, http.MethodPost, "/api/v1/account/twofactor/recovery", token, map[string]any{
+		"current_password": testPassword,
+	})
+	expectStatus(t, res, 200)
+	if fresh, _ := res.JSON(t)["recovery_codes"].([]any); len(fresh) != 10 {
+		t.Errorf("new recovery codes = %d, want 10", len(fresh))
+	}
+	expectProblem(t, h.do(t, http.MethodPost, "/api/v1/session", "", map[string]any{
+		"username": "tfa", "password": testPassword, "recovery_code": codes[1],
+	}), 401, "err_recovery_code_wrong")
 
 	expectProblem(t, h.do(t, http.MethodDelete, "/api/v1/account/twofactor", token, map[string]any{
 		"current_password": "notthepassword",

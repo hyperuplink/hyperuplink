@@ -21,13 +21,18 @@ const (
 
 const (
 	// Confirmation
-	Signup      JobSubType = "signup"
-	EmailChange JobSubType = "email_change"
+	Signup        JobSubType = "signup"
+	EmailChange   JobSubType = "email_change"
+	PasswordReset JobSubType = "password_reset"
 	// Notification
 	Signin        JobSubType = "signin"
 	Reply         JobSubType = "reply"
 	SignupAttempt JobSubType = "signup_attempt"
-	Mention       JobSubType = "mention"
+	EmailChanged  JobSubType = "email_changed"
+
+	EmailChangeRequested JobSubType = "email_change_requested"
+	TwofactorReset       JobSubType = "twofactor_reset"
+	Mention              JobSubType = "mention"
 	// Cron
 	Run JobSubType = glidesasyncjob.Run
 )

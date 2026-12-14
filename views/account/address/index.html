@@ -1,0 +1,54 @@
+<div class="margin window active">
+  <div class="title-bar">
+    <div class="title-bar-text">{{$.Site.Title}}</div>
+  </div>
+  <div class="window-body {{$.Site.GetRoute.AsID}}">
+    {{ $user := .Data.Get "user" }}
+    {{ $settingAuth := .Data.Get "setting_auth" }}
+    <form method="post"
+          action="{{$.Site.GetFormAction "update"}}"
+          class="">
+      <input type="hidden" name="_csrf" value="{{$.Site.GetCSRFToken}}">
+      <div class="flex-row flex-wrap gap margin">
+        <fieldset class="flex-column grow padding gap">
+          <legend>{{$._.T "address"}}</legend>
+          <div class="info raised padding">
+            {{$._.T "address_current"}} <code>{{$user.Email}}</code>{{ if $user.EmailIsJID }} ({{$._.T "jid"}}){{ end }}
+          </div>
+          {{ if $user.EmailUnconfirmed }}
+          <div class="warn raised padding">
+            {{$._.T "address_pending"}} <code>{{$user.EmailUnconfirmed}}</code>
+          </div>
+          {{ end }}
+          <div class="fieldrow flex-row flex-wrap gap">
+            <div class="field flex-column grow">
+              {{$.Form.Input "text" "address" "" true "autocomplete" "email"}}
+            </div>
+          </div>
+          {{ if eq $settingAuth.AddressType 2 }}
+          <span class="checkbox-row">
+            <input type="checkbox" id="address_is_jid" name="address_is_jid" value="true">
+            <label for="address_is_jid">{{$._.T "address_is_jid"}}</label>
+          </span>
+          {{ end }}
+          <div class="fieldrow flex-row flex-wrap gap">
+            <div class="field flex-column grow">
+              {{$.Form.Input "password" "current_password" "" true "autocomplete" "current-password"}}
+            </div>
+          </div>
+          {{ if $user.OTPEnabled }}
+          <div class="fieldrow flex-row flex-wrap gap">
+            <div class="field flex-column grow">
+              {{$.Form.Input "text" "otp_code" "" true "inputmode" "numeric" "autocomplete" "one-time-code" "maxlength" "6" "pattern" "[0-9]*"}}
+            </div>
+          </div>
+          {{ end }}
+          <small>{{$._.T "address_change_hint"}}</small>
+        </fieldset>
+      </div>
+      <div class="actions margin flex-row justify-end gap">
+        <button type="submit" class="affirmative" title="{{$._.T "address_change"}}">{{$._.T "address_change"}}</button>
+      </div>
+    </form>
+  </div>
+</div>

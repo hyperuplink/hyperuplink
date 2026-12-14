@@ -2,12 +2,14 @@ package twofactor
 
 import (
 	"context"
+	"errors"
 	"time"
-	logiccredentials "xn--gckvb8fzb.com/hyperuplink/logic/helpers/credentials"
 
 	"xn--gckvb8fzb.com/glides/runtime"
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
+	logiccredentials "xn--gckvb8fzb.com/hyperuplink/logic/helpers/credentials"
+	logicotp "xn--gckvb8fzb.com/hyperuplink/logic/helpers/otp"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
 )
 
@@ -17,24 +19,35 @@ func Enable(
 	usr *user.User,
 	secret string,
 	code string,
-) (err error) {
+) (recoveryCodes []string, err error) {
 	if usr.OTPEnabled {
-		return nil
+		return nil, errs.ErrOTPAlreadyEnabled
 	}
 
 	step, ok := user.MatchOTP(secret, code, time.Now().UTC())
 	if !ok {
-		return errs.ErrOTPCodeWrong
+		return nil, errs.ErrOTPCodeWrong
+	}
+
+	recoveryCodes, hashes, err := user.NewRecoveryCodes()
+	if err != nil {
+		return nil, err
 	}
 
 	usr.EnableOTP(secret)
 
-	if usr.CredentialsChangedAt, err = gh.Repositories(rt).User.SetOTP(ctx, usr); err != nil {
-		return err
+	usr.CredentialsChangedAt, err = gh.Repositories(rt).User.SetOTP(ctx, usr, hashes)
+	if errors.Is(err, errs.ErrNoRows) {
+		return nil, errs.ErrOTPAlreadyEnabled
+	}
+	if err != nil {
+		return nil, err
 	}
 
-	_, err = gh.Repositories(rt).User.AcceptOTPStep(ctx, usr.ID, step)
-	return err
+	if _, err = gh.Repositories(rt).User.AcceptOTPStep(ctx, usr.ID, step); err != nil {
+		return nil, err
+	}
+	return recoveryCodes, nil
 }
 
 func Disable(
@@ -53,6 +66,12 @@ func Disable(
 
 	usr.DisableOTP()
 
-	usr.CredentialsChangedAt, err = gh.Repositories(rt).User.SetOTP(ctx, usr)
-	return err
+	usr.CredentialsChangedAt, err = gh.Repositories(rt).User.SetOTP(ctx, usr, nil)
+	if errors.Is(err, errs.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return gh.Throttle(rt).Clear(ctx, logicotp.ThrottleKey(usr.ID))
 }

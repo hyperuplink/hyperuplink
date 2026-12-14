@@ -140,7 +140,7 @@ func TestConfirmationTokenWorksOnceAndExpires(t *testing.T) {
 	usr := signUpPending(t, h, "confirmer", "confirmer@example.org")
 	token := issueToken(t, h, usr, time.Now().UTC())
 
-	if err := logicconfirm.Create(h.ctx, h.rt, &logicconfirm.CreateInput{Token: token}); err != nil {
+	if _, err := logicconfirm.Create(h.ctx, h.rt, &logicconfirm.CreateInput{Token: token}, "notice"); err != nil {
 		t.Fatalf("confirm: %v", err)
 	}
 	confirmed, err := h.reloadUser("confirmer")
@@ -152,13 +152,13 @@ func TestConfirmationTokenWorksOnceAndExpires(t *testing.T) {
 		t.Fatalf("the account isn't confirmed: email %q, pending %q", confirmed.Email, confirmed.EmailUnconfirmed)
 	}
 
-	if err = logicconfirm.Create(h.ctx, h.rt, &logicconfirm.CreateInput{Token: token}); !errors.Is(err, errs.ErrEmailConfirmationTokenWrong) {
+	if _, err = logicconfirm.Create(h.ctx, h.rt, &logicconfirm.CreateInput{Token: token}, "notice"); !errors.Is(err, errs.ErrEmailConfirmationTokenWrong) {
 		t.Errorf("a second use of the token = %v, want %v", err, errs.ErrEmailConfirmationTokenWrong)
 	}
 
 	late := signUpPending(t, h, "latecomer", "latecomer@example.org")
 	expired := issueToken(t, h, late, time.Now().UTC().Add(-user.ConfirmationTokenTTL-time.Minute))
-	if err = logicconfirm.Create(h.ctx, h.rt, &logicconfirm.CreateInput{Token: expired}); !errors.Is(err, errs.ErrEmailConfirmationTokenWrong) {
+	if _, err = logicconfirm.Create(h.ctx, h.rt, &logicconfirm.CreateInput{Token: expired}, "notice"); !errors.Is(err, errs.ErrEmailConfirmationTokenWrong) {
 		t.Errorf("an expired token = %v, want %v", err, errs.ErrEmailConfirmationTokenWrong)
 	}
 }
@@ -357,7 +357,7 @@ func TestConfirmationTokensAreIssuedOnce(t *testing.T) {
 	}
 
 	token := issueToken(t, h, usr, time.Now().UTC())
-	if err := logicconfirm.Create(h.ctx, h.rt, &logicconfirm.CreateInput{Token: token}); err != nil {
+	if _, err := logicconfirm.Create(h.ctx, h.rt, &logicconfirm.CreateInput{Token: token}, "notice"); err != nil {
 		t.Fatal(err)
 	}
 	later := time.Now().UTC().Add(time.Hour)

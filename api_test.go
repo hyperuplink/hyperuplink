@@ -205,6 +205,12 @@ Type = "debug"
 Debug.Emulates = "email"
 Debug.Path = %q
 
+[[Target]]
+ID = "debug-xmpp"
+Type = "debug"
+Debug.Emulates = "xmpp"
+Debug.Path = %[2]q
+
 [[Storage]]
 ID = "test-local"
 Type = "Local"

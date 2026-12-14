@@ -56,7 +56,7 @@ func (r *Route) Enable(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
-	err = logictwofactor.Enable(req.Context(), r.Runtime, usr, secret, frm.OTPCode)
+	codes, err := logictwofactor.Enable(req.Context(), r.Runtime, usr, secret, frm.OTPCode)
 	if errors.Is(err, errs.ErrOTPCodeWrong) {
 		req.Flash.SetError(err)
 		return req.RedirectToRoute(myRoute)
@@ -68,6 +68,9 @@ func (r *Route) Enable(c fiber.Ctx) (err error) {
 	req.Session.ClearPendingOTPURL()
 	req.Session.SetCredentials(usr.CredentialsStamp())
 
-	req.Flash.SetInfo(req.In.Ts("twofactor_enabled"))
-	return req.RedirectToRoute(myRoute)
+	req.SetData("user", usr)
+	req.SetData("recovery_codes", codes)
+	req.SetData("recovery_left", len(codes))
+	req.SetData("twofactor_notice", req.In.Ts("twofactor_enabled"))
+	return req.Respond()
 }

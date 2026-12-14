@@ -4,6 +4,7 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"xn--gckvb8fzb.com/glides/http/route"
 	"xn--gckvb8fzb.com/glides/runtime"
+	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/address"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/api"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/password"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/profile"
@@ -36,6 +37,10 @@ func New(
 		accountSettingsRoute, err := settings.New(r.Runtime, base)
 		r.Runtime.NilOrDie(err)
 		r.Routes = append(r.Routes, accountSettingsRoute)
+
+		accountAddressRoute, err := address.New(r.Runtime, base)
+		r.Runtime.NilOrDie(err)
+		r.Routes = append(r.Routes, accountAddressRoute)
 
 		accountPasswordRoute, err := password.New(r.Runtime, base)
 		r.Runtime.NilOrDie(err)

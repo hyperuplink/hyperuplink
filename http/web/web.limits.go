@@ -42,6 +42,8 @@ func authLimitPaths() map[string]bool {
 		"SessionConfirm",
 		"SessionConfirmResend",
 		"SessionTwofactor",
+		"SessionForgot",
+		"SessionReset",
 	} {
 		paths[strings.ToLower(route.For(id).AsURL())] = true
 	}
@@ -83,6 +85,7 @@ func (srv *Web) limiters() []any {
 	signupPaths := map[string]bool{
 		strings.ToLower(route.For("SessionSignup").AsURL()):        true,
 		strings.ToLower(route.For("SessionConfirmResend").AsURL()): true,
+		strings.ToLower(route.For("SessionForgot").AsURL()):        true,
 	}
 
 	return []any{

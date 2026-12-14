@@ -4,6 +4,7 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"xn--gckvb8fzb.com/glides/http/route"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/request"
+	logictwofactor "xn--gckvb8fzb.com/hyperuplink/logic/root/account/twofactor"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
 )
 
@@ -28,7 +29,13 @@ func (r *Route) Index(c fiber.Ctx) (err error) {
 
 	req.SetData("user", usr)
 
-	if !usr.OTPEnabled {
+	if usr.OTPEnabled {
+		left, lerr := logictwofactor.RecoveryLeft(req.Context(), r.Runtime, usr)
+		if ret, rerr := req.RespondOnError(lerr); ret {
+			return rerr
+		}
+		req.SetData("recovery_left", left)
+	} else {
 		pendingURL, _ := req.Session.GetPendingOTPURL()
 
 		var enrollment *user.OTPEnrollment

@@ -20,9 +20,17 @@ func (r *Route) ConfirmCreate(c fiber.Ctx) (err error) {
 		return req.Respond()
 	}
 
-	err = logicconfirm.Create(req.Context(), r.Runtime, frm)
+	changed, err := logicconfirm.Create(req.Context(), r.Runtime, frm, req.In.Ts("email_changed_subject"))
 	if ret, rerr := req.RespondOnError(err); ret {
 		return rerr
+	}
+
+	if changed {
+		req.Flash.SetInfo(req.In.Ts("address_change_confirmed"))
+		if _, signedIn := req.Session.GetUserID(); signedIn {
+			return req.RedirectToRouteID("AccountAddress")
+		}
+		return req.RedirectToRouteID("SessionSignin")
 	}
 
 	req.Flash.SetInfo(req.In.Ts("confirm_success"))

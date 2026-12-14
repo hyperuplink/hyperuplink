@@ -74,7 +74,9 @@ func (m *User) ConfirmEmailWithToken(token string, now time.Time) error {
 func (m *User) ConfirmEmail(now time.Time) {
 	if m.EmailUnconfirmed != "" {
 		m.Email = m.EmailUnconfirmed
+		m.EmailIsJID = m.EmailUnconfirmedIsJID
 		m.EmailUnconfirmed = ""
+		m.EmailUnconfirmedIsJID = false
 	}
 	m.EmailConfirmationToken = ""
 	m.SetEmailConfirmedAt(now)
@@ -90,4 +92,5 @@ func (m *User) IsConfirmed() bool {
 
 func (m *User) SetEmailIsJID() {
 	m.EmailIsJID = true
+	m.EmailUnconfirmedIsJID = true
 }

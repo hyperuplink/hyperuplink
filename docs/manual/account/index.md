@@ -8,6 +8,8 @@ account page itself is a plain index of the same entries.
 - [Profile]({{ manual "account/profile" }}) is your picture, your signature and
   whether you want to hear about replies.
 - [Settings]({{ manual "account/settings" }}) is your language and timezone.
+- [Address]({{ manual "account/address" }}) changes the address the board sends
+  its messages to.
 - [Password]({{ manual "account/password" }}) changes your password.
 - [2-Factor]({{ manual "account/twofactor" }}) turns two-factor authentication
   on and off.

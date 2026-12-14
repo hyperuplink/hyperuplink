@@ -7,6 +7,7 @@ import (
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/http/api/request"
+	"xn--gckvb8fzb.com/hyperuplink/http/api/root/account/address"
 	"xn--gckvb8fzb.com/hyperuplink/http/api/root/account/keys"
 	"xn--gckvb8fzb.com/hyperuplink/http/api/root/account/password"
 	"xn--gckvb8fzb.com/hyperuplink/http/api/root/account/picture"
@@ -43,6 +44,10 @@ func New(
 		keysRoute, err := keys.New(r.Runtime, base)
 		r.Runtime.NilOrDie(err)
 		r.Routes = append(r.Routes, keysRoute)
+
+		addressRoute, err := address.New(r.Runtime, base)
+		r.Runtime.NilOrDie(err)
+		r.Routes = append(r.Routes, addressRoute)
 
 		passwordRoute, err := password.New(r.Runtime, base)
 		r.Runtime.NilOrDie(err)

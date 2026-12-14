@@ -21,6 +21,7 @@ type User struct {
 	EmailConfirmationSentAt pgtype.Timestamp `json:"email_confirmation_sent_at"`
 	EmailConfirmedAt        pgtype.Timestamp `json:"email_confirmed_at"`
 	EmailIsJID              bool             `json:"email_is_jid"`
+	EmailUnconfirmedIsJID   bool             `json:"email_unconfirmed_is_jid"`
 
 	Language string `json:"language"`
 	Timezone string `json:"timezone"`

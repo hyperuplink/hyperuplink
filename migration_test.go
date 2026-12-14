@@ -209,3 +209,43 @@ func TestUsernameMigrationRenamesWhatTheRulesForbid(t *testing.T) {
 		t.Error("the index lets a name in another case in")
 	}
 }
+
+func TestAccountRecoveryMigrationKeepsPendingJIDs(t *testing.T) {
+	const recoveryMigration = "1765380000_account_recovery.up.sql"
+	ctx, conn, exec := migratedTo(t, recoveryMigration)
+
+	for _, row := range []struct {
+		username, email, pending string
+		jid                      bool
+	}{
+		{"pendingjid", "", "pendingjid@xmpp.example", true},
+		{"pendingmail", "", "pendingmail@example.org", false},
+		{"confirmedjid", "confirmedjid@xmpp.example", "", true},
+	} {
+		if _, err := conn.Exec(ctx, `INSERT INTO users (username, role, password, email, email_unconfirmed, email_is_jid)
+			VALUES ($1, 'user', 'x', $2, $3, $4)`, row.username, row.email, row.pending, row.jid); err != nil {
+			t.Fatalf("insert %s: %v", row.username, err)
+		}
+	}
+
+	exec("migrations/" + recoveryMigration)
+
+	got := map[string]bool{}
+	rows, err := conn.Query(ctx, `SELECT username, email_unconfirmed_is_jid FROM users`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var name string
+		var jid bool
+		if err = rows.Scan(&name, &jid); err != nil {
+			t.Fatal(err)
+		}
+		got[name] = jid
+	}
+	rows.Close()
+
+	if !got["pendingjid"] || got["pendingmail"] || got["confirmedjid"] {
+		t.Errorf("email_unconfirmed_is_jid after the migration = %v", got)
+	}
+}

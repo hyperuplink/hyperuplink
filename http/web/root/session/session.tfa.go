@@ -17,7 +17,8 @@ import (
 const maxTfaAttempts = 5
 
 type TfaForm struct {
-	OTPCode string `form:"otp_code" validate:"required,numeric,len=6"`
+	OTPCode      string `form:"otp_code" validate:"omitempty,numeric,len=6"`
+	RecoveryCode string `form:"recovery_code" validate:"omitempty,max=32"`
 }
 
 func (r *Route) TfaShow(c fiber.Ctx) (err error) {
@@ -74,7 +75,17 @@ func (r *Route) TfaCreate(c fiber.Ctx) (err error) {
 	}
 
 	if usr.OTPEnabled {
-		if verr := logicotp.Verify(req.Context(), r.Runtime, usr, frm.OTPCode); verr != nil {
+		var verr error
+		switch {
+		case frm.RecoveryCode != "":
+			verr = logicotp.VerifyRecovery(req.Context(), r.Runtime, usr, frm.RecoveryCode)
+		case frm.OTPCode != "":
+			verr = logicotp.Verify(req.Context(), r.Runtime, usr, frm.OTPCode)
+		default:
+			req.Flash.SetError(errs.ErrOTPRequired)
+			return req.RedirectToRoute(myRoute)
+		}
+		if verr != nil {
 			if !errors.Is(verr, errs.ErrRateLimited) &&
 				req.Session.IncrementPending2FAAttempts() >= maxTfaAttempts {
 				req.Session.ClearPending2FA()

@@ -38,6 +38,7 @@ func New(
 		base.Post("/"+route.For("APIV1AdminUser").Pathname()+"/"+route.For("APIV1AdminUserUnban").Pathname(), r.Unban).Name("unban")
 		base.Put("/"+route.For("APIV1AdminUser").Pathname()+"/"+route.For("APIV1AdminUserGroups").Pathname(), r.Groups).Name("groups")
 		base.Delete("/"+route.For("APIV1AdminUser").Pathname(), r.Destroy).Name("destroy")
+		base.Delete("/"+route.For("APIV1AdminUser").Pathname()+"/"+route.For("APIV1AdminUserTwofactor").Pathname(), r.Twofactor).Name("twofactor")
 	}, r.Path+".")
 
 	return r, nil

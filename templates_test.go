@@ -12,9 +12,14 @@ import (
 	"xn--gckvb8fzb.com/glides/worker/targets/tmpl"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob"
+	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/confirmation/emailchange"
+	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/confirmation/passwordreset"
 	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/confirmation/signupconfirmation"
+	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/notification/emailchanged"
+	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/notification/emailchangerequested"
 	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/notification/replynotification"
 	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/notification/signupattempt"
+	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/notification/twofactorreset"
 	"xn--gckvb8fzb.com/hyperuplink/models/reply"
 	"xn--gckvb8fzb.com/hyperuplink/models/setting"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
@@ -109,6 +114,114 @@ func fixtureSignupAttempt(t *testing.T) *signupattempt.SignupAttempt {
 	return entity
 }
 
+func fixturePasswordReset(t *testing.T) *passwordreset.PasswordReset {
+	t.Helper()
+
+	entity, err := passwordreset.New(
+		&user.User{
+			Username: "alice",
+			Email:    "alice@example.org",
+			Language: "en",
+		},
+		"Password reset",
+		"q3Wm8tY1pB6vX0nK4rJ7sH2dF9gL5cZ1aE8uI3oM6N",
+		"session/reset?token=q3Wm8tY1pB6vX0nK4rJ7sH2dF9gL5cZ1aE8uI3oM6N",
+	)
+	if err != nil {
+		t.Fatalf("password reset fixture: %v", err)
+	}
+
+	entity.SetSystem(fixtureSystem())
+
+	return entity
+}
+
+func fixtureEmailChange(t *testing.T) *emailchange.EmailChange {
+	t.Helper()
+
+	entity, err := emailchange.New(
+		&user.User{
+			Username:         "alice",
+			Email:            "alice@example.org",
+			EmailUnconfirmed: "alice@example.net",
+			Language:         "en",
+		},
+		"Confirm your new address",
+		"h5Tq0wE7rY2uI9oP4aS1dF6gH3jK8lZ0xC5vB2nM7Q",
+		"session/confirm?token=h5Tq0wE7rY2uI9oP4aS1dF6gH3jK8lZ0xC5vB2nM7Q",
+	)
+	if err != nil {
+		t.Fatalf("email change fixture: %v", err)
+	}
+
+	entity.SetSystem(fixtureSystem())
+
+	return entity
+}
+
+func fixtureEmailChanged(t *testing.T) *emailchanged.EmailChanged {
+	t.Helper()
+
+	entity, err := emailchanged.New(
+		&user.User{
+			Username: "alice",
+			Email:    "alice@example.net",
+			Language: "en",
+		},
+		"alice@example.org",
+		false,
+		"The address of your account was changed",
+	)
+	if err != nil {
+		t.Fatalf("email changed fixture: %v", err)
+	}
+
+	entity.SetSystem(fixtureSystem())
+
+	return entity
+}
+
+func fixtureEmailChangeRequested(t *testing.T) *emailchangerequested.EmailChangeRequested {
+	t.Helper()
+
+	entity, err := emailchangerequested.New(
+		&user.User{
+			Username: "alice",
+			Email:    "alice@example.org",
+			Language: "en",
+		},
+		"alice@example.net",
+		"A change of your address was requested",
+	)
+	if err != nil {
+		t.Fatalf("email change requested fixture: %v", err)
+	}
+
+	entity.SetSystem(fixtureSystem())
+
+	return entity
+}
+
+func fixtureTwofactorReset(t *testing.T) *twofactorreset.TwofactorReset {
+	t.Helper()
+
+	entity, err := twofactorreset.New(
+		&user.User{
+			Username: "alice",
+			Email:    "alice@example.org",
+			Language: "en",
+		},
+		"Two-factor authentication was switched off",
+	)
+	if err != nil {
+		t.Fatalf("twofactor reset fixture: %v", err)
+	}
+
+	entity.SetSystem(fixtureSystem())
+
+	return entity
+}
+
 type goldenCase struct {
 	spec    tmpl.Spec
 	jobType asyncjob.JobType
@@ -127,6 +240,11 @@ func goldenCases() []goldenCase {
 	signup := func(t *testing.T) any { return fixtureSignup(t) }
 	reply := func(t *testing.T) any { return fixtureReply(t) }
 	attempt := func(t *testing.T) any { return fixtureSignupAttempt(t) }
+	reset := func(t *testing.T) any { return fixturePasswordReset(t) }
+	change := func(t *testing.T) any { return fixtureEmailChange(t) }
+	changed := func(t *testing.T) any { return fixtureEmailChanged(t) }
+	requested := func(t *testing.T) any { return fixtureEmailChangeRequested(t) }
+	tfareset := func(t *testing.T) any { return fixtureTwofactorReset(t) }
 
 	return []goldenCase{
 		{tmpl.EmailSpec, asyncjob.Confirmation, asyncjob.Signup, "en", signup},
@@ -135,6 +253,16 @@ func goldenCases() []goldenCase {
 		{tmpl.XMPPSpec, asyncjob.Notification, asyncjob.Reply, "en", reply},
 		{tmpl.EmailSpec, asyncjob.Notification, asyncjob.SignupAttempt, "en", attempt},
 		{tmpl.XMPPSpec, asyncjob.Notification, asyncjob.SignupAttempt, "en", attempt},
+		{tmpl.EmailSpec, asyncjob.Confirmation, asyncjob.PasswordReset, "en", reset},
+		{tmpl.XMPPSpec, asyncjob.Confirmation, asyncjob.PasswordReset, "en", reset},
+		{tmpl.EmailSpec, asyncjob.Confirmation, asyncjob.EmailChange, "en", change},
+		{tmpl.XMPPSpec, asyncjob.Confirmation, asyncjob.EmailChange, "en", change},
+		{tmpl.EmailSpec, asyncjob.Notification, asyncjob.EmailChanged, "en", changed},
+		{tmpl.XMPPSpec, asyncjob.Notification, asyncjob.EmailChanged, "en", changed},
+		{tmpl.EmailSpec, asyncjob.Notification, asyncjob.EmailChangeRequested, "en", requested},
+		{tmpl.XMPPSpec, asyncjob.Notification, asyncjob.EmailChangeRequested, "en", requested},
+		{tmpl.EmailSpec, asyncjob.Notification, asyncjob.TwofactorReset, "en", tfareset},
+		{tmpl.XMPPSpec, asyncjob.Notification, asyncjob.TwofactorReset, "en", tfareset},
 	}
 }
 

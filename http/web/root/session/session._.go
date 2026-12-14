@@ -7,7 +7,9 @@ import (
 	"xn--gckvb8fzb.com/glides/runtime"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/session/confirm"
+	"xn--gckvb8fzb.com/hyperuplink/http/web/root/session/forgot"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/session/provider"
+	"xn--gckvb8fzb.com/hyperuplink/http/web/root/session/reset"
 	"xn--gckvb8fzb.com/hyperuplink/models/setting"
 	repoSetting "xn--gckvb8fzb.com/hyperuplink/services/repositories/setting"
 )
@@ -63,8 +65,13 @@ func New(
 		base.Post("/"+route.For("SessionTwofactor").Pathname(),
 			r.TfaCreate).Name("twofactor.create")
 
-		// base.Get("/forgot", r.ForgotShow).Name("forgot.show")
-		// base.Post("/forgot", r.ForgotCreate).Name("forgot.create")
+		sessionForgotRoute, err := forgot.New(r.Runtime, base)
+		r.Runtime.NilOrDie(err)
+		r.Routes = append(r.Routes, sessionForgotRoute)
+
+		sessionResetRoute, err := reset.New(r.Runtime, base)
+		r.Runtime.NilOrDie(err)
+		r.Routes = append(r.Routes, sessionResetRoute)
 
 		sessionConfirmRoute, err := confirm.New(r.Runtime, base)
 		r.Runtime.NilOrDie(err)

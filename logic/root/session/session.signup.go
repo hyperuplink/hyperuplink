@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/google/uuid"
 	"net/url"
 	"strings"
 	"time"
@@ -72,22 +73,7 @@ func SignUp(
 		role = opts.Role
 	}
 
-	settingAuth, err := repoSetting.GetByID[setting.Auth](ctx, gh.Repositories(rt).Setting, "auth")
-	if err != nil {
-		return nil, err
-	}
-
-	var isJID bool
-	switch settingAuth.JSONValue.AddressType {
-	case setting.JID:
-		isJID = true
-	case setting.EmailAndJID:
-		isJID = in.EmailIsJID
-	default:
-		isJID = false
-	}
-
-	address, err := validateAddress(in.Email, isJID)
+	address, isJID, err := ResolveAddress(ctx, rt, in.Email, in.EmailIsJID)
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +113,7 @@ func SignUp(
 		return nil, err
 	}
 
-	inUse, err := gh.Repositories(rt).User.AddressInUse(ctx, address)
+	inUse, err := gh.Repositories(rt).User.AddressInUse(ctx, address, uuid.Nil)
 	if err != nil {
 		return nil, err
 	}
@@ -259,4 +245,26 @@ func BoardName(ctx context.Context, rt *runtime.Runtime) string {
 		return ""
 	}
 	return settingSystem.JSONValue.Name
+}
+
+func ResolveAddress(
+	ctx context.Context,
+	rt *runtime.Runtime,
+	address string,
+	emailIsJID bool,
+) (normalized string, isJID bool, err error) {
+	settingAuth, err := repoSetting.GetByID[setting.Auth](ctx, gh.Repositories(rt).Setting, "auth")
+	if err != nil {
+		return "", false, err
+	}
+
+	switch settingAuth.JSONValue.AddressType {
+	case setting.JID:
+		isJID = true
+	case setting.EmailAndJID:
+		isJID = emailIsJID
+	}
+
+	normalized, err = validateAddress(address, isJID)
+	return normalized, isJID, err
 }

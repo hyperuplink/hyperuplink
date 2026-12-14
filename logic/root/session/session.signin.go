@@ -19,9 +19,10 @@ import (
 )
 
 type SignInInput struct {
-	Username string `json:"username" form:"username" validate:"required,min=2,max=32"`
-	Password string `json:"password" form:"password" validate:"required,min=8,max=64"`
-	OTPCode  string `json:"otp_code" form:"otp_code" validate:"omitempty,numeric,len=6"`
+	Username     string `json:"username" form:"username" validate:"required,min=2,max=32"`
+	Password     string `json:"password" form:"password" validate:"required,min=8,max=64"`
+	OTPCode      string `json:"otp_code" form:"otp_code" validate:"omitempty,numeric,len=6"`
+	RecoveryCode string `json:"recovery_code" form:"recovery_code" validate:"omitempty,max=32"`
 }
 
 var (
@@ -112,10 +113,15 @@ func SignIn(
 	}
 
 	if usr.OTPEnabled {
-		if in.OTPCode == "" {
-			return nil, errs.ErrOTPRequired
+		switch {
+		case in.RecoveryCode != "":
+			err = logicotp.VerifyRecovery(ctx, rt, usr, in.RecoveryCode)
+		case in.OTPCode != "":
+			err = logicotp.Verify(ctx, rt, usr, in.OTPCode)
+		default:
+			err = errs.ErrOTPRequired
 		}
-		if err = logicotp.Verify(ctx, rt, usr, in.OTPCode); err != nil {
+		if err != nil {
 			return nil, err
 		}
 	}

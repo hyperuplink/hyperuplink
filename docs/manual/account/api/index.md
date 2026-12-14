@@ -32,11 +32,12 @@ curl -X POST http://board.example:3001/api/v1/session \
 
 The response holds the new key in `token`, exactly once, and the key then
 appears on this page like one issued here. An account with two-factor
-authentication adds the current code from the authenticator app as `otp_code`; a
-sign-in without it is rejected with the code `err_otp_required`, which is how a
-client knows to ask for one. Sign-ins are limited to ten per minute from one
-address. Accounts that signed up through an OAuth provider have no password and
-issue their keys on this page instead.
+authentication adds the current code from the authenticator app as `otp_code`,
+or one of its recovery codes as `recovery_code`, and a sign-in without either is
+rejected with the code `err_otp_required`, which is how a client knows to ask
+for one. Sign-ins are limited to ten per minute from one address. Accounts that
+signed up through an OAuth provider have no password and issue their keys on
+this page instead.
 
 A key obtained by signing in expires after 30 days, the number the description
 at `/api/v1` gives as `session_key_days`, and the client then signs in again.
