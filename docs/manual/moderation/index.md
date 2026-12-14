@@ -20,6 +20,9 @@ action takes an optional reason, which goes into the moderation log.
 - _Restore_: brings back a post that was deleted or marked as spam. A topic
   comes back with the replies its deletion took, while a reply that was deleted
   on its own before stays deleted.
+- _Approve_: publishes a post that waits for approval as the first post of an
+  account, where the [new account settings]({{ manual "admin/auth" }}) hold
+  first posts.
 - _Dismiss reports_: closes the open reports of the post without changing it.
 - _Lock_ and _Unlock_: a locked topic takes no new replies, and its authors
   can't edit their posts in it, while moderators still can.
@@ -41,7 +44,9 @@ search and the counts too, and stays reachable on its moderation page.
 _Moderation → Moderation queue_ lists the open reports of the categories you
 moderate, with the post, its author, the reason, who reported it and when, and
 the post links to its moderation page. _Resolved_ lists the closed reports with
-their outcome.
+their outcome. Above the reports, _Waiting for approval_ lists the held topics
+and replies of your categories, oldest first, each with a link to its moderation
+page, where _Approve_ publishes it and _Delete_ rejects it.
 
 ## Log
 

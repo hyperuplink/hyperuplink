@@ -69,3 +69,9 @@ func (repo *Repository) Restore(ctx context.Context, id uuid.UUID) (err error) {
 		WHERE id = $1`, id)
 	return err
 }
+
+func (repo *Repository) Approve(ctx context.Context, id uuid.UUID) (approved bool, err error) {
+	affected, err := txretry.Exec(ctx, repo.db, `UPDATE replies SET held_at = NULL, updated_at = NOW()
+		WHERE id = $1 AND held_at IS NOT NULL AND deleted_at IS NULL`, id)
+	return affected == 1, err
+}

@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 	"xn--gckvb8fzb.com/glides/http/route"
 	"xn--gckvb8fzb.com/hyperuplink/errs"
+	"xn--gckvb8fzb.com/hyperuplink/http/notify"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/request"
 	logictopics "xn--gckvb8fzb.com/hyperuplink/logic/root/categories/forums/topics"
@@ -41,6 +42,7 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 	if ok := req.ValidateForm(in, reflect.TypeOf(*in)); !ok {
 		return req.RedirectToRoute(topicRoute)
 	}
+	in.Attachments = helpers.AttachmentCount(c)
 
 	authorID, _ := req.Session.GetUserUUID()
 
@@ -70,7 +72,15 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
-	r.notifyReply(req, created.Reply, created.Topic, created.Forum)
+	if created.Reply.HeldAt.Valid {
+		req.Flash.SetInfo(req.In.Ts("post_held_notice"))
+		return req.RedirectToRoute(topicRoute)
+	}
+
+	notify.Reply(req.Context(), r.Runtime, created,
+		req.Session.GetCurrentUserUsername(),
+		req.In.Ts("reply_notification_subject"),
+	)
 
 	var pages int
 	pages, err = logictopics.ReplyPages(

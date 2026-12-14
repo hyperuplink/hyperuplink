@@ -42,6 +42,8 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
+	in.CreateInput.Attachments = len(in.AttachmentIDs)
+
 	location, lerr := time.LoadLocation(req.User().Timezone)
 	if lerr != nil {
 		location = time.UTC

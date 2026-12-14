@@ -37,6 +37,7 @@ type Post struct {
 	EditedAt       pgtype.Timestamp
 	DeletedAt      pgtype.Timestamp
 	SpammedAt      pgtype.Timestamp
+	HeldAt         pgtype.Timestamp
 	Topic          *vtopic.VTopic
 	Reply          *vreply.VReply
 	CategoryID     uuid.UUID
@@ -48,8 +49,8 @@ func (p *Post) IsTopic() bool {
 }
 
 func (p *Post) Hidden() bool {
-	return p.DeletedAt.Valid || p.SpammedAt.Valid ||
-		p.Topic.DeletedAt.Valid || p.Topic.SpammedAt.Valid
+	return p.DeletedAt.Valid || p.SpammedAt.Valid || p.HeldAt.Valid ||
+		p.Topic.DeletedAt.Valid || p.Topic.SpammedAt.Valid || p.Topic.HeldAt.Valid
 }
 
 func (p *Post) TopicPath() string {
@@ -130,6 +131,7 @@ func Resolve(
 		p.Name, p.Text, p.HTML, p.Revision = top.Name, top.Text, top.HTML, top.Revision
 		p.AttachmentIDs = top.AttachmentIDs
 		p.CreatedAt, p.EditedAt, p.DeletedAt, p.SpammedAt = top.CreatedAt, top.EditedAt, top.DeletedAt, top.SpammedAt
+		p.HeldAt = top.HeldAt
 	case postevent.Reply:
 		if perr == nil {
 			p.Reply, err = repos.Reply.VGetByUUID(ctx, id, all)
@@ -147,6 +149,7 @@ func Resolve(
 		p.Name, p.Text, p.HTML, p.Revision = p.Topic.Name, rep.Text, rep.HTML, rep.Revision
 		p.AttachmentIDs = rep.AttachmentIDs
 		p.CreatedAt, p.EditedAt, p.DeletedAt, p.SpammedAt = rep.CreatedAt, rep.EditedAt, rep.DeletedAt, rep.SpammedAt
+		p.HeldAt = rep.HeldAt
 	default:
 		return nil, errs.ErrNoRows
 	}

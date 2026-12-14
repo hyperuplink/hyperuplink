@@ -11,7 +11,11 @@ import (
 )
 
 type UpdateInput struct {
-	AddressType int `json:"allowed_address_type" form:"address_type" validate:"oneof=0 1 2"`
+	AddressType            int  `json:"allowed_address_type" form:"address_type" validate:"oneof=0 1 2"`
+	NewAccountDays         int  `json:"new_account_days" form:"new_account_days" validate:"min=0,max=365"`
+	NewAccountPostsPerHour int  `json:"new_account_posts_per_hour" form:"new_account_posts_per_hour" validate:"min=0,max=1000"`
+	NewAccountLinks        bool `json:"new_account_links" form:"new_account_links"`
+	FirstPostApproval      bool `json:"first_post_approval" form:"first_post_approval"`
 }
 
 func Update(
@@ -31,6 +35,10 @@ func Update(
 	before := settingAuth.JSONValue
 
 	settingAuth.JSONValue.AddressType = setting.AddressType(in.AddressType)
+	settingAuth.JSONValue.NewAccountDays = in.NewAccountDays
+	settingAuth.JSONValue.NewAccountPostsPerHour = in.NewAccountPostsPerHour
+	settingAuth.JSONValue.NewAccountLinks = in.NewAccountLinks
+	settingAuth.JSONValue.FirstPostApproval = in.FirstPostApproval
 
 	if err = settingRepo.Update[setting.Auth](ctx,
 		gh.Repositories(rt).Setting,

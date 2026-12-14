@@ -38,6 +38,7 @@ func New(
 		base.Post("/"+route.For("PostRestore").Pathname(), r.Restore).Name("restore")
 		base.Post("/"+route.For("PostSpam").Pathname(), r.Spam).Name("spam")
 		base.Post("/"+route.For("PostDismiss").Pathname(), r.Dismiss).Name("dismiss")
+		base.Post("/"+route.For("PostApprove").Pathname(), r.Approve).Name("approve")
 		base.Post("/"+route.For("PostLock").Pathname(), r.Lock).Name("lock")
 		base.Post("/"+route.For("PostPin").Pathname(), r.Pin).Name("pin")
 		base.Post("/"+route.For("PostMove").Pathname(), r.Move).Name("move")

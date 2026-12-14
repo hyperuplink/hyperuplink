@@ -20,6 +20,28 @@
             <div class="dropdown-button"></div>
           </div>
         </div>
+        <fieldset class="flex-column gap padding">
+          <legend>{{$._.T "new_accounts"}}</legend>
+          <small>{{$._.T "new_accounts_intro"}}</small>
+          <div class="fieldrow flex-row flex-wrap gap">
+            <div class="field flex-column grow">
+              <label for="new_account_days">{{$._.T "new_account_days"}}:</label>
+              <input type="number" class="input" id="new_account_days" name="new_account_days" min="0" max="365" value="{{ $settingAuth.NewAccountDays }}">
+            </div>
+            <div class="field flex-column grow">
+              <label for="new_account_posts_per_hour">{{$._.T "new_account_posts_per_hour"}}:</label>
+              <input type="number" class="input" id="new_account_posts_per_hour" name="new_account_posts_per_hour" min="0" max="1000" value="{{ $settingAuth.NewAccountPostsPerHour }}">
+            </div>
+          </div>
+          <span class="checkbox-row">
+            <input type="checkbox" id="new_account_links" name="new_account_links" value="true" {{ if $settingAuth.NewAccountLinks }}checked{{ end }}>
+            <label for="new_account_links">{{$._.T "new_account_links"}}</label>
+          </span>
+          <span class="checkbox-row">
+            <input type="checkbox" id="first_post_approval" name="first_post_approval" value="true" {{ if $settingAuth.FirstPostApproval }}checked{{ end }}>
+            <label for="first_post_approval">{{$._.T "first_post_approval"}}</label>
+          </span>
+        </fieldset>
       </div>
       <div class="actions margin flex-row justify-end gap">
         <button type="submit" class="affirmative" title="{{$._.T "update"}}">{{$._.T "update"}}</button>

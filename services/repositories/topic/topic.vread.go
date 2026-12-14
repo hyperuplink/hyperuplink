@@ -6,6 +6,7 @@ import (
 	"xn--gckvb8fzb.com/glides/services/database"
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	"xn--gckvb8fzb.com/hyperuplink/models/vtopic"
+	"xn--gckvb8fzb.com/hyperuplink/services/repositories/held"
 )
 
 func (repo *Repository) VAllCountForForumUUID(
@@ -19,7 +20,7 @@ func (repo *Repository) VAllCountForForumUUID(
 	qoc.Limit = 0
 	qoc.Page = 0
 	return database.Value[int64](ctx, repo.db, qoc.Query(
-		`SELECT COUNT(id) AS total FROM vtopics WHERE forum_id = $1`,
+		held.Hidden(`SELECT COUNT(id) AS total FROM vtopics WHERE forum_id = $1`, qoc, ""),
 		common.QueryCapabilities{
 			HasSpammed: true,
 			HasDeleted: true,
@@ -46,7 +47,7 @@ func (repo *Repository) VAllCountForReadableSlugs(
 	}
 
 	return database.Value[int64](ctx, repo.db, qoc.Query(
-		base,
+		held.Hidden(base, qoc, ""),
 		common.QueryCapabilities{
 			HasSpammed: true,
 			HasDeleted: true,
@@ -75,7 +76,7 @@ func (repo *Repository) VAllForReadableSlugs(
 	}
 
 	mod, err = database.Rows[vtopic.VTopic](ctx, repo.db, qo.Query(
-		base,
+		held.Hidden(base, qo, ""),
 		common.QueryCapabilities{
 			HasSpammed: true,
 			HasDeleted: true,
@@ -91,7 +92,7 @@ func (repo *Repository) VAll(
 	qo common.QueryOptions,
 ) (model []vtopic.VTopic, err error) {
 	return database.Rows[vtopic.VTopic](ctx, repo.db, qo.Query(
-		`SELECT * FROM vtopics`,
+		held.Hidden(`SELECT * FROM vtopics`, qo, ""),
 		common.QueryCapabilities{
 			HasSpammed: true,
 			HasDeleted: true,
@@ -105,7 +106,7 @@ func (repo *Repository) VGetByUUID(
 	qo common.QueryOptions,
 ) (model *vtopic.VTopic, err error) {
 	return database.Row[vtopic.VTopic](ctx, repo.db, qo.Query(
-		`SELECT * FROM vtopics WHERE id = $1`,
+		held.Hidden(`SELECT * FROM vtopics WHERE id = $1`, qo, ""),
 		common.QueryCapabilities{
 			HasSpammed: true,
 			HasDeleted: true,
@@ -120,7 +121,7 @@ func (repo *Repository) VGetByShortID(
 	qo common.QueryOptions,
 ) (model *vtopic.VTopic, err error) {
 	return database.Row[vtopic.VTopic](ctx, repo.db, qo.Query(
-		`SELECT * FROM vtopics WHERE short_id = $1`,
+		held.Hidden(`SELECT * FROM vtopics WHERE short_id = $1`, qo, ""),
 		common.QueryCapabilities{
 			HasSpammed: true,
 			HasDeleted: true,
@@ -139,8 +140,8 @@ func (repo *Repository) VGetByForumUUIDSlug(
 		ctx,
 		repo.db,
 		qo.Query(
-			`SELECT * FROM vtopics
-			WHERE forum_id = $1 AND slug = $2`,
+			held.Hidden(`SELECT * FROM vtopics
+			WHERE forum_id = $1 AND slug = $2`, qo, ""),
 			common.QueryCapabilities{
 				HasSpammed: true,
 				HasDeleted: true,
@@ -177,8 +178,8 @@ func (repo *Repository) VGetBySlugs(
 		ctx,
 		repo.db,
 		qo.Query(
-			`SELECT * FROM vtopics
-			WHERE category_slug = $1 AND forum_slug = $2 AND slug = $3`,
+			held.Hidden(`SELECT * FROM vtopics
+			WHERE category_slug = $1 AND forum_slug = $2 AND slug = $3`, qo, ""),
 			common.QueryCapabilities{
 				HasSpammed: true,
 				HasDeleted: true,
@@ -196,7 +197,7 @@ func (repo *Repository) VAllForAuthorUUID(
 	qo common.QueryOptions,
 ) (model []vtopic.VTopic, err error) {
 	return database.Rows[vtopic.VTopic](ctx, repo.db, qo.Query(
-		`SELECT * FROM vtopics WHERE author_id = $1`,
+		held.Hidden(`SELECT * FROM vtopics WHERE author_id = $1`, qo, ""),
 		common.QueryCapabilities{
 			HasSpammed: true,
 			HasDeleted: true,

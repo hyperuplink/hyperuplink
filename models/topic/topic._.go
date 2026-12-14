@@ -39,4 +39,5 @@ type Topic struct {
 	DeletedAt   pgtype.Timestamp `json:"deleted_at"`
 	EditedAt    pgtype.Timestamp `json:"edited_at"`
 	Revision    int              `json:"revision"`
+	HeldAt      pgtype.Timestamp `json:"held_at"`
 }

@@ -18,7 +18,7 @@ func (repo *Repository) GetCategoryForAttachment(
 	categoryID, err = database.Value[uuid.UUID](ctx, repo.db, `
 		SELECT f.category_id FROM topics t
 		JOIN forums f ON f.id = t.forum_id
-		WHERE $1 = ANY(t.attachment_ids) AND t.deleted_at IS NULL AND t.spammed_at IS NULL
+		WHERE $1 = ANY(t.attachment_ids) AND t.deleted_at IS NULL AND t.spammed_at IS NULL AND t.held_at IS NULL
 		UNION
 		SELECT f.category_id FROM replies r
 		JOIN topics t ON t.id = r.topic_id
@@ -26,6 +26,7 @@ func (repo *Repository) GetCategoryForAttachment(
 		WHERE $1 = ANY(r.attachment_ids)
 		AND r.deleted_at IS NULL AND t.deleted_at IS NULL
 		AND r.spammed_at IS NULL AND t.spammed_at IS NULL
+		AND r.held_at IS NULL AND t.held_at IS NULL
 		LIMIT 1`,
 		id,
 	)

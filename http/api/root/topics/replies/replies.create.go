@@ -5,9 +5,9 @@ import (
 	"github.com/google/uuid"
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
-	"xn--gckvb8fzb.com/hyperuplink/http/api/helpers/notify"
 	"xn--gckvb8fzb.com/hyperuplink/http/api/request"
 	"xn--gckvb8fzb.com/hyperuplink/http/api/view"
+	"xn--gckvb8fzb.com/hyperuplink/http/notify"
 	logicattachments "xn--gckvb8fzb.com/hyperuplink/logic/helpers/attachments"
 	logictopics "xn--gckvb8fzb.com/hyperuplink/logic/root/categories/forums/topics"
 	topicsfeed "xn--gckvb8fzb.com/hyperuplink/logic/root/topics"
@@ -55,9 +55,10 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		req.User().ID,
 		req.Perms(),
 		&logictopics.CreateReplyInput{
-			Text:    in.Text,
-			TopicID: top.ID.String(),
-			ReplyID: in.ParentID,
+			Text:        in.Text,
+			TopicID:     top.ID.String(),
+			ReplyID:     in.ParentID,
+			Attachments: len(in.AttachmentIDs),
 		},
 		func(authorID uuid.UUID) ([]uuid.UUID, error) {
 			return logicattachments.ResolveOwned(req.Context(), r.Runtime, authorID, in.AttachmentIDs)
@@ -67,15 +68,17 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 		return rerr
 	}
 
-	notify.Reply(
-		req.Context(),
-		r.Runtime,
-		created,
-		req.User().Username,
-		req.Ts("reply_notification_subject"),
-	)
+	if !created.Reply.HeldAt.Valid {
+		notify.Reply(
+			req.Context(),
+			r.Runtime,
+			created,
+			req.User().Username,
+			req.Ts("reply_notification_subject"),
+		)
+	}
 
-	vrep, err := gh.Repositories(r.Runtime).Reply.VGetByUUID(req.Context(), created.Reply.ID, common.QueryOptions{Limit: 1})
+	vrep, err := gh.Repositories(r.Runtime).Reply.VGetByUUID(req.Context(), created.Reply.ID, common.QueryOptions{Limit: 1, WithSpammed: true})
 	if ret, rerr := req.RespondOnError(err); ret {
 		return rerr
 	}

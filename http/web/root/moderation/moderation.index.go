@@ -31,6 +31,8 @@ func (r *Route) Index(c fiber.Ctx) (err error) {
 
 	req.Site.SetPager(site.NewPager(queue.Pages, logicmoderation.PerPage, active))
 	req.SetData("reports", queue.Reports)
+	req.SetData("held_topics", queue.HeldTopics)
+	req.SetData("held_replies", queue.HeldReplies)
 	req.SetData("resolved", resolved)
 	req.SetData("total", int(queue.Total))
 

@@ -84,6 +84,7 @@ func (r *Route) Show(c fiber.Ctx) (err error) {
 
 	reps := view.Replies
 	req.SetData("replies", reps)
+	req.SetData("held_replies", view.Held)
 
 	replyTo := c.Query("reply", "")
 	if replyTo != "" {

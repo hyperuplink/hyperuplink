@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"time"
 
 	"github.com/gofiber/fiber/v3"
 
@@ -32,6 +33,7 @@ func (r *Route) SignUpShow(c fiber.Ctx) (err error) {
 		return rerr
 	}
 	req.SetData("setting_auth", &settingAuth.JSONValue)
+	req.Session.SetSignupShownAt(time.Now())
 
 	return req.Respond()
 }
@@ -58,6 +60,23 @@ func (r *Route) SignUpCreate(c fiber.Ctx) (err error) {
 
 	if ok := req.ValidateForm(in, reflect.TypeOf(*in)); !ok {
 		return req.Respond()
+	}
+
+	if c.FormValue(honeypotField) != "" {
+		isJID := settingAuth.JSONValue.AddressType == setting.JID ||
+			(settingAuth.JSONValue.AddressType == setting.EmailAndJID && in.EmailIsJID)
+		r.Runtime.Info("signup", "honeypot filled", "address", gh.AddressKey(c.IP()))
+		return r.signUpDone(req, &user.User{EmailIsJID: isJID})
+	}
+
+	if minTime := request.SignupMinTime(c); minTime > 0 {
+		if shown, ok := req.Session.GetSignupShownAt(); !ok || time.Since(shown) < minTime {
+			req.Session.SetSignupShownAt(time.Now())
+			req.Flash.SetError(errs.ErrSignupTooFast)
+			req.Form.Set(in)
+			return req.Respond()
+		}
+		req.Session.ClearSignupShownAt()
 	}
 
 	if in.PasswordRepeat == "" {
@@ -107,6 +126,8 @@ func (r *Route) SignUpCreate(c fiber.Ctx) (err error) {
 
 	return r.signUpDone(req, usr)
 }
+
+const honeypotField = "homepage"
 
 func (r *Route) signUpDone(req *request.Request, usr *user.User) error {
 	if usr.EmailIsJID {

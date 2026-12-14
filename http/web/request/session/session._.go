@@ -1,6 +1,9 @@
 package session
 
 import (
+	"strconv"
+	"time"
+
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/session"
 	"github.com/google/uuid"
@@ -144,4 +147,32 @@ func (s *Session) IsLoggedIn() bool {
 	}
 
 	return true
+}
+
+func (s *Session) SetSignupShownAt(at time.Time) {
+	if sess := session.FromContext(s.c); sess != nil {
+		sess.Set("signup_shown_at", strconv.FormatInt(at.UnixMilli(), 10))
+	}
+}
+
+func (s *Session) GetSignupShownAt() (time.Time, bool) {
+	sess := session.FromContext(s.c)
+	if sess == nil {
+		return time.Time{}, false
+	}
+	raw, ok := sess.Get("signup_shown_at").(string)
+	if !ok {
+		return time.Time{}, false
+	}
+	ms, err := strconv.ParseInt(raw, 10, 64)
+	if err != nil {
+		return time.Time{}, false
+	}
+	return time.UnixMilli(ms), true
+}
+
+func (s *Session) ClearSignupShownAt() {
+	if sess := session.FromContext(s.c); sess != nil {
+		sess.Delete("signup_shown_at")
+	}
 }

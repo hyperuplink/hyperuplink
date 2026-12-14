@@ -46,6 +46,7 @@ func (repo *Repository) VAllForForumUUIDSorted(
 		`SELECT * FROM vtopics
 		WHERE forum_id = $1
 		AND spammed_at IS NULL
+		AND held_at IS NULL
 		AND deleted_at IS NULL
 		ORDER BY `+orderFor(sort)+`
 		LIMIT $2 OFFSET $3`,
@@ -72,6 +73,7 @@ func (repo *Repository) VAllForReadableSlugsSorted(
 
 	query := `SELECT * FROM vtopics
 		WHERE spammed_at IS NULL
+		AND held_at IS NULL
 		AND deleted_at IS NULL`
 	args := []any{limit, offsetFor(limit, page)}
 	if slugs != nil {

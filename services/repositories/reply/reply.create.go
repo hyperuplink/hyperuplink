@@ -18,6 +18,7 @@ func (repo *Repository) Create(ctx context.Context, model *reply.Reply) (rowID u
 		,attachment_ids
 		,created_at
 		,updated_at
+		,held_at
 	) VALUES (
 		 $1
 		,$2
@@ -28,6 +29,7 @@ func (repo *Repository) Create(ctx context.Context, model *reply.Reply) (rowID u
 		,$7
 		,NOW()
 		,NOW()
+		,$8
 		) RETURNING id`,
 		model.ShortID,
 		model.TopicID,
@@ -36,5 +38,6 @@ func (repo *Repository) Create(ctx context.Context, model *reply.Reply) (rowID u
 		model.Text,
 		model.HTML,
 		model.AttachmentIDs,
+		model.HeldAt,
 	)
 }

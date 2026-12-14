@@ -3699,6 +3699,78 @@
                 ]
             }
         },
+        "/replies/{reply}/approve": {
+            "post": {
+                "description": "Publishes a reply that waits for approval as the first post of a new account. Moderators only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "moderation"
+                ],
+                "summary": "Approve a held reply",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Reply UUID or short id",
+                        "name": "reply",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "The moderator's reason",
+                        "name": "request",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/replies.ReplyModerationBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
         "/replies/{reply}/dismiss": {
             "post": {
                 "description": "Closes the open reports of a reply without changing it. Moderators only.",
@@ -4457,6 +4529,78 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Problem"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/topics/{topic}/approve": {
+            "post": {
+                "description": "Publishes a topic that waits for approval as the first post of a new account. Moderators only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "moderation"
+                ],
+                "summary": "Approve a held topic",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Topic UUID or short id",
+                        "name": "topic",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "The moderator's reason",
+                        "name": "request",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/topics.ModerationBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
                     },
                     "401": {
                         "description": "Unauthorized",
@@ -5309,6 +5453,22 @@
                         1,
                         2
                     ]
+                },
+                "first_post_approval": {
+                    "type": "boolean"
+                },
+                "new_account_days": {
+                    "type": "integer",
+                    "maximum": 365,
+                    "minimum": 0
+                },
+                "new_account_links": {
+                    "type": "boolean"
+                },
+                "new_account_posts_per_hour": {
+                    "type": "integer",
+                    "maximum": 1000,
+                    "minimum": 0
                 }
             }
         },
@@ -6625,6 +6785,9 @@
                 "edited_at": {
                     "type": "string"
                 },
+                "held_at": {
+                    "type": "string"
+                },
                 "html": {
                     "type": "string"
                 },
@@ -6778,6 +6941,9 @@
                 },
                 "forum": {
                     "$ref": "#/definitions/view.Ref"
+                },
+                "held_at": {
+                    "type": "string"
                 },
                 "html": {
                     "type": "string"

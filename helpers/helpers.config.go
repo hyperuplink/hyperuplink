@@ -5,18 +5,19 @@ import (
 )
 
 const (
-	APIDefaultPort            int = 3001
-	APIDefaultBodyLimit       int = 4 * 1024 * 1024
-	APIDefaultConcurrency     int = 256 * 1024
-	APIDefaultRateLimitGuest  int = 120
-	APIDefaultRateLimitUser   int = 600
-	APIDefaultRateLimitAuth   int = 10
-	APIDefaultRequestTimeout  int = 30
-	WebDefaultRequestTimeout  int = 30
-	WebDefaultRateLimitAuth   int = 10
-	WebDefaultRateLimitPost   int = 20
-	WebDefaultRateLimitSearch int = 30
-	WebDefaultRateLimitSignup int = 10
+	APIDefaultPort             int = 3001
+	APIDefaultBodyLimit        int = 4 * 1024 * 1024
+	APIDefaultConcurrency      int = 256 * 1024
+	APIDefaultRateLimitGuest   int = 120
+	APIDefaultRateLimitUser    int = 600
+	APIDefaultRateLimitAuth    int = 10
+	APIDefaultRequestTimeout   int = 30
+	WebDefaultRequestTimeout   int = 30
+	WebDefaultRateLimitAuth    int = 10
+	WebDefaultRateLimitPost    int = 20
+	WebDefaultRateLimitSearch  int = 30
+	WebDefaultRateLimitSignup  int = 10
+	WebDefaultSignupMinSeconds int = 3
 )
 
 type APIConfig struct {
@@ -57,6 +58,7 @@ type ServerConfig struct {
 	RateLimitPost      int      `koanf:"RateLimitPost"`
 	RateLimitSearch    int      `koanf:"RateLimitSearch"`
 	RateLimitSignup    int      `koanf:"RateLimitSignup"`
+	SignupMinSeconds   int      `koanf:"SignupMinSeconds"`
 }
 
 func NewAPIConfig() APIConfig {
@@ -83,11 +85,12 @@ func APIConfigFrom(cfg *config.Config) (api APIConfig, err error) {
 
 func NewWebConfig() ServerConfig {
 	return ServerConfig{
-		RequestTimeout:  WebDefaultRequestTimeout,
-		RateLimitAuth:   WebDefaultRateLimitAuth,
-		RateLimitPost:   WebDefaultRateLimitPost,
-		RateLimitSearch: WebDefaultRateLimitSearch,
-		RateLimitSignup: WebDefaultRateLimitSignup,
+		RequestTimeout:   WebDefaultRequestTimeout,
+		RateLimitAuth:    WebDefaultRateLimitAuth,
+		RateLimitPost:    WebDefaultRateLimitPost,
+		RateLimitSearch:  WebDefaultRateLimitSearch,
+		RateLimitSignup:  WebDefaultRateLimitSignup,
+		SignupMinSeconds: WebDefaultSignupMinSeconds,
 	}
 }
 

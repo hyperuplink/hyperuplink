@@ -24,6 +24,7 @@ const (
 	ModerationUnpin   Kind = "moderation_unpin"
 	ModerationMove    Kind = "moderation_move"
 	ModerationDismiss Kind = "moderation_dismiss"
+	ModerationApprove Kind = "moderation_approve"
 
 	AdminBan     Kind = "admin_ban"
 	AdminUnban   Kind = "admin_unban"
@@ -71,6 +72,7 @@ func ModerationKinds() []string {
 		string(ModerationUnpin),
 		string(ModerationMove),
 		string(ModerationDismiss),
+		string(ModerationApprove),
 	}
 }
 

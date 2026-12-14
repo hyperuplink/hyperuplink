@@ -33,6 +33,7 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 	if ok := req.ValidateForm(in, reflect.TypeOf(*in)); !ok {
 		return req.RedirectToRoute(myRoute)
 	}
+	in.Attachments = helpers.AttachmentCount(c)
 
 	authorID, _ := req.Session.GetUserUUID()
 
@@ -54,6 +55,16 @@ func (r *Route) Create(c fiber.Ctx) (err error) {
 	if err != nil {
 		req.Flash.SetError(err)
 		return req.RedirectToRoute(myRoute)
+	}
+
+	if vtop.HeldAt.Valid {
+		req.Flash.SetInfo(req.In.Ts("post_held_notice"))
+		return req.RedirectToRoute(route.For("CategoriesForums").Fill(
+			map[string]string{
+				"categories": vtop.CategorySlug,
+				"forums":     vtop.ForumSlug,
+			},
+		))
 	}
 
 	return req.RedirectToRoute(route.For("CategoriesForumsTopics").Fill(

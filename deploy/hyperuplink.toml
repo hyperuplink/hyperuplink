@@ -34,6 +34,7 @@ RateLimitAuth      = 10 # sign-in, signup and confirmation posts per minute and 
 RateLimitPost      = 20 # form posts per minute and signed-in account, 0 disables
 RateLimitSearch    = 30 # searches per minute and account or client address, 0 disables
 RateLimitSignup    = 10 # signups and confirmation resends per hour and client address, 0 disables
+SignupMinSeconds   = 3  # seconds the signup form has to be open before it's posted, 0 disables
 
 [API]
 Enable             = true

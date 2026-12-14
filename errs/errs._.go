@@ -170,6 +170,15 @@ var (
 	ErrDeletedWithAccount error = newPublic(
 		"err_deleted_with_account",
 	)
+	ErrSignupTooFast error = newPublic(
+		"err_signup_too_fast",
+	)
+	ErrNewAccountLinks error = newPublic(
+		"err_new_account_links",
+	)
+	ErrPostNotHeld error = newPublic(
+		"err_post_not_held",
+	)
 	ErrOTPCodeWrong error = newPublic(
 		"err_otp_code_wrong",
 	)

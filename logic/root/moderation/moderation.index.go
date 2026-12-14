@@ -7,14 +7,20 @@ import (
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/models/permission"
 	"xn--gckvb8fzb.com/hyperuplink/models/vpostevent"
+	"xn--gckvb8fzb.com/hyperuplink/models/vreply"
+	"xn--gckvb8fzb.com/hyperuplink/models/vtopic"
 )
 
 type Queue struct {
-	Reports  []vpostevent.VPostEvent
-	Total    int64
-	Pages    int
-	Resolved bool
+	Reports     []vpostevent.VPostEvent
+	Total       int64
+	Pages       int
+	Resolved    bool
+	HeldTopics  []vtopic.VTopic
+	HeldReplies []vreply.VReplyWithTopic
 }
+
+const HeldLimit = 100
 
 func Index(
 	ctx context.Context,
@@ -39,6 +45,15 @@ func Index(
 	q.Pages = pages(q.Total)
 	if q.Reports, err = repo.VReportQueue(ctx, resolved, ids, PerPage, (page-1)*PerPage); err != nil {
 		return nil, err
+	}
+
+	if !resolved {
+		if q.HeldTopics, err = gh.Repositories(rt).Topic.VHeld(ctx, ids, HeldLimit); err != nil {
+			return nil, err
+		}
+		if q.HeldReplies, err = gh.Repositories(rt).Reply.VHeld(ctx, ids, HeldLimit); err != nil {
+			return nil, err
+		}
 	}
 
 	return q, nil

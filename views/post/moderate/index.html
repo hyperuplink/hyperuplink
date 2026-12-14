@@ -14,6 +14,7 @@
         {{ if $post.EditedAt.Valid }}<span>{{$._.T "moderation_edited"}}: {{$.Site.DateTime $post.EditedAt}}</span>{{ end }}
         {{ if $post.DeletedAt.Valid }}<span class="warn">{{$._.T "moderation_state_deleted"}}: {{$.Site.DateTime $post.DeletedAt}}</span>{{ end }}
         {{ if $post.SpammedAt.Valid }}<span class="warn">{{$._.T "moderation_state_spam"}}: {{$.Site.DateTime $post.SpammedAt}}</span>{{ end }}
+        {{ if $post.HeldAt.Valid }}<span class="warn">{{$._.T "moderation_state_held"}}: {{$.Site.DateTime $post.HeldAt}}</span>{{ end }}
         {{ if $post.Topic.LockedAt.Valid }}<span>{{$._.T "moderation_state_locked"}}</span>{{ end }}
         {{ if $post.Topic.Pinned }}<span>{{$._.T "moderation_state_pinned"}}</span>{{ end }}
         <span>{{$._.T "moderation_open_reports"}}: {{$openReports}}</span>
@@ -37,6 +38,9 @@
         {{ if or $post.DeletedAt.Valid $post.SpammedAt.Valid }}
         <button type="submit" class="button" formaction="{{$.Site.HrefTo "post/restore"}}">{{$._.T "moderation_restore"}}</button>
         {{ else }}
+        {{ if $post.HeldAt.Valid }}
+        <button type="submit" class="button affirmative" formaction="{{$.Site.HrefTo "post/approve"}}">{{$._.T "moderation_approve"}}</button>
+        {{ end }}
         <a class="button" href="{{$.Site.GetRelRoot}}post/edit?target={{$post.Target}}&id={{$post.ShortID}}">{{$._.T "edit"}}</a>
         <button type="submit" class="button danger" formaction="{{$.Site.HrefTo "post/spam"}}">{{$._.T "moderation_spam"}}</button>
         <a class="button danger" href="{{$.Site.GetRelRoot}}post/delete?target={{$post.Target}}&id={{$post.ShortID}}">{{$._.T "delete"}}</a>

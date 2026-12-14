@@ -68,6 +68,7 @@ func New(
 			member.Delete("", r.Destroy).Name("destroy")
 			member.Post("/"+route.For("APIV1TopicRestore").Pathname(), r.Restore).Name("restore")
 			member.Post("/"+route.For("APIV1TopicSpam").Pathname(), r.Spam).Name("spam")
+			member.Post("/"+route.For("APIV1TopicApprove").Pathname(), r.Approve).Name("approve")
 			member.Post("/"+route.For("APIV1TopicDismiss").Pathname(), r.Dismiss).Name("dismiss")
 			member.Post("/"+route.For("APIV1TopicLock").Pathname(), r.Lock).Name("lock")
 			member.Post("/"+route.For("APIV1TopicPin").Pathname(), r.Pin).Name("pin")

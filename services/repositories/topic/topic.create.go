@@ -23,6 +23,7 @@ func (repo *Repository) Create(ctx context.Context, model *topic.Topic) (rowID u
 		,created_at
 		,updated_at
 		,ended_at
+		,held_at
 		) VALUES (
 		 $1
 		,$2
@@ -38,6 +39,7 @@ func (repo *Repository) Create(ctx context.Context, model *topic.Topic) (rowID u
 		,NOW()
 		,NOW()
 		,$12
+		,$13
 	) RETURNING id`,
 		model.ShortID,
 		model.Name,
@@ -53,5 +55,6 @@ func (repo *Repository) Create(ctx context.Context, model *topic.Topic) (rowID u
 		// CreatedAt
 		// UpdatedAt
 		model.EndedAt,
+		model.HeldAt,
 	)
 }

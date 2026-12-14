@@ -39,7 +39,8 @@ func (r *Route) Update(c fiber.Ctx) (err error) {
 
 	err = logicprofile.Update(req.Context(), r.Runtime, usr, in)
 	if errors.Is(err, errs.ErrPictureTooLarge) ||
-		errors.Is(err, errs.ErrPictureFormatNotAllowed) {
+		errors.Is(err, errs.ErrPictureFormatNotAllowed) ||
+		errors.Is(err, errs.ErrNewAccountLinks) {
 		req.Flash.SetError(err)
 		return req.RedirectToRoute(myRoute)
 	}

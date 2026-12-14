@@ -1,5 +1,7 @@
 {{ $reports := .Data.Get "reports" }}
 {{ $resolved := .Data.Get "resolved" }}
+{{ $heldTopics := .Data.Get "held_topics" }}
+{{ $heldReplies := .Data.Get "held_replies" }}
 <div class="margin window active">
   <div class="title-bar">
     <div class="title-bar-text">{{$.Site.Title}}</div>
@@ -15,6 +17,38 @@
       {{ end }}
       <a class="button" href="{{$.Site.HrefTo "moderation/log"}}">{{$._.T "root_moderation_log_title"}}</a>
     </div>
+    {{ if or $heldTopics $heldReplies }}
+    <fieldset class="margin padding flex-column gap">
+      <legend>{{$._.T "moderation_held"}}</legend>
+      <div class="list">
+        <table class="detailed">
+          <thead>
+            <tr>
+              <th scope="col">{{$._.T "reports_col_post"}}</th>
+              <th scope="col">{{$._.T "reports_col_author"}}</th>
+              <th class="align-right" scope="col">{{$._.T "reports_col_date"}}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{ range $topic := $heldTopics }}
+            <tr>
+              <td><a href="{{$.Site.GetRelRoot}}post/moderate?target=topic&id={{$topic.ShortID}}">{{$topic.Name}}</a></td>
+              <td>{{$topic.AuthorUsername}}</td>
+              <td class="align-right">{{$.Site.DateTime $topic.HeldAt}}</td>
+            </tr>
+            {{ end }}
+            {{ range $reply := $heldReplies }}
+            <tr>
+              <td><a href="{{$.Site.GetRelRoot}}post/moderate?target=reply&id={{$reply.ShortID}}">{{$._.T "moderation_reply_in"}} {{$reply.TopicName}}</a></td>
+              <td>{{$reply.AuthorUsername}}</td>
+              <td class="align-right">{{$.Site.DateTime $reply.HeldAt}}</td>
+            </tr>
+            {{ end }}
+          </tbody>
+        </table>
+      </div>
+    </fieldset>
+    {{ end }}
     {{ if $reports }}
     <div class="list">
       <table class="detailed">

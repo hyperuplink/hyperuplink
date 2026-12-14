@@ -12,9 +12,15 @@ the board was always going to reject.
 
 A topic needs a subject and some text, a reply needs only the text, and both are
 written in _Markdown_. Headings, emphasis, lists, links, tables, task lists,
-strikethrough and fenced code blocks with syntax highlighting all work.
-Raw HTML is stripped instead of being rendered, which is how one user's post is
-kept from rewriting another user's page.
+strikethrough and fenced code blocks with syntax highlighting all work. Raw HTML
+is stripped instead of being rendered, which is how one user's post is kept from
+rewriting another user's page.
+
+A new account may post only a few topics and replies per hour and no links or
+images, depending on the administrator's [settings]({{ manual "admin/auth" }}).
+Where the administrator holds first posts, your first topic or reply waits for a
+moderator's approval, and the board shows a notice instead of the post until
+then.
 
 The _File_, _Edit_, _Format_ and _Help_ menus above the text area are part of
 the editor window. Since the board runs without JavaScript, formatting is
@@ -40,8 +46,7 @@ and the board reads like an image board.
 Where [poll topics]({{ manual "admin/board/topics" }}) are allowed, a new topic
 can be a poll instead of a regular one, and choosing _Poll_ under _Topic type_
 reveals the option fields. This works without JavaScript, and the fields are
-always in the page. The radio button merely decides whether you get to see
-them.
+always in the page. The radio button merely decides whether you get to see them.
 
 A poll takes between two and eight options, each at most 78 characters, and
 empty options are ignored instead of counted, so you fill in as many as you need
@@ -51,9 +56,9 @@ meaning the one you picked in [Settings]({{ manual "account/settings" }}).
 
 ## Replying
 
-The reply editor is at the bottom of every topic you're allowed to write in.
-The `@` button on a post replies to that post specifically rather than to the
-topic as a whole, and the reply is then attached to that post.
+The reply editor is at the bottom of every topic you're allowed to write in. The
+`@` button on a post replies to that post specifically rather than to the topic
+as a whole, and the reply is then attached to that post.
 
 Everyone who wrote in a topic is notified when a new reply is posted, provided
 they left [reply notifications]({{ manual "account/profile" }}) on and the board

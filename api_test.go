@@ -24,6 +24,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/http/routes"
 	logicperms "xn--gckvb8fzb.com/hyperuplink/logic/helpers/perms"
 	logicapi "xn--gckvb8fzb.com/hyperuplink/logic/root/account/api"
+	logicauth "xn--gckvb8fzb.com/hyperuplink/logic/root/admin/auth"
 	logiccategories "xn--gckvb8fzb.com/hyperuplink/logic/root/admin/board/categories"
 	logicforums "xn--gckvb8fzb.com/hyperuplink/logic/root/admin/board/forums"
 	logicpermissions "xn--gckvb8fzb.com/hyperuplink/logic/root/admin/permissions"
@@ -192,6 +193,7 @@ RateLimitAuth = 0
 RateLimitPost = 0
 RateLimitSearch = 0
 RateLimitSignup = 0
+SignupMinSeconds = 0
 
 [API]
 Enable = true
@@ -267,6 +269,10 @@ func (h *apiHarness) perms(usr *user.User) *permission.Resolution {
 }
 
 func (h *apiHarness) seed() (err error) {
+	if err = logicauth.Update(h.ctx, h.rt, uuid.NullUUID{}, &logicauth.UpdateInput{}); err != nil {
+		return err
+	}
+
 	for _, u := range []struct {
 		name, email string
 		role        user.Role

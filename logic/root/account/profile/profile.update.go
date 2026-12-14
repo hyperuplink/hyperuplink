@@ -5,6 +5,7 @@ import (
 	"xn--gckvb8fzb.com/glides/runtime"
 	"xn--gckvb8fzb.com/glides/services/markdown"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
+	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/posting"
 	"xn--gckvb8fzb.com/hyperuplink/models/setting"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
 	settingRepo "xn--gckvb8fzb.com/hyperuplink/services/repositories/setting"
@@ -16,6 +17,18 @@ func Update(
 	usr *user.User,
 	in *UpdateInput,
 ) (err error) {
+	signatureHTML := ""
+	if in.SignatureText != "" {
+		if signatureHTML, err = markdown.From(rt).Convert(in.SignatureText); err != nil {
+			return err
+		}
+	}
+	if in.SignatureText != usr.SignatureText {
+		if err = posting.CheckSignature(ctx, rt, usr.ID, in.SignatureText, signatureHTML); err != nil {
+			return err
+		}
+	}
+
 	if in.ProfilePicture != nil && in.ProfilePicture.Filename != "" {
 		if err = StorePicture(ctx, rt, usr, in.ProfilePicture); err != nil {
 			return err
@@ -26,13 +39,7 @@ func Update(
 	}
 
 	usr.SignatureText = in.SignatureText
-	if usr.SignatureText == "" {
-		usr.SignatureHTML = ""
-	} else {
-		if usr.SignatureHTML, err = markdown.From(rt).Convert(usr.SignatureText); err != nil {
-			return err
-		}
-	}
+	usr.SignatureHTML = signatureHTML
 
 	if err = gh.Repositories(rt).User.SetSignature(ctx, usr.ID, usr.SignatureText, usr.SignatureHTML); err != nil {
 		return err

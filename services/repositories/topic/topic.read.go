@@ -6,6 +6,7 @@ import (
 	"xn--gckvb8fzb.com/glides/services/database"
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	"xn--gckvb8fzb.com/hyperuplink/models/topic"
+	"xn--gckvb8fzb.com/hyperuplink/services/repositories/held"
 )
 
 func (repo *Repository) All(
@@ -13,7 +14,7 @@ func (repo *Repository) All(
 	qo common.QueryOptions,
 ) (model []topic.Topic, err error) {
 	return database.Rows[topic.Topic](ctx, repo.db, qo.Query(
-		`SELECT * FROM topics`,
+		held.Hidden(`SELECT * FROM topics`, qo, ""),
 		common.QueryCapabilities{
 			HasSpammed: true,
 			HasDeleted: true,
@@ -27,7 +28,7 @@ func (repo *Repository) AllForForumUUID(
 	qo common.QueryOptions,
 ) (model []topic.Topic, err error) {
 	return database.Rows[topic.Topic](ctx, repo.db, qo.Query(
-		`SELECT * FROM topics WHERE forum_id = $1`,
+		held.Hidden(`SELECT * FROM topics WHERE forum_id = $1`, qo, ""),
 		common.QueryCapabilities{
 			HasSpammed: true,
 			HasDeleted: true,
@@ -56,7 +57,7 @@ func (repo *Repository) GetByUUID(
 	qo common.QueryOptions,
 ) (model *topic.Topic, err error) {
 	return database.Row[topic.Topic](ctx, repo.db, qo.Query(
-		`SELECT * FROM topics WHERE id = $1`,
+		held.Hidden(`SELECT * FROM topics WHERE id = $1`, qo, ""),
 		common.QueryCapabilities{
 			HasSpammed: true,
 			HasDeleted: true,
@@ -85,7 +86,7 @@ func (repo *Repository) GetByShortID(
 	qo common.QueryOptions,
 ) (model *topic.Topic, err error) {
 	return database.Row[topic.Topic](ctx, repo.db, qo.Query(
-		`SELECT * FROM topics WHERE short_id = $1`,
+		held.Hidden(`SELECT * FROM topics WHERE short_id = $1`, qo, ""),
 		common.QueryCapabilities{
 			HasSpammed: true,
 			HasDeleted: true,

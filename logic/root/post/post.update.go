@@ -13,6 +13,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	logicattachments "xn--gckvb8fzb.com/hyperuplink/logic/helpers/attachments"
+	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/posting"
 	"xn--gckvb8fzb.com/hyperuplink/models/activity"
 	"xn--gckvb8fzb.com/hyperuplink/models/permission"
 	replyRepo "xn--gckvb8fzb.com/hyperuplink/services/repositories/reply"
@@ -57,6 +58,9 @@ func Update(
 
 	html, err := markdown.From(rt).Convert(in.Text)
 	if err != nil {
+		return nil, err
+	}
+	if err = posting.CheckEdit(ctx, rt, actorID, perms, p.CategoryID, name+"\n"+in.Text, html, len(ids)); err != nil {
 		return nil, err
 	}
 

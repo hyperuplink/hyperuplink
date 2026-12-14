@@ -211,9 +211,7 @@ func (repo *Repository) Startup() (err error) {
 	if settingAuth, err = GetByID[setting.Auth](ctx, repo, "auth"); err != nil {
 		settingAuth = new(setting.Setting[setting.Auth])
 		settingAuth.ID = "auth"
-		settingAuth.JSONValue = setting.Auth{
-			AddressType: setting.EmailOnly,
-		}
+		settingAuth.JSONValue = setting.NewAuth()
 		if _, err = Create(ctx, repo, settingAuth); err != nil {
 			return err
 		}

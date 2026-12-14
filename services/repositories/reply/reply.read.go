@@ -6,6 +6,7 @@ import (
 	"xn--gckvb8fzb.com/glides/services/database"
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	"xn--gckvb8fzb.com/hyperuplink/models/reply"
+	"xn--gckvb8fzb.com/hyperuplink/services/repositories/held"
 )
 
 func (repo *Repository) AllForTopicUUID(
@@ -14,7 +15,7 @@ func (repo *Repository) AllForTopicUUID(
 	qo common.QueryOptions,
 ) (model []reply.Reply, err error) {
 	return database.Rows[reply.Reply](ctx, repo.db, qo.Query(
-		`SELECT * FROM replies WHERE topic_id = $1`,
+		held.Hidden(`SELECT * FROM replies WHERE topic_id = $1`, qo, ""),
 		common.QueryCapabilities{
 			HasSpammed: true,
 			HasDeleted: true,
@@ -43,7 +44,7 @@ func (repo *Repository) GetByUUID(
 	qo common.QueryOptions,
 ) (model *reply.Reply, err error) {
 	return database.Row[reply.Reply](ctx, repo.db, qo.Query(
-		`SELECT * FROM replies WHERE id = $1`,
+		held.Hidden(`SELECT * FROM replies WHERE id = $1`, qo, ""),
 		common.QueryCapabilities{
 			HasSpammed: true,
 			HasDeleted: true,
@@ -72,7 +73,7 @@ func (repo *Repository) GetByShortID(
 	qo common.QueryOptions,
 ) (model *reply.Reply, err error) {
 	return database.Row[reply.Reply](ctx, repo.db, qo.Query(
-		`SELECT * FROM replies WHERE short_id = $1`,
+		held.Hidden(`SELECT * FROM replies WHERE short_id = $1`, qo, ""),
 		common.QueryCapabilities{
 			HasSpammed: true,
 			HasDeleted: true,

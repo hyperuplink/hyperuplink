@@ -21,3 +21,17 @@ func ProcessAttachments(
 
 	return logicattachments.StoreAll(c.Context(), rt, authorID, form.File[AttachmentsFormField])
 }
+
+func AttachmentCount(c fiber.Ctx) int {
+	form, err := c.MultipartForm()
+	if err != nil {
+		return 0
+	}
+	n := 0
+	for _, fh := range form.File[AttachmentsFormField] {
+		if fh.Filename != "" && fh.Size > 0 {
+			n++
+		}
+	}
+	return n
+}

@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"reflect"
 	"strings"
+	"time"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v3"
@@ -437,4 +438,15 @@ func (req *Request) RedirectToRootOnError(err error) (bool, error) {
 
 func (req *Request) Context() context.Context {
 	return req.c.Context()
+}
+
+const signupMinTimeLocal = "signup_min_time"
+
+func SetSignupMinTime(c fiber.Ctx, d time.Duration) {
+	c.Locals(signupMinTimeLocal, d)
+}
+
+func SignupMinTime(c fiber.Ctx) time.Duration {
+	d, _ := c.Locals(signupMinTimeLocal).(time.Duration)
+	return d
 }

@@ -8,6 +8,7 @@ import (
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	logictopics "xn--gckvb8fzb.com/hyperuplink/logic/root/categories/forums/topics"
+	logicpost "xn--gckvb8fzb.com/hyperuplink/logic/root/post"
 )
 
 func Reply(
@@ -58,4 +59,20 @@ func Reply(
 	); err != nil {
 		rt.Error("reply notification: dispatch failed", "error", err)
 	}
+}
+
+func Approved(ctx context.Context, rt *runtime.Runtime, p *logicpost.Post, subject string) {
+	if p.IsTopic() || p.Reply == nil {
+		return
+	}
+	fum, err := gh.Repositories(rt).Forum.GetByUUID(ctx, p.Topic.ForumID, common.QueryOptions{Limit: 1})
+	if err != nil {
+		rt.Error("reply notification: cannot load forum", "error", err)
+		return
+	}
+	Reply(ctx, rt, &logictopics.CreatedReply{
+		Reply: &p.Reply.Reply,
+		Topic: &p.Topic.Topic,
+		Forum: fum,
+	}, p.AuthorUsername, subject)
 }

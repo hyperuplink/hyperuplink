@@ -2,7 +2,10 @@ package topics
 
 import (
 	"context"
+	"time"
+
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/lithammer/shortuuid/v4"
 	"xn--gckvb8fzb.com/glides/runtime"
 	"xn--gckvb8fzb.com/glides/services/markdown"
@@ -10,6 +13,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
 	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/paging"
+	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/posting"
 	"xn--gckvb8fzb.com/hyperuplink/models/forum"
 	"xn--gckvb8fzb.com/hyperuplink/models/permission"
 	"xn--gckvb8fzb.com/hyperuplink/models/reply"
@@ -20,6 +24,8 @@ type CreateReplyInput struct {
 	Text    string `json:"text" form:"text" validate:"required,min=1,max=65536"`
 	TopicID string `json:"topic_id" form:"topic_id" validate:"required,uuid"`
 	ReplyID string `json:"reply_id" form:"reply_id" validate:"omitempty,uuid"`
+
+	Attachments int `json:"-" form:"-"`
 }
 
 type CreatedReply struct {
@@ -94,10 +100,21 @@ func CreateReply(
 		return nil, err
 	}
 
+	verdict, err := posting.Check(ctx, rt, authorID, perms, fum.CategoryID, rep.Text, rep.HTML, in.Attachments)
+	if err != nil {
+		return nil, err
+	}
+	if verdict.Hold {
+		rep.HeldAt = pgtype.Timestamp{Time: time.Now().UTC(), Valid: true}
+	}
+
 	if attachments != nil {
 		if rep.AttachmentIDs, err = attachments(authorID); err != nil {
 			return nil, err
 		}
+	}
+	if err = verdict.Attachments(len(rep.AttachmentIDs)); err != nil {
+		return nil, err
 	}
 
 	if rep.ID, err = gh.Repositories(rt).Reply.Create(ctx, rep); err != nil {

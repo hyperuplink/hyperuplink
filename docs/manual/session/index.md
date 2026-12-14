@@ -16,7 +16,10 @@ what you typed.
 Passwords need 8 to 64 characters, and the board rejects one that's on its list
 of about 65,000 common passwords, compared without regard to case, or that
 equals your username or the name of the board. `Password1` and `qwerty123` are
-turned down for that reason, and so is `vera2026` for a member named vera2026.
+turned down for that reason, and so is `vera2026` for a member named vera2026. A
+sign-up sent within a few seconds of opening the form gets a message asking to
+check the entries and send it again, which is the time a script takes, not a
+person.
 
 Once the form is submitted the board sends a confirmation link to the address
 you gave it, and the account can't sign in until you open that link and press

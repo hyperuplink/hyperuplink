@@ -50,6 +50,14 @@ end
 return 0
 `)
 
+var hit = goredis.NewScript(`
+local n = redis.call('INCR', KEYS[1])
+if n == 1 then
+	redis.call('PEXPIRE', KEYS[1], ARGV[1])
+end
+return n
+`)
+
 var uncount = goredis.NewScript(`
 local n = tonumber(redis.call('GET', KEYS[1]) or '0')
 if n > 0 then
@@ -103,6 +111,10 @@ func (t *Throttle) Attempt(ctx context.Context, p Policy, key string) (remaining
 	}
 
 	return time.Duration(ms) * time.Millisecond, nil
+}
+
+func (t *Throttle) Hit(ctx context.Context, key string, window time.Duration) (n int64, err error) {
+	return hit.Run(ctx, t.client, []string{keyPrefix + "{" + key + "}:hits"}, window.Milliseconds()).Int64()
 }
 
 func (t *Throttle) Uncount(ctx context.Context, key string) (err error) {

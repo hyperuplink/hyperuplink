@@ -45,6 +45,7 @@ func New(
 			member.Delete("", r.Destroy).Name("destroy")
 			member.Post("/"+route.For("APIV1ReplyRestore").Pathname(), r.Restore).Name("restore")
 			member.Post("/"+route.For("APIV1ReplySpam").Pathname(), r.Spam).Name("spam")
+			member.Post("/"+route.For("APIV1ReplyApprove").Pathname(), r.Approve).Name("approve")
 			member.Post("/"+route.For("APIV1ReplyDismiss").Pathname(), r.Dismiss).Name("dismiss")
 		}, "reply.")
 	}, r.Path+".")

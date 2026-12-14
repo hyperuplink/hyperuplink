@@ -1,6 +1,7 @@
 {{ $topic := .Data.Get "topic"}}
 {{ $poll := .Data.Get "poll"}}
 {{ $replies := .Data.Get "replies"}}
+{{ $heldReplies := .Data.Get "held_replies"}}
 {{ $reply_to := .Data.Get "reply_to"}}
 {{ $reply_to_type := .Data.Get "reply_to_type"}}
 {{ $canWrite := $.Perms.CanWriteSlug $topic.CategorySlug }}
@@ -22,6 +23,12 @@
     {{ range $idx_reply, $reply := $replies }}
     <!-- REPLY -->
     {{ template "views/layouts/partials/post" dict "Site" $.Site "Session" $.Session "_" $._ "UserProfile" $.UserProfile "post" $reply "canWrite" $canWrite "canModerate" $canModerate "target" "reply" "topicURL" $topicURL "locked" $locked }}
+    {{ end }}
+    {{ range $held := $heldReplies }}
+    <div class="warn raised margin padding flex-column gap held-reply">
+      <span>{{$._.T "moderation_state_held"}}: {{$.Site.DateTime $held.HeldAt}}</span>
+      <div class="markdown">{{ safeHTML $held.HTML }}</div>
+    </div>
     {{ end }}
     {{ template "views/layouts/partials/pagination" dict "Site" .Site }}
   </div>

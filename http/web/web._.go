@@ -12,6 +12,7 @@ import (
 	"path"
 	"strings"
 	"time"
+	"xn--gckvb8fzb.com/hyperuplink/http/web/request"
 
 	"github.com/Masterminds/sprig/v3"
 	"github.com/fsnotify/fsnotify"
@@ -165,6 +166,10 @@ func (srv *Web) loadMiddlewares() (err error) {
 	}))
 
 	srv.app.Use(srv.limiters()...)
+	srv.app.Use(func(c fiber.Ctx) error {
+		request.SetSignupMinTime(c, time.Duration(srv.cfg.SignupMinSeconds)*time.Second)
+		return c.Next()
+	})
 
 	return nil
 }

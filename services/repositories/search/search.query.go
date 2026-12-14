@@ -46,7 +46,7 @@ const replyColumns = `
 	-- ordered by created_at (id as a stable tie-break).
 	(SELECT COUNT(*) FROM replies r2
 	   WHERE r2.topic_id = vr.topic_id
-	     AND r2.deleted_at IS NULL AND r2.spammed_at IS NULL
+	     AND r2.deleted_at IS NULL AND r2.spammed_at IS NULL AND r2.held_at IS NULL
 	     AND (r2.created_at < vr.created_at
 	          OR (r2.created_at = vr.created_at AND r2.id <= vr.id))
 	) AS reply_position,
@@ -59,10 +59,10 @@ const replyFrom = ` FROM vreplies vr
 	JOIN forums f ON f.id = t.forum_id
 	JOIN categories c ON c.id = f.category_id`
 
-const topicBaseWhere = `vt.spammed_at IS NULL AND vt.deleted_at IS NULL`
+const topicBaseWhere = `vt.spammed_at IS NULL AND vt.held_at IS NULL AND vt.deleted_at IS NULL`
 
-const replyBaseWhere = `vr.spammed_at IS NULL AND vr.deleted_at IS NULL
-	AND t.deleted_at IS NULL AND t.spammed_at IS NULL
+const replyBaseWhere = `vr.spammed_at IS NULL AND vr.held_at IS NULL AND vr.deleted_at IS NULL
+	AND t.deleted_at IS NULL AND t.spammed_at IS NULL AND t.held_at IS NULL
 	AND f.deleted_at IS NULL AND c.deleted_at IS NULL`
 
 func buildArgs(term string, opts Options) (args []any, authorPh string, catPh string) {

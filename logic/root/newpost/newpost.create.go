@@ -2,15 +2,18 @@ package newpost
 
 import (
 	"context"
+	"strings"
 	"time"
 	"xn--gckvb8fzb.com/glides/services/markdown"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/lithammer/shortuuid/v4"
 	"xn--gckvb8fzb.com/glides/runtime"
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	"xn--gckvb8fzb.com/hyperuplink/errs"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
+	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/posting"
 	"xn--gckvb8fzb.com/hyperuplink/models/permission"
 	"xn--gckvb8fzb.com/hyperuplink/models/topic"
 	"xn--gckvb8fzb.com/hyperuplink/models/vtopic"
@@ -23,6 +26,8 @@ type CreateInput struct {
 	Kind        string   `json:"kind" form:"kind" validate:"omitempty,oneof=regular poll"`
 	PollOptions []string `json:"poll_options" form:"poll_options" validate:"omitempty,dive,max=78"`
 	PollEndsAt  string   `json:"poll_ends_at" form:"poll_ends_at"`
+
+	Attachments int `json:"-" form:"-"`
 }
 
 func Create(
@@ -64,6 +69,15 @@ func Create(
 		return nil, err
 	}
 
+	verdict, err := posting.Check(ctx, rt, authorID, perms, fum.CategoryID,
+		strings.Join(append([]string{top.Name, top.Text}, in.PollOptions...), "\n"), top.HTML, in.Attachments)
+	if err != nil {
+		return nil, err
+	}
+	if verdict.Hold {
+		top.HeldAt = pgtype.Timestamp{Time: time.Now().UTC(), Valid: true}
+	}
+
 	if topic.Kind(in.Kind) == topic.Poll {
 		if err = ApplyPoll(ctx, rt, top, &PollInput{
 			Options:  in.PollOptions,
@@ -79,6 +93,9 @@ func Create(
 			return nil, err
 		}
 	}
+	if err = verdict.Attachments(len(top.AttachmentIDs)); err != nil {
+		return nil, err
+	}
 
 	if _, err = gh.Repositories(rt).Topic.Create(ctx, top); err != nil {
 		return nil, err
@@ -88,7 +105,8 @@ func Create(
 		top.ForumID,
 		top.Slug,
 		common.QueryOptions{
-			Limit: 1,
+			Limit:       1,
+			WithSpammed: true,
 		},
 	)
 }
