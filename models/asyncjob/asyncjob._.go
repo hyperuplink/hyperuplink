@@ -55,15 +55,24 @@ func Payloads[P any](j AsyncJob) ([]P, error) {
 	return glidesasyncjob.Payloads[P](j)
 }
 
+type HeaderPayload interface {
+	GetHeaders() map[string]string
+}
+
 func Message[P Payload](payload P) handler.Message {
 	rcpt := payload.GetRecipient()
 
-	return handler.Message{
+	msg := handler.Message{
 		Username: rcpt.Username,
 		Address:  rcpt.Address,
 		Lang:     rcpt.Lang,
 		Subject:  payload.GetSubject(),
 	}
+	if hp, ok := any(payload).(HeaderPayload); ok {
+		msg.Headers = hp.GetHeaders()
+	}
+
+	return msg
 }
 
 func IsJID[P Payload](payload P) bool {

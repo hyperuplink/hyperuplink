@@ -32,9 +32,11 @@ Every reply notification ends with a link that opens a page with two buttons,
 one that stops the notifications of that topic and one that stops all of them,
 and nothing changes until you press one, since messaging apps open links for
 their previews. The page works without signing in, and the link is bound to your
-account and that topic. The setting above switches back on what the second
-button switched off. Every topic page has a button at its end that stops the
-notifications of that topic or turns them on again, for topics you stopped
+account and that topic. Email notifications have the same link in their
+`List-Unsubscribe` header, which many mail programs show as an unsubscribe
+button that opens the same page. The setting above switches back on what the
+second button switched off. Every topic page has a button at its end that stops
+the notifications of that topic or turns them on again, for topics you stopped
 through a link as well. While the setting above is off, that button is replaced
 by a link to this page.
 

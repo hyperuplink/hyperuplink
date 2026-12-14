@@ -3,8 +3,11 @@ package replynotification
 import (
 	"fmt"
 	"html/template"
+	"net"
+	"net/url"
 
 	"github.com/google/uuid"
+	"golang.org/x/net/idna"
 	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/common"
 	"xn--gckvb8fzb.com/hyperuplink/models/reply"
 	"xn--gckvb8fzb.com/hyperuplink/models/setting"
@@ -26,6 +29,25 @@ type Unsubscribe struct {
 
 func (entity *ReplyNotification) SetUnsubscribe(path string) {
 	entity.Unsubscribe = &Unsubscribe{Path: path}
+}
+
+func (entity *ReplyNotification) GetHeaders() map[string]string {
+	if entity.Unsubscribe == nil || entity.Unsubscribe.URL == "" {
+		return nil
+	}
+	link, err := url.Parse(entity.Unsubscribe.URL)
+	if err != nil {
+		return nil
+	}
+	host, err := idna.Lookup.ToASCII(link.Hostname())
+	if err != nil {
+		return nil
+	}
+	if port := link.Port(); port != "" {
+		host = net.JoinHostPort(host, port)
+	}
+	link.Host = host
+	return map[string]string{"List-Unsubscribe": "<" + link.String() + ">"}
 }
 
 type Reply struct {

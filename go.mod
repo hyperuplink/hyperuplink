@@ -24,9 +24,10 @@ require (
 	github.com/shareed2k/goth_fiber/v2 v2.1.0
 	github.com/swaggo/swag v1.16.6
 	github.com/zlasd/tzloc v1.16.16
+	golang.org/x/crypto v0.60.0
 	golang.org/x/net v0.64.0
 	golang.org/x/text v0.44.0
-	xn--gckvb8fzb.com/glides v0.3.3
+	xn--gckvb8fzb.com/glides v0.3.4
 )
 
 require (
@@ -104,7 +105,6 @@ require (
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
-	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/mod v0.42.0 // indirect
 	golang.org/x/oauth2 v0.37.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect

@@ -31,7 +31,7 @@ func Verify(ctx context.Context, rt *runtime.Runtime, usr *user.User, code strin
 
 	secret, err := Open(rt, usr.ID, usr.OTPSecret)
 	if err != nil {
-		rt.Error("otp", "the two-factor secret could not be decrypted", "user", usr.ID.String(), "error", err)
+		rt.Error("twofactor", "the two-factor secret could not be decrypted", "user", usr.ID.String(), "error", err)
 		return errors.Join(errs.ErrOTPSecretUnreadable, brake.Uncount(ctx, key))
 	}
 

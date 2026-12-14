@@ -56,7 +56,7 @@ buildGo127Module (finalAttrs: {
   inherit version;
   src = source;
 
-  vendorHash = "sha256-gevqwnB0DKg0W9w0LcFrmmPrfKMP6i0XXEto5LU3kkE=";
+  vendorHash = "sha256-FS6zGqhzvqUCOjGbVpP0qXSKV33cK1ggG7aN1p9HkAE=";
 
   # go.mod requires Go 1.27.3 and the nixpkgs Go builder pins GOTOOLCHAIN=local,
   # while nixpkgs' default Go is still 1.26, hence buildGo127Module.
