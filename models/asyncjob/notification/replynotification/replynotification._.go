@@ -12,10 +12,20 @@ import (
 )
 
 type ReplyNotification struct {
-	Recipient *common.Recipient
-	Subject   string
-	Reply     *Reply
-	System    *common.System
+	Recipient   *common.Recipient
+	Subject     string
+	Reply       *Reply
+	Unsubscribe *Unsubscribe
+	System      *common.System
+}
+
+type Unsubscribe struct {
+	Path string
+	URL  string
+}
+
+func (entity *ReplyNotification) SetUnsubscribe(path string) {
+	entity.Unsubscribe = &Unsubscribe{Path: path}
 }
 
 type Reply struct {
@@ -115,6 +125,9 @@ func (entity *ReplyNotification) SetSystem(sys *setting.System) {
 	entity.Reply.Category.SetURL(baseURL)
 	entity.Reply.Forum.SetURL(baseURL)
 	entity.Reply.Topic.SetURL(baseURL)
+	if entity.Unsubscribe != nil {
+		entity.Unsubscribe.URL = fmt.Sprintf("%s/%s", baseURL, entity.Unsubscribe.Path)
+	}
 }
 
 func (entity *Reply) SetURL(baseURL string) {

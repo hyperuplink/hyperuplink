@@ -35,6 +35,7 @@ RateLimitPost      = 20 # form posts per minute and signed-in account, 0 disable
 RateLimitSearch    = 30 # searches per minute and account or client address, 0 disables
 RateLimitSignup    = 10 # signups and confirmation resends per hour and client address, 0 disables
 SignupMinSeconds   = 3  # seconds the signup form has to be open before it's posted, 0 disables
+LinkKey            = "" # signs the links that stop notifications, at least 32 bytes, empty uses a random key stored in the database
 
 [API]
 Enable             = true

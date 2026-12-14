@@ -7,3 +7,8 @@ Hello {{.Recipient.Username}},
 
 You can view the latest reply at {{.Reply.URL}} or you reply to this
 e-mail respond.
+{{- if .Unsubscribe }}
+
+To stop these notifications, open:
+{{.Unsubscribe.URL}}
+{{- end }}

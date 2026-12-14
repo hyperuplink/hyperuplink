@@ -3,19 +3,22 @@ package topics
 import (
 	"context"
 	"fmt"
+	"net/url"
 
 	"github.com/google/uuid"
 	"xn--gckvb8fzb.com/glides/runtime"
 	"xn--gckvb8fzb.com/glides/services/repositories/common"
 	gh "xn--gckvb8fzb.com/hyperuplink/helpers"
+	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/links"
 	"xn--gckvb8fzb.com/hyperuplink/models/asyncjob/notification/replynotification"
 	"xn--gckvb8fzb.com/hyperuplink/models/reply"
 )
 
 type ReplyLocation struct {
-	CategoryID   uuid.UUID
-	CategoryName string
-	CategoryPath string
+	UnsubscribePath string
+	CategoryID      uuid.UUID
+	CategoryName    string
+	CategoryPath    string
 
 	ForumName string
 	ForumPath string
@@ -63,6 +66,14 @@ func SendReplyNotifications(
 		payload.SetCategory(loc.CategoryName, loc.CategoryPath)
 		payload.SetForum(loc.ForumName, loc.ForumPath)
 		payload.SetTopic(loc.TopicID, loc.TopicName, loc.TopicPath)
+
+		if loc.UnsubscribePath != "" {
+			token, terr := links.ReplyToken(ctx, rt, recipients[i].ID, loc.TopicID)
+			if terr != nil {
+				return terr
+			}
+			payload.SetUnsubscribe(loc.UnsubscribePath + "?token=" + url.QueryEscape(token))
+		}
 
 		payloads = append(payloads, payload)
 	}

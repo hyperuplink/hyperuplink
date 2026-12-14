@@ -31,6 +31,21 @@
     </div>
     {{ end }}
     {{ template "views/layouts/partials/pagination" dict "Site" .Site }}
+    {{ if and $.Session.IsLoggedIn (not $.UserProfile.NotifyOnReply) }}
+    <div class="margin flex-row justify-end">
+      <a class="button" href="{{$.Site.HrefTo "account/profile"}}">{{$._.T "topic_notifications_profile_off"}}</a>
+    </div>
+    {{ else if $.Session.IsLoggedIn }}
+    <form method="post" action="{{$.Site.HrefTo "account/notifications"}}" class="margin flex-row justify-end">
+      <input type="hidden" name="_csrf" value="{{$.Site.GetCSRFToken}}">
+      <input type="hidden" name="topic_id" value="{{$topic.ID}}">
+      {{ if .Data.Get "notifications_off" }}
+      <button type="submit" name="on" value="true">{{$._.T "topic_notifications_turn_on"}}</button>
+      {{ else }}
+      <button type="submit" name="on" value="false">{{$._.T "topic_notifications_turn_off"}}</button>
+      {{ end }}
+    </form>
+    {{ end }}
   </div>
 </div>
 <!-- REPLY -->

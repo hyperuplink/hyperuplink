@@ -60,6 +60,7 @@ var mappings = []mapping{
 	{errs.ErrRecoveryCodeWrong, fiber.StatusUnprocessableEntity},
 	{errs.ErrDeletedWithAccount, fiber.StatusConflict},
 	{errs.ErrNewAccountLinks, fiber.StatusUnprocessableEntity},
+	{errs.ErrUnsubscribeTokenWrong, fiber.StatusUnprocessableEntity},
 	{errs.ErrPostNotHeld, fiber.StatusConflict},
 	{errs.ErrSignupTooFast, fiber.StatusUnprocessableEntity},
 	{errs.ErrOTPAlreadyEnabled, fiber.StatusConflict},

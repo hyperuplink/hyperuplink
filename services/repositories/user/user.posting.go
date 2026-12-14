@@ -21,3 +21,21 @@ func (repo *Repository) IsNewAccount(ctx context.Context, id uuid.UUID, days int
 	return database.Value[bool](ctx, repo.db, `SELECT created_at > NOW() - make_interval(days => $2)
 		FROM users WHERE id = $1`, id, days)
 }
+
+func (repo *Repository) OptOutOfTopic(ctx context.Context, userID uuid.UUID, topicID uuid.UUID) error {
+	_, err := database.Exec(ctx, repo.db, `INSERT INTO notification_optouts (user_id, topic_id)
+		VALUES ($1, $2) ON CONFLICT DO NOTHING`, userID, topicID)
+	return err
+}
+
+func (repo *Repository) OptInToTopic(ctx context.Context, userID uuid.UUID, topicID uuid.UUID) error {
+	_, err := database.Exec(ctx, repo.db, `DELETE FROM notification_optouts
+		WHERE user_id = $1 AND topic_id = $2`, userID, topicID)
+	return err
+}
+
+func (repo *Repository) HasOptedOutOfTopic(ctx context.Context, userID uuid.UUID, topicID uuid.UUID) (bool, error) {
+	return database.Value[bool](ctx, repo.db, `SELECT EXISTS (
+		SELECT 1 FROM notification_optouts WHERE user_id = $1 AND topic_id = $2
+	)`, userID, topicID)
+}

@@ -44,6 +44,7 @@ func authLimitPaths() map[string]bool {
 		"SessionTwofactor",
 		"SessionForgot",
 		"SessionReset",
+		"SessionUnsubscribe",
 	} {
 		paths[strings.ToLower(route.For(id).AsURL())] = true
 	}

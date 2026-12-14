@@ -32,6 +32,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/http/web"
 	logicactivity "xn--gckvb8fzb.com/hyperuplink/logic/helpers/activity"
 	logicattachments "xn--gckvb8fzb.com/hyperuplink/logic/helpers/attachments"
+	"xn--gckvb8fzb.com/hyperuplink/logic/helpers/links"
 	logicusers "xn--gckvb8fzb.com/hyperuplink/logic/root/admin/users"
 	logicsession "xn--gckvb8fzb.com/hyperuplink/logic/root/session"
 	"xn--gckvb8fzb.com/hyperuplink/models/user"
@@ -179,6 +180,7 @@ func main() {
 
 	webcfg, err := gh.WebConfigFrom(rt.Config())
 	rt.NilOrDie(err)
+	rt.NilOrDie(links.CheckKey(webcfg.LinkKey))
 	apicfg, err := gh.APIConfigFrom(rt.Config())
 	rt.NilOrDie(err)
 

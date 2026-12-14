@@ -151,6 +151,7 @@ func (repo *Repository) AllToNotifyForReply(
 		) p ON p.author_id = u.id
 		LEFT JOIN settings s ON s.id = $7 || u.id::text
 		WHERE u.id <> $3
+		AND NOT EXISTS (SELECT 1 FROM notification_optouts o WHERE o.user_id = u.id AND o.topic_id = $1)
 		AND u.confirmed_at IS NOT NULL AND u.email <> ''
 		AND u.banned_at IS NULL AND u.deleted_at IS NULL
 		AND COALESCE((s.json_value ->> $8)::boolean, $9)

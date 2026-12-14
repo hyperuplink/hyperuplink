@@ -7,6 +7,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/address"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/api"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/deletion"
+	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/notifications"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/password"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/profile"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/account/settings"
@@ -58,6 +59,10 @@ func New(
 		accountDeletionRoute, err := deletion.New(r.Runtime, base)
 		r.Runtime.NilOrDie(err)
 		r.Routes = append(r.Routes, accountDeletionRoute)
+
+		accountNotificationsRoute, err := notifications.New(r.Runtime, base)
+		r.Runtime.NilOrDie(err)
+		r.Routes = append(r.Routes, accountNotificationsRoute)
 	}, r.Path+".")
 
 	return r, nil

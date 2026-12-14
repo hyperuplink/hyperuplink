@@ -6,3 +6,7 @@
 {{.Reply.HTML}}
 
 <p>You can view the latest reply <a href="{{.Reply.URL}}" title="here">here</a> or you reply to this e-mail to respond.</p>
+{{- if .Unsubscribe }}
+
+<p><small><a href="{{.Unsubscribe.URL}}">Stop these notifications</a></small></p>
+{{- end }}

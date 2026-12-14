@@ -1,0 +1,26 @@
+{{ $invalid := .Data.Get "invalid" }}
+{{ $view := .Data.Get "unsubscribe" }}
+<div class="margin window authentication active">
+  <div class="title-bar">
+    <div class="title-bar-text">{{.Site.Title}}</div>
+  </div>
+  <div class="window-body {{$.Site.GetRoute.AsID}}">
+    <div class="margin">
+      {{ if $invalid }}
+      <div class="margin">{{._.T "err_unsubscribe_token_wrong"}}</div>
+      {{ else }}
+      <div class="margin">{{._.T "unsubscribe_intro"}} <strong>{{$view.Username}}</strong></div>
+      <form method="post">
+        <input type="hidden" name="_csrf" value="{{.Site.GetCSRFToken}}">
+        <input type="hidden" name="token" value="{{.Data.Get "token"}}">
+        <div class="actions flex-column gap">
+          {{ if $view.TopicName }}
+          <button type="submit" name="scope" value="topic">{{._.T "unsubscribe_topic"}}: {{$view.TopicName}}</button>
+          {{ end }}
+          <button type="submit" name="scope" value="all">{{._.T "unsubscribe_all"}}</button>
+        </div>
+      </form>
+      {{ end }}
+    </div>
+  </div>
+</div>

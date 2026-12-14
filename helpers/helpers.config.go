@@ -59,6 +59,7 @@ type ServerConfig struct {
 	RateLimitSearch    int      `koanf:"RateLimitSearch"`
 	RateLimitSignup    int      `koanf:"RateLimitSignup"`
 	SignupMinSeconds   int      `koanf:"SignupMinSeconds"`
+	LinkKey            string   `koanf:"LinkKey"`
 }
 
 func NewAPIConfig() APIConfig {

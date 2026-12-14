@@ -5,3 +5,7 @@ Hello {{.Recipient.Username}},
 {{.Reply.Text}}
 
 You can view the latest reply at {{.Reply.URL}}
+{{- if .Unsubscribe }}
+
+To stop these notifications, open: {{.Unsubscribe.URL}}
+{{- end }}

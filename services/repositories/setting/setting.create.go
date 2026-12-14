@@ -33,3 +33,22 @@ func Create[T any](
 		model.TimeValue,
 	)
 }
+
+func CreateIfMissing[T any](
+	ctx context.Context,
+	repo *Repository,
+	model *setting.Setting[T],
+) (err error) {
+	defer repo.memo.Reset()
+
+	_, err = database.Exec(ctx, repo.db, `INSERT INTO settings (
+		id, string_value, int_value, json_value, time_value
+		) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING`,
+		model.ID,
+		model.StringValue,
+		model.IntValue,
+		model.JSONValue,
+		model.TimeValue,
+	)
+	return err
+}

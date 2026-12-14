@@ -2,8 +2,12 @@ package setting
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
 	"xn--gckvb8fzb.com/glides/services/config"
 	"xn--gckvb8fzb.com/glides/services/database"
+	"xn--gckvb8fzb.com/hyperuplink/errs"
 	"xn--gckvb8fzb.com/hyperuplink/models/setting"
 	"xn--gckvb8fzb.com/hyperuplink/services/repositories/memo"
 )
@@ -204,6 +208,21 @@ func (repo *Repository) Startup() (err error) {
 				return err
 			}
 		}
+	}
+
+	if _, err = GetByID[setting.LinkKey](ctx, repo, "link_key"); errors.Is(err, errs.ErrNoRows) {
+		raw := make([]byte, 32)
+		if _, err = rand.Read(raw); err != nil {
+			return err
+		}
+		settingLinkKey := new(setting.Setting[setting.LinkKey])
+		settingLinkKey.ID = "link_key"
+		settingLinkKey.JSONValue = setting.LinkKey{Key: hex.EncodeToString(raw)}
+		if err = CreateIfMissing(ctx, repo, settingLinkKey); err != nil {
+			return err
+		}
+	} else if err != nil {
+		return err
 	}
 
 	var settingAuth *setting.Setting[setting.Auth]

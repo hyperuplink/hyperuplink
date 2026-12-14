@@ -80,6 +80,7 @@ func fixtureReply(t *testing.T) *replynotification.ReplyNotification {
 	}
 
 	entity.SetReply(rep, "bob", "_general/support/help#post-"+rep.ShortID)
+	entity.SetUnsubscribe("session/unsubscribe?token=AbCdEfGhIjKlMnOpQrStUv.WxYz0123456789AbCdEfGh.IjKlMnOpQrStUvWxYz0123")
 	entity.SetCategory("General", "_general")
 	entity.SetForum("Support", "_general/support")
 	entity.SetTopic(

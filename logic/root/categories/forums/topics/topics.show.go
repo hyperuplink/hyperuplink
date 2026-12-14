@@ -24,12 +24,13 @@ type ShowInput struct {
 }
 
 type View struct {
-	Topic   *vtopic.VTopic  `json:"topic"`
-	Poll    *Poll           `json:"poll,omitempty"`
-	Replies []vreply.VReply `json:"replies"`
-	Held    []vreply.VReply `json:"held,omitempty"`
-	Total   int64           `json:"total"`
-	Pages   int             `json:"pages"`
+	Topic    *vtopic.VTopic  `json:"topic"`
+	Poll     *Poll           `json:"poll,omitempty"`
+	Replies  []vreply.VReply `json:"replies"`
+	Held     []vreply.VReply `json:"held,omitempty"`
+	OptedOut bool            `json:"-"`
+	Total    int64           `json:"total"`
+	Pages    int             `json:"pages"`
 }
 
 func Show(
@@ -104,6 +105,11 @@ func viewForTopic(
 		Replies: reps,
 		Total:   total,
 		Pages:   paging.Pages(total, perPage),
+	}
+	if viewerID.Valid {
+		if view.OptedOut, err = gh.Repositories(rt).User.HasOptedOutOfTopic(ctx, viewerID.UUID, top.ID); err != nil {
+			return nil, err
+		}
 	}
 	if viewerID.Valid && page >= view.Pages {
 		if view.Held, err = gh.Repositories(rt).Reply.VHeldInTopicByAuthor(ctx, top.ID, viewerID.UUID); err != nil {

@@ -28,8 +28,9 @@ func Reply(
 	}
 
 	loc := logictopics.ReplyLocation{
-		CategoryID:   cat.ID,
-		CategoryName: cat.Name,
+		UnsubscribePath: route.For("SessionUnsubscribe").AsURL(),
+		CategoryID:      cat.ID,
+		CategoryName:    cat.Name,
 		CategoryPath: route.For("Categories").Fill(map[string]string{
 			"categories": cat.Slug,
 		}).AsURL(),

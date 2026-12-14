@@ -10,6 +10,7 @@ import (
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/session/forgot"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/session/provider"
 	"xn--gckvb8fzb.com/hyperuplink/http/web/root/session/reset"
+	"xn--gckvb8fzb.com/hyperuplink/http/web/root/session/unsubscribe"
 	"xn--gckvb8fzb.com/hyperuplink/models/setting"
 	repoSetting "xn--gckvb8fzb.com/hyperuplink/services/repositories/setting"
 )
@@ -72,6 +73,10 @@ func New(
 		sessionResetRoute, err := reset.New(r.Runtime, base)
 		r.Runtime.NilOrDie(err)
 		r.Routes = append(r.Routes, sessionResetRoute)
+
+		sessionUnsubscribeRoute, err := unsubscribe.New(r.Runtime, base)
+		r.Runtime.NilOrDie(err)
+		r.Routes = append(r.Routes, sessionUnsubscribeRoute)
 
 		sessionConfirmRoute, err := confirm.New(r.Runtime, base)
 		r.Runtime.NilOrDie(err)

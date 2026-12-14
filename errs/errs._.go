@@ -179,6 +179,9 @@ var (
 	ErrPostNotHeld error = newPublic(
 		"err_post_not_held",
 	)
+	ErrUnsubscribeTokenWrong error = newPublic(
+		"err_unsubscribe_token_wrong",
+	)
 	ErrOTPCodeWrong error = newPublic(
 		"err_otp_code_wrong",
 	)
